@@ -6,7 +6,7 @@ const liveFactories = {
   dora: async () => (await import('./pieces/dora.js')).createDora(base),
   clothSimulation: async display => (await import('./pieces/cloth.js')).createCloth(display),
   comicBook: async display => (await import('./pieces/comic.js')).createComic(base, display),
-  reer: async () => (await import('./pieces/reer.js')).createReer(),
+  reer: async display => (await import('./pieces/reer.js')).createReer(display),
 };
 
 const mapping = {

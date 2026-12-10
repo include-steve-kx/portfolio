@@ -1,135 +1,193 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  chairColor, divisionCount_init, divisionCount_result, globalScale,
+  draw_points_start_percentage, draw_points_end_percentage,
+  draw_full_mesh_start_percentage, draw_full_mesh_end_percentage,
+  draw_explosion_start_percentage, draw_explosion_end_percentage,
+} from '../../pages/reer/constants.js';
 import { points, points_fat } from '../../pages/reer/points.js';
-import { chairColor } from '../../pages/reer/constants.js';
+import { vsReerChairSource, fsReerChairSource } from '../../pages/reer/shaders.js';
+import { parabola, remap, remap01, remapCurveEaseIn1, remapCurveEaseOut2 } from '../../pages/reer/mathUtils.js';
 import { LiveScene } from '../halo/voxel/LiveScene.js';
 
-const STEPS = 72;
-const PIECES_PER_LAYER = 24;
-const { clamp, lerp, smoothstep } = THREE.MathUtils;
-const toCurve = (path) => new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), true);
+const LAYER_DELAY = 1 / 50;
+const toCurve = path => new THREE.CatmullRomCurve3(path.map(point => new THREE.Vector3().fromArray(point)), true);
+const samples = curve => curve.getSpacedPoints(divisionCount_init);
+const coordinates = paths => Float32Array.from(paths.flatMap(path => path.flatMap(point => point.toArray())));
 
-export function createReer() {
-  const chair = new THREE.Group();
-  const curves = points.map(toCurve);
-  const stableBounds = new THREE.Box3().setFromPoints(curves.flatMap(curve => curve.points));
-
-  const toSamples = (paths) => Float32Array.from(paths.flatMap(curve =>
-    curve.getSpacedPoints(STEPS).flatMap(p => p.toArray())));
-  const sparse = toSamples(points_fat.map(toCurve));
-  const gathered = toSamples(curves);
-  const pointGeometry = new THREE.BufferGeometry();
-  const positions = new THREE.BufferAttribute(gathered.slice(), 3).setUsage(THREE.DynamicDrawUsage);
-  pointGeometry.setAttribute('position', positions);
-  pointGeometry.computeBoundingSphere();
-  const pointMaterial = new THREE.ShaderMaterial({
-    uniforms: { tint: { value: chairColor.clone() } },
-    vertexShader: `
-      void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-        gl_PointSize = 2.4;
-      }`,
-    fragmentShader: `
-      uniform vec3 tint;
-      void main() {
-        if (distance(gl_PointCoord, vec2(.5)) > .5) discard;
-        gl_FragColor = vec4(tint, 1.);
-      }`,
+function pointCloud(original, glass) {
+  const wide = coordinates(points_fat.map(path => samples(toCurve(path))));
+  const narrow = coordinates(original);
+  const geometry = new THREE.BufferGeometry();
+  const vertices = new THREE.BufferAttribute(wide.slice(), 3).setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('position', vertices);
+  geometry.setAttribute('index', new THREE.BufferAttribute(Int8Array.from({ length: vertices.count }, (_, i) => i), 1));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const uniforms = {
+    uColor: { value: chairColor },
+    uTime: { value: 0 },
+    uBoundingSphereCenter: { value: geometry.boundingSphere.center },
+    uBoundingSphereRadius: { value: geometry.boundingSphere.radius },
+    uBoundingBoxCenter: { value: geometry.boundingBox.getCenter(new THREE.Vector3()) },
+    uBoundingBoxSize: { value: geometry.boundingBox.getSize(new THREE.Vector3()) },
+    uT2: { value: 0 },
+    uAnimDirection: { value: 2 },
+    uAnimDone: { value: false },
+    uAlpha: { value: 0 },
+  };
+  const material = new THREE.ShaderMaterial({
+    vertexShader: vsReerChairSource,
+    fragmentShader: fsReerChairSource,
+    transparent: true,
+    depthTest: !glass,
+    depthWrite: !glass,
+    uniforms,
   });
-  const cloud = new THREE.Points(pointGeometry, pointMaterial);
-  chair.add(cloud);
+  const mesh = new THREE.Points(geometry, material);
+  const layerLength = divisionCount_result * 3;
+  const duration = LAYER_DELAY * (original.length - 1) + 1;
 
-  // The original stacked chair curves form a single draw. The print phase
-  // reveals those exact paths layer by layer, as on the original homepage.
-  const tubes = curves.map(curve => new THREE.TubeGeometry(curve, STEPS, 0.085, 6, true));
-  const layerSize = tubes[0].index.count;
-  const solidGeometry = mergeGeometries(tubes);
-  for (const tube of tubes) tube.dispose();
-  const solidMaterial = new THREE.MeshStandardMaterial({
-    color: chairColor, roughness: 0.36, emissive: chairColor, emissiveIntensity: 0.16,
+  return {
+    mesh,
+    update(progress, clock) {
+      const phase = remap01(progress, draw_points_start_percentage, draw_points_end_percentage);
+      mesh.visible = phase > 0 && phase < 1;
+      if (!mesh.visible) return;
+      const eased = remapCurveEaseOut2(phase, 0, 1, 0, 1, 2);
+      for (let i = 0; i < wide.length; i++) {
+        const delay = LAYER_DELAY * Math.ceil(i / layerLength);
+        vertices.array[i] = THREE.MathUtils.lerp(wide[i], narrow[i], remap01(eased * duration, delay, delay + 1));
+      }
+      vertices.needsUpdate = true;
+      uniforms.uT2.value = eased;
+      uniforms.uTime.value = clock;
+      uniforms.uAlpha.value = parabola(phase, 0.3);
+      uniforms.uAnimDone.value = phase >= 0.99;
+    },
+  };
+}
+
+function printedLayers(curves) {
+  const mesh = new THREE.Group();
+  const layers = curves.map(curve => {
+    const local = curve.clone();
+    const center = local.points.reduce((sum, point) => sum.add(point), new THREE.Vector3()).divideScalar(local.points.length);
+    for (const point of local.points) point.sub(center);
+    const layer = new THREE.Mesh(new THREE.TubeGeometry(local, 200, 0.089, 16, false),
+      new THREE.MeshStandardMaterial({ color: chairColor, roughness: 0.1, transparent: true }));
+    layer.position.copy(center);
+    mesh.add(layer);
+    return layer;
   });
-  const solid = new THREE.Mesh(solidGeometry, solidMaterial);
-  chair.add(solid);
+  const duration = LAYER_DELAY * (layers.length - 1) + 1;
+  return {
+    mesh,
+    update(progress, clock) {
+      mesh.visible = progress >= draw_full_mesh_start_percentage && progress <= draw_full_mesh_end_percentage;
+      if (!mesh.visible) return;
+      mesh.position.y = Math.sin(clock * 3) * 0.03 / globalScale;
+      const time = remap(progress, draw_full_mesh_start_percentage, draw_full_mesh_end_percentage, 0, duration);
+      layers.forEach((layer, index) => {
+        const start = LAYER_DELAY * index;
+        layer.visible = time > start;
+        layer.scale.setScalar(remapCurveEaseOut2(time, start, start + 1, 1.3, 1, 2));
+        layer.material.opacity = remapCurveEaseOut2(time, start, start + 1, 0.1, 1, 2);
+      });
+    },
+  };
+}
 
-  const fragmentMaterial = solidMaterial.clone();
-  const fragments = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.09, 0.38, 6),
-    fragmentMaterial, curves.length * PIECES_PER_LAYER);
-  fragments.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  chair.add(fragments);
+function fragments(paths) {
   const up = new THREE.Vector3(0, 1, 0);
-  const seed = stableBounds.getCenter(new THREE.Vector3());
-  const descriptors = curves.flatMap((curve, i) => Array.from({ length: PIECES_PER_LAYER }, (_, j) => {
-    const t = j / PIECES_PER_LAYER;
-    const position = curve.getPointAt(t);
-    const start = new THREE.Quaternion().setFromUnitVectors(up, curve.getTangentAt(t));
-    const variation = (Math.sin(i * 8.9 + j * 3.1) + 1) / 2;
-    const axis = position.clone().sub(seed).normalize();
-    axis.y += 0.16 * Math.sin(j * 2.3);
-    const end = new THREE.Quaternion().setFromAxisAngle(axis.clone().normalize(), 2 + variation * 4).multiply(start);
-    return { position, start, end, velocity: axis.multiplyScalar(1.8 + variation * 4.6) };
+  const parts = paths.flatMap(path => path.map((start, i) => {
+    const end = path[(i + 1) % path.length];
+    const center = start.clone().lerp(end, 0.5);
+    const velocity = center.clone().normalize().addScaledVector(new THREE.Vector3().randomDirection(), 0.4)
+      .multiplyScalar(6 + Math.random() * 6);
+    return {
+      center, velocity,
+      initial: new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, end.clone().sub(start).normalize())),
+      final: new THREE.Euler(Math.random() * 10, Math.random() * 10, Math.random() * 10),
+      scale: new THREE.Vector3(0.7 + Math.random() * 0.3, 0.7 + Math.random() * 0.3, 0.7 + Math.random() * 0.3),
+    };
   }));
-
-  const piece = new LiveScene(chair, {
-    name: 'Reer', bounds: stableBounds.expandByScalar(0.8), fill: 0.75,
-    yaw: Math.PI / 4, tilt: Math.PI / 8, thickness: 1.6, gain: 1.2,
-  });
+  const geometry = new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8, 1);
+  const material = new THREE.MeshStandardMaterial({ color: chairColor, side: THREE.DoubleSide, transparent: true });
+  const mesh = new THREE.InstancedMesh(geometry, material, parts.length);
   const instance = new THREE.Object3D();
-  let progress = 0.55;
-  let goal = progress;
-  let autoplay = true;
+  return {
+    mesh,
+    update(progress) {
+      mesh.visible = progress >= draw_explosion_start_percentage && progress < draw_explosion_end_percentage;
+      if (!mesh.visible) return;
+      const t = remapCurveEaseIn1(progress, draw_explosion_start_percentage, draw_explosion_end_percentage, 0, 1);
+      parts.forEach(({ center, velocity, initial, final, scale }, i) => {
+        instance.position.copy(center).addScaledVector(velocity, t - 0.5 * t * t);
+        instance.rotation.set(THREE.MathUtils.lerp(initial.x, final.x, t), THREE.MathUtils.lerp(initial.y, final.y, t),
+          THREE.MathUtils.lerp(initial.z, final.z, t));
+        instance.scale.copy(scale);
+        instance.updateMatrix();
+        mesh.setMatrixAt(i, instance.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.material.opacity = 1 - t;
+    },
+  };
+}
+
+export function createReer(display) {
+  const curves = points.map(toCurve);
+  const paths = curves.map(samples);
+  const cloud = pointCloud(paths, display === 'glass');
+  const print = printedLayers(curves);
+  const explosion = fragments(paths);
+  const chair = new THREE.Group();
+  chair.rotation.set(Math.PI / 8, Math.PI / 4, 0);
+  chair.scale.setScalar(globalScale);
+  chair.add(cloud.mesh, print.mesh, explosion.mesh);
+  chair.updateMatrixWorld(true);
+  const bounds = cloud.mesh.geometry.boundingBox.clone().applyMatrix4(chair.matrixWorld);
+  const piece = new LiveScene(chair, { name: 'Reer', bounds, fill: 0.79, thickness: 1.6, gain: 1.2 });
+  let progress = 0.04;
+  let clock = 0;
+  let automatic = true;
   let direction = 1;
 
   function pose() {
-    cloud.visible = progress < 0.34;
-    solid.visible = progress >= 0.34 && progress < 0.683;
-    fragments.visible = progress >= 0.683;
-    if (cloud.visible) {
-      const t = smoothstep(progress, 0, 0.34);
-      for (let i = 0; i < gathered.length; i++) positions.array[i] = lerp(sparse[i], gathered[i], t);
-      positions.needsUpdate = true;
-    }
-    if (solid.visible) {
-      const n = Math.round(smoothstep(progress, 0.31, 0.64) * layerSize * curves.length / 3) * 3;
-      solidGeometry.setDrawRange(0, n);
-    }
-    if (fragments.visible) {
-      const t = smoothstep(progress, 0.683, 1);
-      descriptors.forEach(({ position, start, end, velocity }, i) => {
-        instance.position.copy(position).addScaledVector(velocity, t * (1 - 0.35 * t));
-        instance.quaternion.copy(start).slerp(end, t);
-        instance.scale.setScalar(1 - 0.55 * t);
-        instance.updateMatrix();
-        fragments.setMatrixAt(i, instance.matrix);
-      });
-      fragments.instanceMatrix.needsUpdate = true;
-    }
+    cloud.update(progress, clock);
+    print.update(progress, clock);
+    explosion.update(progress);
     piece.dirty = true;
   }
-
   piece.control = (action, value) => {
-    if (action === 'auto') autoplay = !autoplay;
+    if (action === 'auto') automatic = !automatic;
     if (action === 'phase') {
-      autoplay = false;
-      goal = clamp(value / 100, 0, 1);
+      automatic = false;
+      progress = THREE.MathUtils.clamp(value / 100, 0, 1);
+      pose();
     }
   };
   piece.pointer = (uv, action) => {
-    if (uv && action === 'tap') piece.control('phase', clamp((uv.x - 0.25) * 200, 0, 100));
+    if (uv && action === 'tap') piece.control('phase', (uv.x - 0.25) * 200);
   };
   piece.advance = (dt, { centered, motion }) => {
-    if (!centered) return;
-    if (autoplay && motion) {
-      goal += dt * direction * 0.09;
-      if (goal >= 0.98 || goal <= 0.045) {
-        goal = clamp(goal, 0.045, 0.98);
+    if (!centered || !motion) return;
+    clock += dt;
+    if (automatic) {
+      progress += 0.2 * direction * dt;
+      if (progress >= 1 || progress <= 0) {
+        progress = THREE.MathUtils.clamp(progress, 0, 1);
         direction *= -1;
       }
     }
-    if (Math.abs(progress - goal) < 0.0001) return;
-    progress = motion && autoplay ? lerp(progress, goal, 1 - Math.exp(-dt * 12)) : goal;
-    pose();
+    if (automatic || progress < draw_explosion_start_percentage) pose();
   };
-  piece.state = () => ({ progress, goal, automatic: autoplay });
+  piece.state = () => ({
+    progress, automatic,
+    phase: progress < draw_full_mesh_start_percentage ? 'Point cloud'
+      : progress < draw_explosion_start_percentage ? 'Printed layers' : 'Fragments',
+  });
   pose();
   return piece;
 }

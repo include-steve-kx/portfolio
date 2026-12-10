@@ -128,14 +128,14 @@ function drawPieceControls(project) {
     phaseInput.type = 'range';
     phaseInput.min = '0';
     phaseInput.max = '100';
-    phaseInput.value = '55';
+    phaseInput.value = '4';
     phaseInput.disabled = true;
     phaseInput.setAttribute('aria-label', 'Chair printing phase');
     phaseOutput = document.createElement('output');
-    phaseOutput.textContent = 'Printed layers';
+    phaseOutput.textContent = 'Point cloud';
     phaseInput.addEventListener('input', () => {
       arc?.control('phase', Number(phaseInput.value));
-      updatePieceState({ progress: Number(phaseInput.value) / 100, automatic: false });
+      updatePieceState(arc?.getState());
     });
     label.append(phaseInput, phaseOutput);
     row.append(label);
@@ -155,7 +155,7 @@ function updatePieceState(state) {
     enlargeButton.setAttribute('aria-pressed', String(state.enlarged));
   }
   if (phaseInput) {
-    const phase = state.progress < 0.34 ? 'Point cloud' : state.progress < 0.683 ? 'Printed layers' : 'Fragments';
+    const phase = state.phase;
     if (document.activeElement !== phaseInput || state.automatic) phaseInput.value = String(Math.round(state.progress * 100));
     phaseInput.setAttribute('aria-valuetext', phase);
     phaseOutput.textContent = phase;
