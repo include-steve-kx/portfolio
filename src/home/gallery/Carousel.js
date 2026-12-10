@@ -1,6 +1,9 @@
 // The carousel owns native exhibit lifetimes and the continuous index used by room layout.
 const mod = (a, n) => ((a % n) + n) % n;
-const touchSpring = 11;
+const touchSpring = 10;
+const reducedTouchSpring = 24;
+const touchFollowRate = 22;
+const maxTouchStep = 1 / 30;
 
 export class Carousel {
   constructor(playlist, createExhibit, { createSlotFrame,
@@ -15,6 +18,7 @@ export class Carousel {
     this.suspended = false;
     this.pos = 0; this.vel = 0; this.target = 0;
     this.mode = 'idle';                                // 'drag' (a finger moves pos) | 'settle' (spring) | 'idle'
+    this.touchLanding = false;
     this.w = spring;
     this.base = null;                                  // round(pos) at the last recentre
     this._lastPos = NaN;
@@ -31,9 +35,9 @@ export class Carousel {
   /** Where the carousel will come to rest: the glide's target, or the project under the centre. */
   get heading() { return this.mode === 'settle' && Number.isInteger(this.target) ? this.target : Math.round(this.pos); }
 
-  /** Direct manipulation (a finger): pos follows exactly. */
-  grab() { this.mode = 'drag'; this.vel = 0; }
-  dragTo(p) { if (this.n > 1) { this.mode = 'drag'; this.pos = p; } }
+  /** Track the finger's position separately from the rendered position. */
+  grab() { this.mode = 'drag'; this.target = this.pos; this.vel = 0; }
+  dragTo(p) { if (this.n > 1) { this.mode = 'drag'; this.target = p; } }
 
   /** Smoothed following of a moving goal (the wheel: notches and trackpad deltas glide instead of jumping). */
   follow(goal, w = 16) {
@@ -61,8 +65,8 @@ export class Carousel {
   }
 
   settleTo(t, { fromTouch = false } = {}) {
-    // An intentional swipe can glide even when video and artwork playback are paused.
-    const animate = fromTouch ? !this.reducedMotion : this.motion;
+    // Reduced motion shortens a user's swipe landing and keeps ambient movement paused.
+    const animate = fromTouch || (this.motion && !this.reducedMotion);
     if (!animate || this.n <= 1) {
       this.pos = this.target = this.n <= 1 ? 0 : Math.round(t);
       this.vel = 0;
@@ -71,8 +75,8 @@ export class Carousel {
     }
     this.target = t;
     this.mode = 'settle';
-    this.touchLanding = this.firstTouchFrame = fromTouch;
-    this.w = fromTouch ? touchSpring : this.spring;
+    this.touchLanding = fromTouch;
+    this.w = fromTouch ? (this.reducedMotion ? reducedTouchSpring : touchSpring) : this.spring;
     if (fromTouch) {
       const delta = t - this.pos;
       const speed = Math.max(0, this.vel * Math.sign(delta));
@@ -82,7 +86,9 @@ export class Carousel {
 
   setReducedMotion(enabled) {
     this.reducedMotion = enabled;
-    if (enabled && this.mode === 'settle') this.settleTo(this.heading, { fromTouch: true });
+    if (this.mode === 'settle' && (enabled || this.touchLanding)) {
+      this.settleTo(this.heading, { fromTouch: this.touchLanding });
+    }
   }
 
   /** Glide one project forward (+1) or back (-1) from where the carousel is heading. */
@@ -121,7 +127,7 @@ export class Carousel {
     const wasMoving = this.motion;
     this.motion = motion;
     this.suspended = suspended;
-    if (wasMoving && !motion) this.settleTo(this.heading);
+    if (wasMoving && !motion && this.mode === 'settle' && !this.touchLanding) this.settleTo(this.heading);
     for (const slot of this.slots.values()) {
       if (wasMoving !== motion && slot.layer) slot.layer.playVideo = undefined;
       this._syncVideo(slot);
@@ -217,11 +223,12 @@ export class Carousel {
 
   /** Advance each visible exhibit at most once and report changes to the monitor. */
   update(dt, elapsed = dt) {
-    if (this.mode === 'settle') {                      // critically damped spring, solved exactly
-      // Keep the spring on real time even when an artwork frame takes longer to render.
-      // A long artwork frame can straddle pointer-up. Leave room for the first visible part of the glide.
-      const step = this.touchLanding ? Math.min(elapsed, this.firstTouchFrame ? 1 / 30 : 1 / 12) : elapsed;
-      this.firstTouchFrame = false;
+    const touchStep = Math.min(elapsed, maxTouchStep);
+    if (this.mode === 'drag') {
+      this.pos += (this.target - this.pos) * -Math.expm1(-touchFollowRate * touchStep);
+    } else if (this.mode === 'settle') {               // critically damped spring, solved exactly
+      // Preserve intermediate poses even if a phone takes longer to render a frame.
+      const step = this.touchLanding ? touchStep : elapsed;
       const w = this.w, x0 = this.pos - this.target, B = this.vel + w * x0, e = Math.exp(-w * step);
       const displacement = x0 + B * step;
       this.pos = this.target + displacement * e;

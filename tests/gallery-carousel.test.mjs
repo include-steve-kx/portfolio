@@ -16,11 +16,14 @@ test('a swipe keeps settling over frames with previews paused, even after a long
     carousel.setList(entries, entries[0]);
     await nextTask();
     carousel.grab();
-    carousel.dragTo(0.35);
-    carousel.release({ anchor: 0, goal: 0.65, dir: 1, vel: 2, fromTouch: true });
-    assert.equal(carousel.pos, 0.35);
+    carousel.dragTo(1);
+    carousel.update(1 / 60);
+    const beforeRelease = carousel.pos;
+    assert.ok(beforeRelease > 0 && beforeRelease < 0.5, 'a quick drag to the next exhibit leaves room to coast');
+    carousel.release({ anchor: 0, goal: 1, dir: 1, vel: 2, fromTouch: true });
+    assert.equal(carousel.pos, beforeRelease);
     carousel.update(0.05, 0.8);
-    assert.ok(carousel.pos > 0.35 && carousel.pos < 0.6, 'the first frame of the glide stays visible');
+    assert.ok(carousel.pos > beforeRelease && carousel.pos < 0.6, 'the first frame of the glide stays visible');
     for (let i = 0; i < 60; i++) {
       const previous = carousel.pos;
       carousel.update(1 / 60);
@@ -29,9 +32,18 @@ test('a swipe keeps settling over frames with previews paused, even after a long
     assert.equal(carousel.pos, 1);
 
     carousel.setReducedMotion(true);
+    carousel.grab();
     carousel.dragTo(1.4);
+    carousel.update(1 / 60);
+    const reducedStart = carousel.pos;
     carousel.release({ anchor: 1, goal: 1.7, dir: 1, fromTouch: true });
-    assert.equal(carousel.pos, 2, 'honors reduced motion');
+    assert.equal(carousel.pos, reducedStart, 'a deliberate swipe still glides briefly with Reduce Motion');
+    for (let i = 0; i < 20; i++) carousel.update(1 / 60);
+    assert.ok(carousel.pos > 1.99 && carousel.pos <= 2, 'the reduced-motion landing is shorter');
+
+    carousel.setMotion(true);
+    carousel.step(-1);
+    assert.equal(carousel.pos, 1, 'discrete navigation honors Reduce Motion');
   } finally {
     carousel.dispose();
     await nextTask();

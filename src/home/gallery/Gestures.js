@@ -9,7 +9,7 @@
  * most one per `notchMs`. The gesture ends `idle` ms after the last event, or as soon as the deltas are clearly a
  * trackpad's decaying inertia tail; the rest of that tail is ignored, and a new flick or notch inside it continues
  * from where the carousel was heading. Every gesture moves at least one project. Ctrl + wheel (pinch) stays the browser's.
- * Touch / pen: one finger drags the projects directly (vertical or horizontal, picked by the first 8 px); a flick
+ * Touch / pen: one finger pulls the projects along (vertical or horizontal, picked by the first 8 px); a flick
  * carries on, a short slow drag (a peek at the neighbour) springs back, a tap lets a glide carry on. A second
  * finger ends the drag where it is. Mouse drags never scroll.
  */
@@ -104,7 +104,7 @@ export class ScrollGestures {
     const dx = event.clientX - t.x, dy = event.clientY - t.y;
     if (!t.axis && Math.hypot(dx, dy) > 8) t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
     if (!t.axis) return;
-    const p = t.s0 + (t.axis === 'y' ? -dy / (0.6 * t.height) : -dx / (0.67 * t.width));
+    const p = t.s0 - (t.axis === 'y' ? dy / t.height : dx / t.width);
     if (p === t.hist.at(-1).p) return;
     this.car.dragTo(p);
     t.hist.push({ t: event.timeStamp, p });
@@ -118,12 +118,12 @@ export class ScrollGestures {
       const a = h[0], b = h[h.length - 1];
       vel = (b.p - a.p) / Math.max((b.t - a.t) / 1000, 1e-3);
     }
-    const pos = this.car.pos, moved = pos - t.s0, flick = Math.abs(vel) > 0.5;
+    const goal = h.at(-1).p, moved = goal - t.s0, flick = Math.abs(vel) > 0.5;
     if (!t.axis) return this.car.settleTo(t.heading, { fromTouch: true });
-    if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(pos), { fromTouch: true });
+    if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(goal), { fromTouch: true });
     const dir = flick ? Math.sign(vel) : Math.sign(moved);
     // from the project the motion started at: a nudge forward from 0.6 goes to 1, not 2
     const anchor = dir > 0 ? Math.floor(t.s0 + 1e-6) : Math.ceil(t.s0 - 1e-6);
-    this.car.release({ anchor, goal: pos + Math.max(-1, Math.min(1, vel * 0.12)), dir, vel, fromTouch: true });
+    this.car.release({ anchor, goal, dir, vel, fromTouch: true });
   }
 }
