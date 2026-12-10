@@ -4,6 +4,8 @@
 
 Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. It opens on Vertical Transit in the glass room. The Glass and LED links switch displays while keeping the current project. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer are live on both displays and the desk monitor.
 
+Open **Settings** in either room to tune the project mapping, camera, lighting, floor, and render quality. The Glass room also has tint, surface marks, seam, and rail controls. Switch to LED to adjust voxel depth, bead rendering, and export an RGB8 frame. Settings also accepts a dropped image, recording, or self-contained GLB or glTF as a local preview. **Restore original exhibit** returns to the project. The mapping and camera folders can copy their values as JSON.
+
 The layout lab at `/portfolio/lab/` compares the same 20 projects on a grid, carousel, and sphere. The nine additions are Vertical Transit, the new buffer.js experiments, Pond, Aer0lith, Fieldframe, Retarget Lab, Cyberia, Escher infinite 2, and LOOKOUT Aerial. Each has a case study with its own recording, screenshots, and diagram.
 
 Open `/portfolio/evolution/?project=aer0lith` for the selected progression viewers. The collection contains 28 Aer0lith images, 24 Cyberia warehouse images, and 26 LOOKOUT images. The LOOKOUT timelines follow the shoreline and harbor, sensors and hazards, and bridge clearance. The same viewer also appears on the case-study pages.

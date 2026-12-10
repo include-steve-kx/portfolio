@@ -139,9 +139,11 @@ export class MediaLayer extends Layer {
     this.video = v instanceof HTMLVideoElement ? v : null;
     this._newFrame = true;
     if (this.video && this.video.requestVideoFrameCallback) {
-      const cb = () => { this._newFrame = true; if (!this._disposed) this.video.requestVideoFrameCallback(cb); };
-      this.video.requestVideoFrameCallback(cb);
-      this._rvfc = true;
+      const cb = () => {
+        this._newFrame = true;
+        this._rvfc = this.video.requestVideoFrameCallback(cb);
+      };
+      this._rvfc = this.video.requestVideoFrameCallback(cb);
     }
   }
 
@@ -156,6 +158,7 @@ export class MediaLayer extends Layer {
     super.attach(frame);
     const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     black.needsUpdate = true;
+    this.emptyDepthMap = black;
     this.hist = new THREE.WebGLRenderTarget(frame.width, frame.height, { depthBuffer: false });
     this.makeMaterial(frame, BODY, {
       uMap: { value: this.texture }, uDepthMap: { value: this.opts.depthMap || black }, uHist: { value: this.hist.texture },
@@ -179,25 +182,25 @@ export class MediaLayer extends Layer {
     this.dirty = true;
     const o = this.opts, u = this.uniforms, lat = this.frame.lat;
     u.uMode.value = MODES[o.mode] ?? 1;
-    u.uOrient.value = o.orientation === 'floor' ? 1 : 0;
+    u.uOrient.value = o.orientation === 'floor' && o.mode !== 'time' ? 1 : 0;
     u.uDepthSrc.value = DEPTH_SRC[o.depthSource] ?? 0;
     u.uSolid.value = o.solid ? 1 : 0;
     u.uInvert.value = o.invert ? 1 : 0;
-    u.uSbs.value = o.sbs ? 1 : 0;
+    u.uSbs.value = o.sbs || o.depthSource === 'sbs' ? 1 : 0;
     u.uPlane.value = o.depth;
     u.uThick.value = o.thickness;
     u.uRelief.value = o.relief;
     u.uFalloff.value = o.falloff;
     u.uGamma.value = o.gamma;
     u.uFlipX.value = o.flipX ? 1 : 0;
-    if (o.depthMap) u.uDepthMap.value = o.depthMap;
+    u.uDepthMap.value = o.depthMap || this.emptyDepthMap;
     // aspect fit of the image on the face it is mapped to
     const img = this.texture.image;
     let tw = img?.videoWidth || img?.width || 1, th = img?.videoHeight || img?.height || 1;
-    if (o.sbs) tw /= 2;
+    if (u.uSbs.value) tw /= 2;
     const ta = o.aspect || tw / th;
     const s = lat.box.size;
-    const fa = o.orientation === 'floor' ? s.x / s.z : s.x / s.y;
+    const fa = u.uOrient.value ? s.x / s.z : s.x / s.y;
     const fit = u.uFit.value;
     if (o.fit === 'stretch') fit.set(1, 1);
     else if ((o.fit === 'contain') === (ta > fa)) fit.set(1, ta / fa);
@@ -248,7 +251,10 @@ export class MediaLayer extends Layer {
 
   dispose() {
     this._disposed = true;
+    if (this._rvfc) this.video.cancelVideoFrameCallback(this._rvfc);
     super.dispose();
+    this.emptyDepthMap?.dispose();
+    this.localDepthMap?.dispose();
     this.hist?.dispose();
     this.histMat?.dispose();
     const v = this.texture?.image;

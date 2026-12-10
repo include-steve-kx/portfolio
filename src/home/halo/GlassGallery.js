@@ -98,13 +98,14 @@ class GlassSlot {
 
   add(layer) {
     this.layer = layer;
-    if (layer.kind === 'live') {
+    if (layer.object) {
       layer.opts.offset.z = 0;
       layer.object.traverse(object => {
         if (!object.material) return;
         for (const material of [].concat(object.material)) material.fog = false;
       });
-      layer.fitToBox(this.gallery.artworkSize, 1);
+      layer.opts.fill = 1;
+      this.refitModel();
       layer.updatePose(0);
       const { x, y, z } = layer.modelSize;
       this.corners = makeProjectCorners();
@@ -112,31 +113,65 @@ class GlassSlot {
       layer.pivot.add(this.corners);
       this.group.add(layer.pivot);
     } else {
-      const source = layer.texture.image;
-      const aspect = (source.videoWidth || source.naturalWidth || source.width) /
-        (source.videoHeight || source.naturalHeight || source.height);
-      const { x, y } = this.gallery.artworkSize;
-      const height = Math.min(y, x / aspect);
       const keyed = layer.blackKey.value.x > 0;
+      this.mediaView = { fit: 'contain', orientation: 'front', offset: 0, scale: 1, flipX: false, gamma: 1, intensity: 1 };
+      this.mediaAppearance = { value: new THREE.Vector2(1, 1) };
       const material = new THREE.MeshBasicMaterial({
         map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false,
         transparent: keyed, depthWrite: !keyed,
       });
       material.onBeforeCompile = shader => {
         shader.uniforms.uBlackKey = layer.blackKey;
-        shader.fragmentShader = 'uniform vec2 uBlackKey;\n' + blackKeyShader +
+        shader.uniforms.uMediaAppearance = this.mediaAppearance;
+        shader.fragmentShader = 'uniform vec2 uBlackKey, uMediaAppearance;\n' + blackKeyShader +
           shader.fragmentShader.replace('#include <map_fragment>', `
             #include <map_fragment>
             diffuseColor.a *= blackKeyOpacity(mediaKeyToSrgb(diffuseColor.rgb), uBlackKey);
             if (diffuseColor.a <= 0.001) discard;
+            diffuseColor.rgb = pow(max(diffuseColor.rgb, 0.0), vec3(uMediaAppearance.x)) * uMediaAppearance.y;
           `);
       };
-      this.screen = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height), material);
+      this.screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
       this.corners = makeProjectCorners();
-      fitProjectCorners(this.corners, height * aspect, height);
-      this.group.add(this.screen, this.corners);
+      this.mediaPivot = new THREE.Group();
+      this.mediaPivot.add(this.screen, this.corners);
+      this.group.add(this.mediaPivot);
+      this.applyMediaView();
     }
     return layer;
+  }
+
+  refitModel() {
+    this.layer.fitToBox(this.gallery.artworkSize);
+    this.layer.dirty = true;
+  }
+
+  applyMediaView() {
+    const view = this.mediaView;
+    const texture = this.layer.texture;
+    const source = texture.image;
+    const aspect = (source.videoWidth || source.naturalWidth || source.width) /
+      (source.videoHeight || source.naturalHeight || source.height);
+    const { x, y, z } = this.gallery.artworkSize;
+    const floor = view.orientation === 'floor';
+    let height = floor ? z : y;
+    let width = x;
+    let cropX = 1, cropY = 1;
+    if (view.fit === 'contain') {
+      height = Math.min(height, width / aspect);
+      width = height * aspect;
+    } else if (view.fit === 'cover') {
+      cropX = Math.min(1, width / (height * aspect));
+      cropY = Math.min(1, height * aspect / width);
+    }
+    texture.repeat.set(view.flipX ? -cropX : cropX, cropY);
+    texture.offset.set(view.flipX ? (1 + cropX) / 2 : (1 - cropX) / 2, (1 - cropY) / 2);
+    this.mediaAppearance.value.set(view.gamma, view.intensity);
+    this.mediaPivot.rotation.x = floor ? -Math.PI / 2 : 0;
+    this.mediaPivot.position.set(0, floor ? -y * 0.3 + view.offset : 0, floor ? 0 : view.offset);
+    this.screen.scale.set(width * view.scale, height * view.scale, 1);
+    fitProjectCorners(this.corners, this.screen.scale.x, this.screen.scale.y);
+    this.layer.dirty = true;
   }
 
   position(theta, layerIndex, view) {
@@ -148,6 +183,9 @@ class GlassSlot {
       const facing = this.layer.pivot.quaternion.copy(this.group.quaternion).invert().multiply(view.quaternion);
       this.camera.quaternion.copy(facing);
       this.camera.position.set(0, 0, this.size.z / 2 + 2).applyQuaternion(facing);
+    } else if (this.layer.object) {
+      this.camera.quaternion.identity();
+      this.camera.position.set(0, 0, this.size.z / 2 + 2);
     }
     if (this.layerIndex !== layerIndex) {
       this.layerIndex = layerIndex;
@@ -163,7 +201,7 @@ class GlassSlot {
 
   render(renderer, dt) {
     this.updated = this.layer.needsUpdate();
-    if (this.updated && this.layer.kind === 'live') this.layer.updatePose(dt);
+    if (this.updated && this.layer.object) this.layer.updatePose(dt);
     this.layer.dirty = false;
   }
 
@@ -173,12 +211,13 @@ class GlassSlot {
 
   coordinates(ray) {
     if (!this.group.visible) return null;
-    const localRay = ray.clone().applyMatrix4(new THREE.Matrix4().copy(this.group.matrixWorld).invert());
+    const pose = this.mediaPivot || this.group;
+    const localRay = ray.clone().applyMatrix4(new THREE.Matrix4().copy(pose.matrixWorld).invert());
     const point = localRay.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), new THREE.Vector3());
     if (!point) return null;
     if (this.screen) {
-      const { width, height } = this.screen.geometry.parameters;
-      if (Math.abs(point.x) > width / 2 || Math.abs(point.y) > height / 2) return null;
+      const { x, y } = this.screen.scale;
+      if (Math.abs(point.x) > x / 2 || Math.abs(point.y) > y / 2) return null;
     }
     const x = 0.5 + point.x / this.size.x;
     const y = 0.5 + point.y / this.size.y;

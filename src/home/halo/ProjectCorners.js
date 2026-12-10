@@ -68,7 +68,9 @@ export class LedProjectCorners {
       if (!current) return;
       const layer = current.slot.layer;
       const angle = current.offset * arc.period * arc.dTheta;
-      const depth = layer.modelSize ? 0.5 : layer.opts.mode === 'plane' ? layer.opts.depth : 0.04;
+      const floor = Boolean(layer.uniforms.uOrient?.value);
+      const plane = layer.opts.mode === 'plane';
+      const depth = layer.modelSize || floor ? 0.5 : plane ? layer.opts.depth : 0.04;
       const radius = arc.r0 + depth * size.z;
       root.position.set(radius * Math.sin(angle), center.y, -arc.cy - radius * Math.cos(angle));
       root.rotation.y = -angle;
@@ -80,9 +82,10 @@ export class LedProjectCorners {
         outline.quaternion.copy(layer.pivot.quaternion);
       } else {
         const fit = layer.uniforms.uFit.value;
-        fitProjectCorners(outline, size.x / Math.max(1, fit.x), size.y / Math.max(1, fit.y));
-        outline.position.set(0, 0, 0);
-        outline.quaternion.identity();
+        const height = floor ? size.z : size.y;
+        fitProjectCorners(outline, size.x / Math.max(1, fit.x), height / Math.max(1, fit.y));
+        outline.position.set(0, floor ? ((plane ? layer.opts.depth : 0.08) - 0.5) * size.y : 0, 0);
+        outline.rotation.set(floor ? -Math.PI / 2 : 0, 0, 0);
       }
     });
   }

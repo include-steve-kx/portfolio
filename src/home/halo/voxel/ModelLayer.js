@@ -98,13 +98,14 @@ export class ModelLayer extends Layer {
       for (const clip of animations) this.mixer.clipAction(clip).play();
     }
     this.spinAngle = 0;
+    this.interactiveScale = 1;
+    this.interactiveYaw = 0;
   }
 
   fitToBox(size, fill = this.opts.fill) {
     this.size = size.clone();
     // fit: centre the model and scale its bounding box into the volume
-    this.object.updateMatrixWorld(true);
-    const bb = this.opts.bounds || new THREE.Box3().setFromObject(this.object, true);
+    const bb = this.opts.bounds || (this.bounds ??= new THREE.Box3().setFromObject(this.object, true));
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     this.modelSize = sz;
     this.inner.position.copy(c).negate();
@@ -157,7 +158,7 @@ export class ModelLayer extends Layer {
   /** Redraw while spinning / animating, or when a transform option changed since the last frame. */
   needsUpdate() {
     const o = this.opts;
-    if (this.dirty || Math.abs(o.spin) > 1e-4 || (this.mixer && o.animSpeed > 0)) return true;
+    if (this.dirty || (this.motion !== false && (Math.abs(o.spin) > 1e-4 || (this.mixer && o.animSpeed > 0)))) return true;
     const sig = [o.scale, o.yaw, o.tilt, o.offset.x, o.offset.y, o.offset.z].join(',');
     if (sig !== this._sig) { this._sig = sig; return true; }
     return false;
@@ -166,19 +167,23 @@ export class ModelLayer extends Layer {
   apply() {
     this.dirty = true;
     const o = this.opts, u = this.uniforms;
-    u.uThick.value = o.thickness;
-    u.uSolid.value = o.solid ? 1 : 0;
-    u.uInterior.value = o.interior;
-    u.uGain.value = o.gain;
+    if (u.uThick) {
+      u.uThick.value = o.thickness;
+      u.uSolid.value = o.solid ? 1 : 0;
+      u.uInterior.value = o.interior;
+      u.uGain.value = o.gain;
+    }
   }
 
   updatePose(dt) {
     const o = this.opts;
-    if (this.mixer) this.mixer.update(dt * o.animSpeed);
-    this.spinAngle += dt * o.spin;
+    if (this.motion !== false) {
+      this.mixer?.update(dt * o.animSpeed);
+      this.spinAngle += dt * o.spin;
+    }
     const spinning = Math.abs(o.spin) > 1e-4;
-    this.pivot.rotation.set(o.tilt, o.yaw + this.spinAngle, 0);
-    this.pivot.scale.setScalar((spinning ? this.fitScaleSpin : this.fitScale) * o.scale);
+    this.pivot.rotation.set(o.tilt, o.yaw + this.spinAngle + this.interactiveYaw, 0);
+    this.pivot.scale.setScalar((spinning ? this.fitScaleSpin : this.fitScale) * o.scale * this.interactiveScale);
     this.pivot.position.copy(o.offset);
   }
 

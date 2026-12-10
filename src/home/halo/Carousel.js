@@ -172,18 +172,28 @@ export class Carousel {
     this._recentre();
   }
 
+  reload(entry) {
+    const slot = this.slots.get(entry);
+    if (slot) this._dispose(slot);
+    this._lastPos = NaN;
+    this._recentre();
+  }
+
   setMotion(motion, suspended = this.suspended) {
     const wasMoving = this.motion;
     this.motion = motion;
     this.suspended = suspended;
     if (wasMoving && !motion) this.settleTo(this.heading);
-    for (const slot of this.slots.values()) this._syncVideo(slot);
+    for (const slot of this.slots.values()) {
+      if (wasMoving !== motion && slot.layer) slot.layer.playVideo = undefined;
+      this._syncVideo(slot);
+    }
   }
 
   _syncVideo(slot) {
     const video = videoOf(slot.layer);
     if (!video) return;
-    if (this.motion && !this.suspended && this.visible.has(slot)) {
+    if ((slot.layer.playVideo ?? this.motion) && !this.suspended && this.visible.has(slot)) {
       if (video.paused) video.play().catch(() => {});
     } else if (!video.paused) video.pause();
   }
@@ -261,7 +271,8 @@ export class Carousel {
       const on = !!(s && s.layer);
       if (on && !rendered.has(s)) {
         rendered.add(s);
-        s.layer.advance?.(dt, { centered: s.entry === this.current, motion: this.motion });
+        s.layer.motion = this.motion;
+        s.layer.advance?.(dt * (s.layer.opts?.animSpeed ?? 1), { centered: s.entry === this.current, motion: this.motion });
         s.frame.render(renderer, dt);
         if (s.frame.updated) changed = true;
       }

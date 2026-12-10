@@ -10,18 +10,17 @@ import * as THREE from 'three';
  *   viewpoint the way your eye moves relative to the screen: right edge away from you -> you look in from the left
  *   and see more of the right side; top edge away -> you look in from below. `range` degrees gives full parallax.
  *   The rest pose follows the phone slowly (`recentre` s), so holding it at a new angle drifts back to the centre.
- *   iOS asks for permission on the first tap (requestPermission needs a user gesture). Android sends sensor events
+ *   iOS can ask for permission from the settings button. Android sends sensor events
  *   only to secure pages (https or localhost).
  */
 const D2R = Math.PI / 180;
 
 export class ParallaxInput {
-  constructor({ range = 18, recentre = 3, useGyroscope = true } = {}) {
+  constructor({ range = 18, recentre = 3 } = {}) {
     this.range = range;
     this.recentre = recentre;
-    this.useGyroscope = useGyroscope;
     this.mouse = { x: 0, y: 0 };
-    this.gyro = { x: 0, y: 0, state: 'no sensor' };      // no sensor | tap to enable | on | denied
+    this.gyro = { x: 0, y: 0, state: window.DeviceOrientationEvent ? 'Off' : 'Unavailable' };
     this.x = 0;
     this.y = 0;
     this._q = new THREE.Quaternion();
@@ -31,7 +30,15 @@ export class ParallaxInput {
     this._toBack = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));   // device frame -> looking out of the screen
     this._screen = new THREE.Quaternion();
     this._z = new THREE.Vector3(0, 0, 1);
-    this._listen();
+    this.listeners = new AbortController();
+    const options = { signal: this.listeners.signal };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      this.mouse.x = (e.clientX / innerWidth) * 2 - 1;
+      this.mouse.y = -((e.clientY / innerHeight) * 2 - 1);
+    }, options);
+    document.documentElement.addEventListener('mouseleave', () => { this.mouse.x = 0; this.mouse.y = 0; }, options);
+    screen.orientation?.addEventListener?.('change', () => { this._base = null; }, options);
   }
 
   /** Call once per frame. Returns { x, y }: mouse and gyro combined, each axis in -1..1. */
@@ -55,42 +62,24 @@ export class ParallaxInput {
     this._euler.set(e.beta * D2R, (e.alpha ?? 0) * D2R, -e.gamma * D2R, 'YXZ');
     this._q.setFromEuler(this._euler).multiply(this._toBack).multiply(this._screen.setFromAxisAngle(this._z, -orient));
     if (!this._base || orient !== this._orient) { this._base = this._q.clone(); this._orient = orient; }
-    this.gyro.state = 'on';
+    this.gyro.state = 'On';
   }
 
-  _listen() {
-    addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      this.mouse.x = (e.clientX / innerWidth) * 2 - 1;
-      this.mouse.y = -((e.clientY / innerHeight) * 2 - 1);
-    });
-    document.documentElement.addEventListener('mouseleave', () => { this.mouse.x = 0; this.mouse.y = 0; });
-    screen.orientation?.addEventListener?.('change', () => { this._base = null; });
-
-    if (!this.useGyroscope) return;
+  async enableGyroscope() {
     const DOE = window.DeviceOrientationEvent;
-    if (!DOE) return;
-    // listen right away: browsers that need no permission (Android, most others) start sending events at once
-    const onOri = (e) => this._onOrientation(e);
-    addEventListener('deviceorientation', onOri);
-    // iOS sends nothing until requestPermission() is called from a tap. Chrome has the function too and grants
-    // without a prompt. Only touch devices are asked; a desktop has no sensor.
-    if (typeof DOE.requestPermission !== 'function' || !matchMedia('(pointer: coarse)').matches) return;
-    if (this.gyro.state !== 'on') this.gyro.state = 'tap to enable';
-    const ask = () => {
-      removeEventListener('touchend', ask);
-      removeEventListener('click', ask);
-      if (this.gyro.state === 'on') return;                                 // already receiving, no need to ask
-      DOE.requestPermission()
-        .then((r) => {
-          if (r !== 'granted') { this.gyro.state = 'denied'; return; }
-          removeEventListener('deviceorientation', onOri);                  // register again after the grant, so
-          addEventListener('deviceorientation', onOri);                     // Safari starts the sensor for it
-          if (this.gyro.state !== 'on') this.gyro.state = 'no sensor';
-        })
-        .catch(() => { this.gyro.state = 'denied'; });
-    };
-    addEventListener('touchend', ask);
-    addEventListener('click', ask);
+    if (!DOE || !['Off', 'Denied'].includes(this.gyro.state)) return;
+    this.gyro.state = 'Enabling';
+    try {
+      if (DOE.requestPermission && await DOE.requestPermission() !== 'granted') {
+        this.gyro.state = 'Denied';
+        return;
+      }
+      addEventListener('deviceorientation', e => this._onOrientation(e), { signal: this.listeners.signal });
+      this.gyro.state = 'Waiting for sensor';
+    } catch {
+      this.gyro.state = 'Denied';
+    }
   }
+
+  dispose() { this.listeners.abort(); }
 }

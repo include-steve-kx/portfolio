@@ -49,6 +49,7 @@ void main() {
 
 const FRAG = /* glsl */`
 uniform vec3 uSheen;
+uniform float uXray;
 varying vec2 vUv; varying vec3 vCol; varying float vCover; varying vec3 vHaze;
 void main() {
   float d2 = dot(vUv, vUv);
@@ -58,7 +59,9 @@ void main() {
   float dome = 0.8 + 0.2 * sqrt(max(0.0, 1.0 - d2));               // diffused bead, slightly brighter centre
   // unlit beads: a faint cold sheen with a small highlight, like the glossy beads in the Blender render
   vec3 sheen = uSheen * (0.6 + 1.4 * exp(-dot(vUv - vec2(-0.35, 0.4), vUv - vec2(-0.35, 0.4)) * 10.0));
-  gl_FragColor = vec4(vCol * dome * vCover + sheen + vHaze, edge);
+  vec3 emission = vCol * dome * vCover;
+  float visible = smoothstep(0.001, 0.08, max(emission.r, max(emission.g, emission.b)));
+  gl_FragColor = vec4(mix(emission + sheen + vHaze, emission, uXray), edge * mix(1.0, 0.40 * visible, uXray));
 }`;
 
 export class BeadRenderer extends THREE.Mesh {
@@ -73,7 +76,7 @@ export class BeadRenderer extends THREE.Mesh {
       uGrid: frame.shared.uGrid, uCols: frame.shared.uCols, uOriginB: frame.shared.uOriginB, uPitch: frame.shared.uPitch,
       uRadius: { value: lat.beadRadius || 0.02 }, uGain: { value: 30 }, uMinPx: { value: 1.0 }, uProjScale: { value: 1000 },
       uSheen: { value: new THREE.Color(0.003, 0.0045, 0.007) },
-      uHaze: { value: 1 }, ...HAZE,
+      uHaze: { value: 1 }, uXray: { value: 0 }, ...HAZE,
       uArc: { value: lat.arc ? new THREE.Vector4(lat.arc.r0, lat.arc.cy, lat.arc.dTheta, lat.arc.center) : new THREE.Vector4() },
     };
     const m = new THREE.ShaderMaterial({
@@ -93,4 +96,15 @@ export class BeadRenderer extends THREE.Mesh {
 
   get gain() { return this.material.uniforms.uGain.value; }
   set gain(v) { this.material.uniforms.uGain.value = v; }
+
+  setMode(mode) {
+    const additive = mode === 'xray';
+    const material = this.material;
+    material.uniforms.uXray.value = Number(additive);
+    material.uniforms.uHaze.value = Number(!additive);
+    material.blending = additive ? THREE.AdditiveBlending : THREE.NoBlending;
+    material.transparent = additive;
+    material.depthWrite = material.alphaToCoverage = !additive;
+    material.needsUpdate = true;
+  }
 }

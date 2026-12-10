@@ -20,7 +20,7 @@ const mapping = {
   warpedReality: { mode: 'relief', relief: 0.36, depth: 0.28, thickness: 2.4, keyThreshold: 0.029 },
 };
 
-function openVideo(path, signal) {
+export function openVideo(url, signal) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const video = document.createElement('video');
@@ -37,7 +37,9 @@ function openVideo(path, signal) {
     }
     function ready() {
       clean();
-      resolve(new THREE.VideoTexture(video));
+      const texture = new THREE.VideoTexture(video);
+      texture.needsUpdate = true;
+      resolve(texture);
     }
     function fail(reason) {
       clean();
@@ -51,7 +53,7 @@ function openVideo(path, signal) {
     signal.addEventListener('abort', abort, { once: true });
     video.addEventListener('loadeddata', ready, { once: true });
     video.addEventListener('error', error, { once: true });
-    video.src = base + path;
+    video.src = url;
   });
 }
 
@@ -69,7 +71,7 @@ export async function createProjectLayer(entry, signal, display) {
   let texture;
   if (!entry.interactive && entry.video) {
     try {
-      texture = await openVideo(entry.video, signal);
+      texture = await openVideo(base + entry.video, signal);
     } catch {
       signal.throwIfAborted();
       fallback = true;
@@ -77,9 +79,10 @@ export async function createProjectLayer(entry, signal, display) {
   }
   if (!texture) texture = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
   texture.colorSpace = THREE.SRGBColorSpace;
+  const profile = mapping[entry.id];
   const layer = new MediaLayer(texture, {
-    name: entry.title, fit: 'contain', falloff: 5,
-    ...mapping[entry.id],
+    name: entry.title, fit: 'contain', falloff: 5, ...profile,
+    keyThreshold: texture.isVideoTexture ? profile?.keyThreshold || 0 : 0,
   });
   layer.kind = texture.isVideoTexture ? 'video' : 'image';
   layer.fallback = fallback;

@@ -239,6 +239,14 @@ button:disabled { opacity: .55; cursor: default; }
 }
 #room-settings .lil-gui.root > .children { max-height: 64svh; overflow-y: auto; }
 #room-settings .lil-gui button { min-height: 28px; }
+.settings-status {
+  padding: 7px 9px;
+  color: var(--muted);
+  background: var(--ground);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.settings-status:empty { display: none; }
 #room-diagnostics {
   position: fixed;
   z-index: 4;
@@ -264,8 +272,10 @@ button:disabled { opacity: .55; cursor: default; }
   #home-filters { margin-top: 6px; gap: 0 9px; }
   .site-links { justify-content: flex-start; gap: 0 12px; }
   .room-views { gap: 8px; }
-  #room-settings { top: 156px; }
-  #room-diagnostics { top: auto; bottom: 12px; }
+  #room-settings { top: auto; bottom: 12px; }
+  #room-settings .lil-gui.root > .children { max-height: 43svh; }
+  #room-settings .lil-gui.root > .title { min-height: 40px; }
+  #room-diagnostics { position: relative; top: auto; left: auto; margin: 12px var(--inline) 64px; }
   .venue { grid-row: 2; position: relative; inset: auto; z-index: auto; }
   .stage-space { grid-row: 2; grid-column: 1; z-index: 1; }
   .venue { grid-column: 1; }

@@ -5,11 +5,11 @@ import { LiveScene } from '../halo/voxel/LiveScene.js';
 export async function createDora(base, display) {
   const { scene } = await new GLTFLoader().loadAsync(base + 'models/dora.glb');
   const piece = new LiveScene(scene, {
-    name: "Dora's Firefly", offset: new Vector3(0, 0, 0.35), thickness: 2.5, gain: 1.1,
+    name: "Dora's Firefly", yaw: -0.12, offset: new Vector3(0, 0, 0.35), thickness: 2.5, gain: 1.1,
   });
   let hovered = false;
   let enlarged = false;
-  let angle = -0.12;
+  let angle = 0;
   let scale = 1;
 
   piece.pointer = (uv, action) => {
@@ -24,12 +24,12 @@ export async function createDora(base, display) {
     if (Math.abs(nextScale - scale) > 0.0001 || nextAngle !== angle) {
       scale = nextScale;
       angle = nextAngle;
-      piece.opts.scale = scale;
-      piece.opts.yaw = angle;
+      piece.interactiveScale = scale;
+      piece.interactiveYaw = angle;
       piece.dirty = true;
     }
     if (!centered) hovered = false;
   };
-  piece.state = () => ({ enlarged, scale, yaw: angle });
+  piece.state = () => ({ enlarged, scale: piece.opts.scale * scale, yaw: piece.opts.yaw + angle });
   return piece;
 }
