@@ -13,7 +13,6 @@ const status = el('gallery-status');
 const filters = el('home-filters');
 const motionButton = el('motion-toggle');
 const tiltButton = el('enable-tilt');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const debug = new URLSearchParams(location.search).has('debug');
 const first = galleryProjects.find(project => project.id === openingProject);
 const categories = Object.keys(categoryNames).filter(category => galleryProjects.some(project => project.category === category));
@@ -22,7 +21,7 @@ let activeCategories = new Set();
 let list = galleryProjects;
 let current;
 let gallery;
-let motion = !reduce.matches && !navigator.connection?.saveData;
+let motion = true;
 
 function setLink(link, project) {
   const external = /^https?:\/\//.test(project.href);
@@ -159,11 +158,6 @@ function setMotion(enabled) {
 
 motionButton.addEventListener('click', () => setMotion(!motion));
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
-reduce.addEventListener('change', () => {
-  gallery?.setReducedMotion(reduce.matches);
-  if (gallery) tiltButton.hidden = !gallery.needsTiltAction();
-  if (reduce.matches) setMotion(false);
-});
 addEventListener('hashchange', useRoute);
 
 for (const category of ['all', ...categories]) {
@@ -194,7 +188,7 @@ async function boot() {
     gallery = await startGallery({
       mount: venue,
       settingsMount: debug ? settingsMount : null,
-      getSelection: () => ({ list, selected: current, motion, reducedMotion: reduce.matches }),
+      getSelection: () => ({ list, selected: current, motion }),
       onCurrent: showProject,
       onLoad: (project, slot) => { if (project === current) layerStatus(slot.layer); },
       onError: (project, error) => { if (project === current) layerStatus(null, error); },

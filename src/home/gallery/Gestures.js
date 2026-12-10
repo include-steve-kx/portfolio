@@ -104,7 +104,9 @@ export class ScrollGestures {
     const dx = event.clientX - t.x, dy = event.clientY - t.y;
     if (!t.axis && Math.hypot(dx, dy) > 8) t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
     if (!t.axis) return;
-    const p = t.s0 - (t.axis === 'y' ? dy / t.height : dx / t.width);
+    const vertical = t.axis === 'y';
+    const travel = Math.min(this.wheelPx, 0.52 * (vertical ? t.height : t.width));
+    const p = t.s0 - (vertical ? dy : dx) / travel;
     if (p === t.hist.at(-1).p) return;
     this.car.dragTo(p);
     t.hist.push({ t: event.timeStamp, p });
@@ -124,6 +126,8 @@ export class ScrollGestures {
     const dir = flick ? Math.sign(vel) : Math.sign(moved);
     // from the project the motion started at: a nudge forward from 0.6 goes to 1, not 2
     const anchor = dir > 0 ? Math.floor(t.s0 + 1e-6) : Math.ceil(t.s0 - 1e-6);
-    this.car.release({ anchor, goal, dir, vel, fromTouch: true });
+    // The release adds travel on faster swipes, just as momentum does on a trackpad.
+    const coast = Math.sign(vel) * Math.min(2, Math.max(0, Math.abs(vel) - 1.5) * 0.22);
+    this.car.release({ anchor, goal: goal + coast, dir, vel, fromTouch: true });
   }
 }

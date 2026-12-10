@@ -112,7 +112,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const monitorWidth = compact ? 512 : 768;
   const monitor = new MonitorView(monitorWidth, Math.round(monitorWidth / 4.5918367347));
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
-  const { list, selected, motion, reducedMotion } = getSelection();
+  const { list, selected, motion } = getSelection();
   const localFiles = new Map();
   const mappings = createProjectMappings();
   const carousel = new Carousel(list, (entry, signal) => {
@@ -120,14 +120,9 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
   }, {
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
-    onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion, reducedMotion,
+    onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion,
   });
-  function startAutomaticTilt() {
-    if (canTilt && !parallax.requiresPermission && !carousel.reducedMotion) {
-      void parallax.enableGyroscope({ explicit: false });
-    }
-  }
-  startAutomaticTilt();
+  if (canTilt && !parallax.requiresPermission) void parallax.enableGyroscope();
   const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
 
@@ -181,10 +176,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
 
   const smooth = new THREE.Vector2(), stride = new THREE.Vector3(), up = new THREE.Vector3();
   function updateCamera(dt) {
-    const input = parallax.update({
-      mouse: carousel.motion,
-      tilt: !carousel.reducedMotion || parallax.explicitTilt,
-    });
+    const input = parallax.update({ mouse: carousel.motion });
     const amount = view.mode === 'parallax' ? (compact ? 0.45 : 1) * view.parallax : 0;
     const k = 1 - Math.exp(-dt * 7);
     smooth.x += (input.x * amount - smooth.x) * k;
@@ -337,12 +329,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     },
     step: direction => carousel.step(direction),
     setMotion: enabled => carousel.setMotion(enabled),
-    setReducedMotion(enabled) {
-      carousel.setReducedMotion(enabled);
-      startAutomaticTilt();
-    },
-    needsTiltAction: () => canTilt && (parallax.requiresPermission || carousel.reducedMotion) &&
-      ['Off', 'Denied'].includes(parallax.gyro.state),
+    needsTiltAction: () => canTilt && parallax.requiresPermission && ['Off', 'Denied'].includes(parallax.gyro.state),
     enableTilt: () => parallax.enableGyroscope(),
     interact: action => carousel.currentSlot?.layer?.control?.(action),
   };

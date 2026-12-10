@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { Texture } from 'three';
 import { Carousel } from '../src/home/gallery/Carousel.js';
 import { ExhibitMedia } from '../src/home/gallery/ExhibitMedia.js';
+import { ScrollGestures } from '../src/home/gallery/Gestures.js';
 
 const nextTask = () => new Promise(resolve => setImmediate(resolve));
 
@@ -30,21 +31,44 @@ test('a swipe keeps settling over frames with previews paused, even after a long
       assert.ok(carousel.pos >= previous && carousel.pos <= 1, 'arrives without overshooting');
     }
     assert.equal(carousel.pos, 1);
-
-    carousel.setReducedMotion(true);
-    carousel.grab();
-    carousel.dragTo(1.4);
-    carousel.update(1 / 60);
-    const reducedStart = carousel.pos;
-    carousel.release({ anchor: 1, goal: 1.7, dir: 1, fromTouch: true });
-    assert.equal(carousel.pos, reducedStart, 'a deliberate swipe still glides briefly with Reduce Motion');
-    for (let i = 0; i < 20; i++) carousel.update(1 / 60);
-    assert.ok(carousel.pos > 1.99 && carousel.pos <= 2, 'the reduced-motion landing is shorter');
-
-    carousel.setMotion(true);
-    carousel.step(-1);
-    assert.equal(carousel.pos, 1, 'discrete navigation honors Reduce Motion');
   } finally {
+    carousel.dispose();
+    await nextTask();
+  }
+});
+
+test('long and fast phone swipes can pass more than one exhibit', async () => {
+  const entries = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
+  const carousel = new Carousel(entries, async () => ({}), {
+    createSlotFrame: () => ({ add: layer => layer, update() {}, dispose() {} }),
+  });
+  const surface = Object.assign(new EventTarget(), { clientWidth: 375, clientHeight: 628 });
+  const gestures = new ScrollGestures(surface, carousel);
+  function touch(type, x, timeStamp) {
+    const event = Object.assign(new Event(type), { pointerId: 1, pointerType: 'touch', clientX: x, clientY: 315 });
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+    surface.dispatchEvent(event);
+  }
+  try {
+    carousel.setList(entries, entries[0]);
+    await nextTask();
+    touch('pointerdown', 325, 100);
+    touch('pointermove', 205, 300);
+    touch('pointermove', 50, 550);
+    carousel.update(1 / 60);
+    touch('pointerup', 50, 700);
+    assert.equal(carousel.target, 2);
+    assert.equal(carousel.mode, 'settle');
+
+    carousel.setList(entries, entries[2]);
+    touch('pointerdown', 50, 900);
+    touch('pointermove', 100, 940);
+    touch('pointermove', 165, 980);
+    touch('pointerup', 165, 985);
+    assert.equal(carousel.target, 0, 'a faster flick crosses two exhibits in the other direction');
+    assert.equal(carousel.mode, 'settle');
+  } finally {
+    gestures.cancel();
     carousel.dispose();
     await nextTask();
   }

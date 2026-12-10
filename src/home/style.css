@@ -334,7 +334,3 @@ button, select, summary { cursor: pointer; }
   #debug-links { grid-area: 3 / 1 / auto / -1; }
   #gallery-settings { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto; }
-}

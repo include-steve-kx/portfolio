@@ -1,20 +1,17 @@
 // The carousel owns native exhibit lifetimes and the continuous index used by room layout.
 const mod = (a, n) => ((a % n) + n) % n;
 const touchSpring = 10;
-const reducedTouchSpring = 24;
 const touchFollowRate = 22;
 const maxTouchStep = 1 / 30;
 
 export class Carousel {
   constructor(playlist, createExhibit, { createSlotFrame,
-    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true,
-    reducedMotion = false } = {}) {
+    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true } = {}) {
     Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame,
       onCurrent, onLoad, onError, preload, keep, spring });
     this.slots = new Map();                            // entry -> { entry, frame, layer, error, dead }
     this.visible = new Set();
     this.motion = motion;
-    this.reducedMotion = reducedMotion;
     this.suspended = false;
     this.pos = 0; this.vel = 0; this.target = 0;
     this.mode = 'idle';                                // 'drag' (a finger moves pos) | 'settle' (spring) | 'idle'
@@ -65,8 +62,7 @@ export class Carousel {
   }
 
   settleTo(t, { fromTouch = false } = {}) {
-    // Reduced motion shortens a user's swipe landing and keeps ambient movement paused.
-    const animate = fromTouch || (this.motion && !this.reducedMotion);
+    const animate = fromTouch || this.motion;
     if (!animate || this.n <= 1) {
       this.pos = this.target = this.n <= 1 ? 0 : Math.round(t);
       this.vel = 0;
@@ -76,18 +72,11 @@ export class Carousel {
     this.target = t;
     this.mode = 'settle';
     this.touchLanding = fromTouch;
-    this.w = fromTouch ? (this.reducedMotion ? reducedTouchSpring : touchSpring) : this.spring;
+    this.w = fromTouch ? touchSpring : this.spring;
     if (fromTouch) {
       const delta = t - this.pos;
       const speed = Math.max(0, this.vel * Math.sign(delta));
       this.vel = Math.sign(delta) * Math.min(speed, this.w * Math.abs(delta));
-    }
-  }
-
-  setReducedMotion(enabled) {
-    this.reducedMotion = enabled;
-    if (this.mode === 'settle' && (enabled || this.touchLanding)) {
-      this.settleTo(this.heading, { fromTouch: this.touchLanding });
     }
   }
 

@@ -20,7 +20,6 @@ export class ParallaxInput {
     this.onGyroscopeState = onGyroscopeState;
     this.supported = Boolean(window.isSecureContext && window.DeviceOrientationEvent);
     this.requiresPermission = this.supported && typeof window.DeviceOrientationEvent.requestPermission === 'function';
-    this.explicitTilt = false;
     this.mouse = { x: 0, y: 0 };
     this.gyro = { x: 0, y: 0, state: this.supported ? 'Off' : 'Unavailable' };
     this.x = 0;
@@ -46,16 +45,16 @@ export class ParallaxInput {
   }
 
   /** Call once per frame. Returns { x, y } in screen axes, each axis in -1..1. */
-  update({ mouse, tilt }) {
+  update({ mouse }) {
     const g = this.gyro;
-    if (tilt && this._base) {
+    if (this._base) {
       this._rel.copy(this._base).invert().multiply(this._q);              // rotation since the rest pose, screen axes
       const s = (this._rel.w < 0 ? -2 : 2) / (this.range * D2R);           // small-angle rotation vector / range
       g.x = Math.tanh(-this._rel.y * s);     // about the screen's vertical axis: right edge away -> eye to the left
       g.y = Math.tanh(this._rel.x * s);      // about the screen's horizontal axis: top edge away -> eye lower
     }
-    this.x = THREE.MathUtils.clamp((mouse ? this.mouse.x : 0) + (tilt ? g.x : 0), -1, 1);
-    this.y = THREE.MathUtils.clamp((mouse ? this.mouse.y : 0) + (tilt ? g.y : 0), -1, 1);
+    this.x = THREE.MathUtils.clamp((mouse ? this.mouse.x : 0) + g.x, -1, 1);
+    this.y = THREE.MathUtils.clamp((mouse ? this.mouse.y : 0) + g.y, -1, 1);
     return this;
   }
 
@@ -79,9 +78,8 @@ export class ParallaxInput {
     this._setGyroscopeState('On');
   }
 
-  async enableGyroscope({ explicit = true } = {}) {
+  async enableGyroscope() {
     if (!this.supported) return;
-    if (explicit) this.explicitTilt = true;
     if (this.gyro.state !== 'Off' && this.gyro.state !== 'Denied') return;
     this._setGyroscopeState('Enabling');
     try {
