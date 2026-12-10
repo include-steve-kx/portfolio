@@ -79,7 +79,7 @@ function flatList() {
     const title = document.createElement('h3');
     title.textContent = project.title;
     const copy = document.createElement('p');
-    copy.textContent = project.description;
+    copy.textContent = project.summary;
     link.append(poster, title, copy);
     return link;
   });
@@ -185,17 +185,17 @@ function showProject(project, slot) {
   el('project-position').textContent = (list.indexOf(project) + 1) + ' / ' + list.length;
   if (changed) {
     el('project-title').textContent = project.title;
-    el('project-summary').textContent = project.description;
+    el('project-summary').textContent = project.summary;
     const more = el('project-more');
     more.open = false;
-    const quote = el('project-quote');
+    const lead = el('project-lead');
     const description = el('project-description');
     const credit = el('project-credit');
-    quote.textContent = project.intro?.quote || '';
-    description.textContent = project.intro?.description || '';
+    lead.textContent = project.lead || '';
+    description.textContent = project.details || '';
     credit.textContent = project.credit?.join(' · ') || '';
-    for (const node of [quote, description, credit]) node.hidden = !node.textContent;
-    more.hidden = quote.hidden && description.hidden && credit.hidden;
+    for (const node of [lead, description, credit]) node.hidden = !node.textContent;
+    more.hidden = lead.hidden && description.hidden && credit.hidden;
     setLink(el('project-link'), project);
     drawPieceControls(project);
   }

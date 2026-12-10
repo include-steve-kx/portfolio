@@ -152,8 +152,9 @@ button:disabled { opacity: .55; cursor: default; }
 #project-more { margin-top: 8px; pointer-events: auto; }
 #project-more summary { width: fit-content; min-height: 32px; padding: 6px 0; text-underline-offset: 4px; }
 #project-more summary:hover { color: var(--accent); }
-#project-more p, #project-more blockquote { margin: 5px 0 9px; color: var(--muted); }
-#project-more blockquote { color: var(--ink); }
+#project-more p { margin: 5px 0 9px; color: var(--muted); }
+#project-more #project-lead { color: var(--ink); }
+#project-description { white-space: pre-line; }
 #project-credit { font-size: 12px; }
 .project-links, #piece-actions, .project-nav-buttons, .choose-project {
   display: flex;
