@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { blackKeyShader } from './media-key.js';
 import { GalleryLayout } from './GalleryLayout.js';
+import { galleryEnclosure } from './GalleryEnclosure.js';
 import { PaneSurface, PaneTransmission } from './Panes.js';
 import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
 import { applyModelMapping, createMediaView } from './ProjectMapping.js';
@@ -202,36 +203,30 @@ export class Gallery {
     this.scene = new THREE.Scene();
     this.scene.name = 'Exhibits';
     this.screenPixels = loadScreenPixels(import.meta.env.BASE_URL, () => this.refreshScreens());
+    this.enclosure = galleryEnclosure;
     this.size = new THREE.Vector3(19.35, 7.938, 7.35);
-    this.centreY = 4.55;
-    this.centreZ = 23.6;
-    this.radius = 29.528;
-    this.rearRadius = 34.7;
+    const { centreY, centreZ, radius, rearRadius, frontRadius, halfSpan, bottom, top } = this.enclosure;
+    Object.assign(this, { centreY, centreZ, radius, rearRadius });
     this.visible = new Set();
     this.presented = [];
     this.screenSpan = 1.2980769231;
-    const span = 0.7430769231;
-    this.exhibitSpan = span;
-    const bottom = this.centreY - this.size.y / 2 - 0.35;
-    const top = this.centreY + this.size.y / 2 + 0.35;
-    const front = 24.95, rear = this.rearRadius;
+    this.monitorExhibitSpan = 0.7430769231;
     this.artworkSize = this.size.clone().multiplyScalar(0.96);
-    this.artworkSize.z = 2 * Math.min(this.radius - front, rear - this.radius) - 0.11 * this.artworkSize.y;
+    // The model fitting volume stays independent of the clearance around it.
+    this.artworkSize.z = 8.3177472;
     const originalPitch = 0.7788461538;
     this.layout = new GalleryLayout(originalPitch, entry => {
       const aspect = entry.interactive ? 1.1 : (entry.preview?.width / entry.preview?.height || 16 / 9);
       const width = Math.min(this.artworkSize.y * aspect, this.artworkSize.x);
       return Math.atan2(width * 0.55, this.radius - this.artworkSize.y * 0.13);
     });
-    this.panes = new PaneSurface(floorRoughness, this.layout, lighting, span);
+    this.panes = new PaneSurface(floorRoughness, this.layout, lighting, halfSpan);
     this.surface = this.panes.uniforms;
-    const frontBottom = bottom - 0.14, frontTop = top + 0.24;
-    const rearBottom = bottom + 0.22, rearTop = top - 0.35;
-    this.transmission = new PaneTransmission(this.panes.pane(front, this.centreZ, frontBottom, frontTop, true), camera);
+    this.transmission = new PaneTransmission(this.panes.pane(frontRadius, centreZ, bottom, top, true), camera);
     this.scene.add(
-      this.panes.pane(rear, this.centreZ, rearBottom, rearTop, false),
-      this.panes.rails(front - 0.018, this.centreZ, frontBottom, frontTop, true),
-      this.panes.rails(rear - 0.018, this.centreZ, rearBottom, rearTop, false),
+      this.panes.pane(rearRadius, centreZ, bottom, top, false),
+      this.panes.rails(frontRadius - 0.018, centreZ, bottom, top, true),
+      this.panes.rails(rearRadius - 0.018, centreZ, bottom, top, false),
     );
 
     // Light the desk monitor's isolated view of the same meshes.
@@ -272,7 +267,7 @@ export class Gallery {
 
   stripParts() {
     const span = this.screenSpan;
-    const exhibitHalfSpan = this.exhibitSpan / 2;
+    const exhibitHalfSpan = this.monitorExhibitSpan / 2;
     return this.presented.map(({ angle, slot }) => ({
       frame: slot.frame,
       x0: 0.5 + (angle - exhibitHalfSpan) / span,

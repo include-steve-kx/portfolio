@@ -9,6 +9,7 @@ import { points, points_fat } from '../../pages/reer/points.js';
 import { vsReerChairSource, fsReerChairSource } from '../../pages/reer/shaders.js';
 import { parabola, remap, remap01, remapCurveEaseIn1, remapCurveEaseOut2 } from '../../pages/reer/mathUtils.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
+import { easeToTravelLimit, galleryEnclosure } from '../gallery/GalleryEnclosure.js';
 
 const LAYER_DELAY = 1 / 50;
 const toCurve = path => new THREE.CatmullRomCurve3(path.map(point => new THREE.Vector3().fromArray(point)), true);
@@ -152,8 +153,17 @@ function fragments(paths) {
       mesh.visible = progress >= draw_explosion_start_percentage && progress < draw_explosion_end_percentage;
       if (!mesh.visible) return;
       const t = remapCurveEaseIn1(progress, draw_explosion_start_percentage, draw_explosion_end_percentage, 0, 1);
+      mesh.updateWorldMatrix(true, false);
+      const m = mesh.matrixWorld.elements;
+      const heightMargin = 0.08 + 0.56 * Math.hypot(m[1], m[5], m[9]);
+      const bottom = galleryEnclosure.bottom + heightMargin;
+      const top = galleryEnclosure.top - heightMargin;
+      const travel = t - 0.5 * t * t;
       parts.forEach(({ center, velocity, initial, final, scale }, i) => {
-        instance.position.copy(center).addScaledVector(velocity, t - 0.5 * t * t);
+        const y = m[1] * center.x + m[5] * center.y + m[9] * center.z + m[13];
+        const rise = m[1] * velocity.x + m[5] * velocity.y + m[9] * velocity.z;
+        const limit = rise < 0 ? (bottom - y) / rise : (top - y) / rise;
+        instance.position.copy(center).addScaledVector(velocity, easeToTravelLimit(travel, limit));
         instance.rotation.set(THREE.MathUtils.lerp(initial.x, final.x, t), THREE.MathUtils.lerp(initial.y, final.y, t),
           THREE.MathUtils.lerp(initial.z, final.z, t));
         instance.scale.copy(scale);

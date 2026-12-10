@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitGalleryRig } from './GalleryEnclosure.js';
 import { hazeMaterial } from './Haze.js';
 
 /**
@@ -116,6 +117,7 @@ export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
   const gltf = await new GLTFLoader().loadAsync(url);
   const root = gltf.scene;
   root.updateMatrixWorld(true);
+  fitGalleryRig(root, roomWidth);
   const cameras = {};
   const meshes = [];
   root.traverse((o) => {
