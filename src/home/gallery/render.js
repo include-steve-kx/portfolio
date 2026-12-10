@@ -123,7 +123,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     onCurrent, onLoad, onError, onPlaybackBlocked, keep: compact ? 2 : 3, motion,
   });
   if (canTilt && !parallax.requiresPermission) void parallax.enableGyroscope();
-  const gestures = new ScrollGestures(renderer.domElement, carousel);
+  const gestures = new ScrollGestures(renderer.domElement, carousel, { wheelTarget: mount.ownerDocument });
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
   renderer.domElement.addEventListener('pointerup', () => carousel.retryPlayback());
 
@@ -221,6 +221,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     cancelAnimationFrame(raf);
     resizeObserver.disconnect();
     document.removeEventListener('visibilitychange', visibilityChanged);
+    gestures.dispose();
     carousel.dispose();
     controls?.dispose();
     gallery.dispose();

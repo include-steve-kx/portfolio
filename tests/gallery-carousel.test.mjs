@@ -7,6 +7,55 @@ import { ScrollGestures } from '../src/home/gallery/Gestures.js';
 
 const nextTask = () => new Promise(resolve => setImmediate(resolve));
 
+function wheelInput() {
+  const canvas = new EventTarget();
+  const wheelTarget = new EventTarget();
+  const entries = Array.from({ length: 7 }, (_, id) => ({ id }));
+  const carousel = new Carousel(entries, async () => ({}), {
+    createSlotFrame: () => ({ add: layer => layer, update() {}, dispose() {} }),
+  });
+  carousel.setList(entries, entries[4]);
+  const gestures = new ScrollGestures(canvas, carousel, { wheelTarget });
+  let time = 1000;
+  function wheel(deltaY, interval = 16) {
+    time += interval;
+    const event = Object.assign(new Event('wheel', { cancelable: true }), { deltaY, deltaX: 0, deltaMode: 0 });
+    Object.defineProperty(event, 'timeStamp', { value: time });
+    wheelTarget.dispatchEvent(event);
+  }
+  for (const delta of [5, 18, 65, 90, 54, 38, 25, 12]) wheel(delta);
+  assert.equal(carousel.target, 5);
+  return { carousel, wheel, gestures };
+}
+
+test('fresh light trackpad movement resumes after the preceding flick starts settling', () => {
+  for (const next of [5, -3]) {
+    const { carousel, wheel, gestures } = wheelInput();
+    try {
+      for (const delta of [10, 7, 4, 3]) wheel(delta);
+      assert.equal(carousel.target, 5, 'decaying momentum leaves the landing alone');
+      wheel(next);
+      assert.equal(Math.sign(carousel.target - 5), Math.sign(next));
+    } finally {
+      gestures.dispose();
+      carousel.dispose();
+    }
+  }
+});
+
+test('momentum damping expires even if light events keep arriving', () => {
+  const { carousel, wheel, gestures } = wheelInput();
+  try {
+    for (let i = 0; i < 7; i++) wheel(2, 30);
+    assert.equal(carousel.target, 5);
+    wheel(2, 30);
+    assert.ok(carousel.target > 5);
+  } finally {
+    gestures.dispose();
+    carousel.dispose();
+  }
+});
+
 test('a swipe keeps settling over frames with previews paused, even after a long frame', async () => {
   const entries = [{ id: 'first' }, { id: 'next' }, { id: 'last' }];
   const carousel = new Carousel(entries, async () => ({}), {
@@ -44,8 +93,8 @@ test('long and fast phone swipes can pass more than one exhibit', async () => {
   });
   const surface = Object.assign(new EventTarget(), { clientWidth: 375, clientHeight: 628 });
   const gestures = new ScrollGestures(surface, carousel);
-  function touch(type, x, timeStamp) {
-    const event = Object.assign(new Event(type), { pointerId: 1, pointerType: 'touch', clientX: x, clientY: 315 });
+  function touch(type, x, timeStamp, pointerId = 1) {
+    const event = Object.assign(new Event(type), { pointerId, pointerType: 'touch', clientX: x, clientY: 315 });
     Object.defineProperty(event, 'timeStamp', { value: timeStamp });
     surface.dispatchEvent(event);
   }
@@ -61,14 +110,16 @@ test('long and fast phone swipes can pass more than one exhibit', async () => {
     assert.equal(carousel.mode, 'settle');
 
     carousel.setList(entries, entries[2]);
-    touch('pointerdown', 50, 900);
-    touch('pointermove', 100, 940);
-    touch('pointermove', 165, 980);
-    touch('pointerup', 165, 985);
+    touch('pointerdown', 40, 800);
+    touch('lostpointercapture', 40, 810);
+    touch('pointerdown', 50, 900, 2);
+    touch('pointermove', 100, 940, 2);
+    touch('pointermove', 165, 980, 2);
+    touch('pointerup', 165, 985, 2);
     assert.equal(carousel.target, 0, 'a faster flick crosses two exhibits in the other direction');
     assert.equal(carousel.mode, 'settle');
   } finally {
-    gestures.cancel();
+    gestures.dispose();
     carousel.dispose();
     await nextTask();
   }

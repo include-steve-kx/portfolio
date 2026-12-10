@@ -6,53 +6,67 @@
  *
  * Wheel: trackpad deltas move the goal continuously (`wheelPx` px = one project) and the carousel glides after it.
  * A mouse wheel (a gesture that starts with a big delta, or line / page deltas) moves one project per notch, at
- * most one per `notchMs`. The gesture ends `idle` ms after the last event, or as soon as the deltas are clearly a
- * trackpad's decaying inertia tail; the rest of that tail is ignored, and a new flick or notch inside it continues
- * from where the carousel was heading. Every gesture moves at least one project. Ctrl + wheel (pinch) stays the browser's.
+ * most one per `notchMs`. A fading trackpad gesture settles early. Its remaining deltas are ignored briefly while
+ * they keep shrinking in the same direction. A change in direction or speed starts a new gesture straight away.
+ * Ctrl + wheel (pinch) stays the browser's.
  * Touch / pen: one finger pulls the projects along (vertical or horizontal, picked by the first 8 px); a flick
  * carries on, a short slow drag (a peek at the neighbour) springs back, a tap lets a glide carry on. A second
  * finger ends the drag where it is. Mouse drags never scroll.
  */
 export class ScrollGestures {
-  constructor(dom, car, { wheelPx = 420, gap = 220, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
-    Object.assign(this, { dom, car, wheelPx, gap, idle, notchPx, notchMs });
+  constructor(dom, car, { wheelTarget = dom, wheelPx = 420, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
+    Object.assign(this, { dom, car, wheelTarget, wheelPx, idle, notchPx, notchMs });
     this.w = { last: -1e9, engaged: false, peak: 0, prev: 0, falling: 0, anchor: 0, moved: 0, dir: 0, timer: 0,
-      notched: false, lastNotch: -1e9 };
+      notched: false, lastNotch: -1e9, tailUntil: 0 };
     this.touch = null;
+    this.down = new Set();
+    this.listeners = new AbortController();
     this._listen();
   }
 
   cancel() {
     clearTimeout(this.w.timer);
     this.w.engaged = false;
+    this.w.tailUntil = 0;
     this.touch = null;
+    this.down.clear();
+  }
+
+  dispose() {
+    this.cancel();
+    this.listeners.abort();
   }
 
   _wheel(e) {
-    if (e.ctrlKey || this.car.n < 2) return;
-    e.preventDefault();
+    if (e.ctrlKey || e.defaultPrevented || this.car.n < 2 ||
+      e.target?.closest?.('#gallery-settings, #gallery-diagnostics, input, select, textarea, [contenteditable]')) return;
     const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k, a = Math.abs(d);
     if (!a) return;
-    const w = this.w, now = performance.now();
-    const fresh = now - w.last > this.gap;
-    const flick = !w.engaged && (a >= Math.max(w.peak * 0.6, 4) || a > Math.max(w.prev * 1.5, w.prev + 15));
+    e.preventDefault();
+    const w = this.w, now = e.timeStamp, dir = Math.sign(d);
+    const sameDirection = dir === w.dir;
+    if (w.engaged && (!sameDirection || now - w.last > this.idle)) this._endWheel();
+    if (!w.engaged) {
+      if (sameDirection && now < w.tailUntil && a <= w.prev) {
+        w.prev = a;
+        return;
+      }
+      Object.assign(w, { engaged: true, peak: 0, prev: 0, falling: 0, dir, anchor: this.car.heading, moved: 0,
+        lastNotch: -1e9, tailUntil: 0, notched: e.deltaMode !== 0 || a >= this.notchPx });
+    }
     w.falling = a < w.prev ? w.falling + 1 : 0;
     w.last = now; w.prev = a;
-    if (fresh) w.notched = e.deltaMode !== 0 || a >= this.notchPx;   // trackpads start small, mouse notches don't
-    if (fresh || flick) {                                         // a new gesture (or a new flick in a tail)
-      Object.assign(w, { engaged: true, peak: 0, falling: 0, anchor: this.car.heading, moved: 0, lastNotch: -1e9 });
-    }
-    if (!w.engaged) return;                                       // inertia tail of a gesture that has ended
     w.peak = Math.max(w.peak, a);
-    w.dir = Math.sign(d);
     if (!w.notched) w.moved += d / this.wheelPx;
     else if (now - w.lastNotch >= this.notchMs) { w.moved += w.dir; w.lastNotch = now; }
     if (w.notched) this.car.settleTo(w.anchor + w.moved);
     else this.car.follow(w.anchor + w.moved);
     clearTimeout(w.timer);
-    if (w.falling >= 4 && a < w.peak * 0.35) this._endWheel();     // decaying: the finger has left the trackpad
-    else w.timer = setTimeout(() => this._endWheel(), this.idle);
+    if (w.falling >= 4 && a < w.peak * 0.35) {
+      w.tailUntil = now + this.idle * 2;
+      this._endWheel();
+    } else w.timer = setTimeout(() => this._endWheel(), this.idle);
   }
 
   _endWheel() {
@@ -65,8 +79,9 @@ export class ScrollGestures {
 
   _listen() {
     const el = this.dom;
-    el.addEventListener('wheel', (e) => this._wheel(e), { passive: false });
-    const down = new Set();
+    const options = { signal: this.listeners.signal };
+    this.wheelTarget.addEventListener('wheel', e => this._wheel(e), { ...options, passive: false });
+    const down = this.down;
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
       down.add(e.pointerId);
@@ -82,12 +97,12 @@ export class ScrollGestures {
         this._release(this.touch, false);
         this.touch = null;
       }
-    });
+    }, options);
     el.addEventListener('pointermove', (e) => {
       const t = this.touch;
       if (!t || t.id !== e.pointerId) return;
       this._drag(t, e);
-    });
+    }, options);
     const end = (e, cancel) => {
       down.delete(e.pointerId);
       const t = this.touch;
@@ -96,8 +111,9 @@ export class ScrollGestures {
       if (!cancel) this._drag(t, e);
       this._release(t, !cancel, e.timeStamp);
     };
-    el.addEventListener('pointerup', (e) => end(e, false));
-    el.addEventListener('pointercancel', (e) => end(e, true));
+    el.addEventListener('pointerup', e => end(e, false), options);
+    el.addEventListener('pointercancel', e => end(e, true), options);
+    el.addEventListener('lostpointercapture', e => end(e, true), options);
   }
 
   _drag(t, event) {
