@@ -1,3 +1,4 @@
+import { createProjectBackLink } from '../../public/htmlElements/project-navigation.js';
 import stories from '../data/stories.json';
 import { hiddenProjects } from '../data/projects.js';
 import { createProjectTimelines } from './project-timelines.js';
@@ -6,11 +7,20 @@ import previews from '../data/project-previews.json';
 import { createRecording } from './recording.js';
 
 const base = import.meta.env.BASE_URL;
+const portfolioBase = new URL(base, location.href);
 const query = new URLSearchParams(location.search);
-const id = query.get('project');
-const story = hiddenProjects.has(id) ? null : stories.find(project => project.id === id) || stories[0];
+const pathId = location.pathname.slice(base.length).match(/^work\/([a-z0-9-]+)(?:\/(?:index\.html)?)?$/)?.[1];
+const id = pathId || query.get('project');
+const story = hiddenProjects.has(id) ? null : stories.find(project => project.id === id);
+if (story && !pathId) {
+  const canonical = new URL(`work/${story.id}/`, portfolioBase);
+  query.delete('project');
+  canonical.search = query;
+  canonical.hash = location.hash;
+  history.replaceState(history.state, '', canonical);
+}
 const main = document.querySelector('#story');
-main.className = 'story-page';
+main.before(createProjectBackLink(portfolioBase, story?.id));
 if (!story) {
   const message = document.createElement('p'); message.className = 'not-found'; message.textContent = 'This project is being prepared.'; main.append(message);
 } else {

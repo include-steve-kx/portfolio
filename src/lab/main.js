@@ -1,3 +1,4 @@
+import { projectDestination } from '../../public/htmlElements/project-navigation.js';
 import { allProjects, projects, categoryNames, hiddenProjects } from '../data/projects.js';
 import allCandidates from '../data/project-candidates.json';
 
@@ -5,6 +6,7 @@ const withheldCandidates = new Set(allProjects.filter(project => hiddenProjects.
 const candidates = allCandidates.filter(candidate => !withheldCandidates.has(candidate.id));
 
 const base = import.meta.env.BASE_URL;
+const portfolioBase = new URL(base, location.href);
 const asset = path => `${base}${path}`;
 const collection = document.querySelector('#collection');
 const projectList = document.querySelector('#projects');
@@ -15,7 +17,7 @@ const params = new URLSearchParams(location.search);
 let view = ['grid', 'carousel', 'sphere'].includes(params.get('view')) ? params.get('view') : 'grid';
 let category = Object.hasOwn(categoryNames, params.get('category')) ? params.get('category') : 'all';
 let visibleProjects = [];
-let currentId = projects[0].id;
+let currentId = params.get('project') || projects[0].id;
 let sphere;
 let sphereRequest = 0;
 let playPreviews = !reducedMotion.matches && !navigator.connection?.saveData;
@@ -50,6 +52,16 @@ const observer = new IntersectionObserver(entries => {
   }
   updateMedia();
 }, { threshold: .25 });
+
+function labLocation(projectId) {
+  const url = new URL(location.href);
+  url.searchParams.set('view', view);
+  if (category === 'all') url.searchParams.delete('category');
+  else url.searchParams.set('category', category);
+  if (projectId) url.searchParams.set('project', projectId);
+  else url.searchParams.delete('project');
+  return url;
+}
 
 function createCard(project) {
   const link = document.createElement('a');
@@ -109,6 +121,11 @@ function createCard(project) {
     if (view === 'sphere') sphere?.focus(visibleProjects.findIndex(item => item.id === project.id));
     setCurrent();
   });
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    currentId = project.id;
+    setCurrent();
+  });
   observer.observe(link);
   return link;
 }
@@ -126,6 +143,8 @@ function renderProjects() {
 
 function setCurrent() {
   const index = visibleProjects.findIndex(project => project.id === currentId);
+  const url = labLocation(currentId);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
   document.querySelector('#position').textContent = `${index + 1} / ${visibleProjects.length}`;
   projectList.querySelectorAll('.project').forEach(card => card.classList.toggle('is-current', card.dataset.id === currentId));
   updateMedia();
@@ -168,10 +187,11 @@ async function setView(nextView) {
     carousel: 'Scroll sideways, swipe, or use the arrows. Open a project to go a little deeper.',
     sphere: 'Drag to turn. Use the arrows to bring each project to the front, then open it.',
   }[view];
-  const url = new URL(location.href);
-  url.searchParams.set('view', view);
-  if (category === 'all') url.searchParams.delete('category'); else url.searchParams.set('category', category);
-  history.replaceState(null, '', url);
+  setCurrent();
+  [...projectList.children].forEach((card, i) => {
+    const project = visibleProjects[i];
+    card.href = projectDestination(project.href, portfolioBase, labLocation(project.id));
+  });
   if (view === 'carousel') {
     requestAnimationFrame(() => navigate(0, false));
   } else projectList.scrollLeft = 0;
@@ -325,3 +345,6 @@ document.querySelector('#download-selection').addEventListener('click', () => {
 updateSelectionStatus();
 renderProjects();
 setView(view);
+if (view === 'grid' && params.get('project') === currentId) {
+  requestAnimationFrame(() => projectList.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' }));
+}

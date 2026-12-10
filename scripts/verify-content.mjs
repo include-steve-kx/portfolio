@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { allProjects as projects } from '../src/data/projects.js';
 
 const { files } = JSON.parse(await readFile(new URL('../docs/content-manifest.json', import.meta.url)));
-const intentionalRuntimeChanges = new Set(['public/about/Splatting.js', 'public/about/index.js']);
+const intentionalRuntimeChanges = new Set([
+  'public/about/Splatting.js', 'public/about/index.js',
+  'public/htmlElements/backButton.js', 'public/htmlElements/style.css',
+]);
 let preserved = 0;
 for (const file of files) {
   const bytes = await readFile(new URL(`../${file.path}`, import.meta.url));
@@ -22,5 +25,5 @@ for (const project of projects) {
   }
   await access(new URL(`../dist/${project.image || `lab-previews/${project.id}.jpg`}`, import.meta.url));
 }
-console.log(`${preserved} original files match their baseline hashes; 2 About runtime files intentionally repaired.`);
+console.log(`${preserved} original files match their baseline hashes; ${intentionalRuntimeChanges.size} shared About and navigation files intentionally updated.`);
 console.log(`All ${files.length} original public files are present in the build; all ${projects.length} project destinations/previews are available.`);

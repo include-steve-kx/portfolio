@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { recentProjects } from './src/data/new-projects.js';
 import { projects } from './src/data/projects.js';
 
 const htmlEscape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -16,9 +17,43 @@ const staticProjectLinks = {
     },
 };
 
+const caseStudyPages = {
+    name: 'portfolio-case-study-pages',
+    configureServer(server) {
+        const folder = server.config.base + 'work/';
+        server.middlewares.use((req, _res, next) => {
+            const url = new URL(req.url, 'http://vite.local');
+            if (url.pathname.startsWith(folder)) {
+                const id = url.pathname.slice(folder.length).replace(/\/(?:index\.html)?$/, '');
+                if (recentProjects.some(project => project.id === id)) req.url = folder + 'index.html' + url.search;
+            }
+            next();
+        });
+    },
+    generateBundle: {
+        order: 'post',
+        handler(_options, bundle) {
+            const template = bundle['work/index.html']?.source;
+            if (typeof template !== 'string') throw new Error('Missing case study HTML template.');
+            for (const project of recentProjects) {
+                const visible = projects.some(item => item.id === project.id);
+                const title = htmlEscape(visible ? project.title : 'Project in preparation');
+                const description = htmlEscape(visible ? project.description : 'This project is being prepared.');
+                const content = `<h1>${title}</h1><p>${description}</p>`;
+                const page = template
+                    .replace('<title>Projects — Steve</title>', `<title>${title} — Steve</title>`)
+                    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`)
+                    .replace('<!-- case-study-indexing -->', visible ? '' : '<meta name="robots" content="noindex">')
+                    .replace('<!-- case-study-fallback -->', content);
+                this.emitFile({ type: 'asset', fileName: `work/${project.id}/index.html`, source: page });
+            }
+        },
+    },
+};
+
 export default defineConfig({
     base: '/portfolio/', // Set this to your GitHub repo name
-    plugins: [staticProjectLinks],
+    plugins: [staticProjectLinks, caseStudyPages],
     server: { watch: { ignored: ['**/.capture-work/**'] } },
     build: {
         outDir: 'dist',

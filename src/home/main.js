@@ -1,7 +1,9 @@
+import { projectDestination } from '../../public/htmlElements/project-navigation.js';
 import { categoryNames } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
 
 const base = import.meta.env.BASE_URL;
+const portfolioBase = new URL(base, location.href);
 const el = id => document.getElementById(id);
 const home = el('gallery-home');
 const venue = el('venue');
@@ -23,7 +25,7 @@ let motion = !reduce.matches && !navigator.connection?.saveData;
 
 function setLink(link, project) {
   const external = /^https?:\/\//.test(project.href);
-  link.href = external ? project.href : base + project.href;
+  link.href = projectDestination(project.href, portfolioBase, location.href);
   if (external) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -78,7 +80,6 @@ function showProject(project, slot) {
     current = project;
     home.dataset.project = project.id;
     projectLink.textContent = project.title;
-    setLink(projectLink, project);
     const copy = [
       ['project-summary', project.summary], ['project-lead', project.lead], ['project-description', project.details],
     ];
@@ -90,6 +91,7 @@ function showProject(project, slot) {
   }
   position.textContent = `${list.indexOf(project) + 1}/${list.length}`;
   updateUrl();
+  setLink(projectLink, project);
   if (home.dataset.state !== 'fallback') layerStatus(slot?.layer, slot?.error);
 }
 

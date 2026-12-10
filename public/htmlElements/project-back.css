@@ -1,0 +1,41 @@
+.project-back-link {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 11;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border: 2px solid white;
+    color: white;
+    background-color: transparent;
+    transition: color 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.project-back-link svg {
+    width: 24px;
+    height: 24px;
+}
+
+.project-back-link:hover,
+.project-back-link:focus-visible {
+    color: #333333;
+    background-color: white;
+}
+
+.project-back-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    #temp-container.has-project-back {
+        padding-top: max(min(10%, 200px), calc(max(12px, env(safe-area-inset-top)) + 52px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-back-link { transition: none; }
+}

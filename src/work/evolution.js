@@ -1,7 +1,9 @@
+import { projectDestination } from '../../public/htmlElements/project-navigation.js';
 import stories from '../data/stories.json';
 import { createProjectTimelines } from './project-timelines.js';
 
 const base = import.meta.env.BASE_URL;
+const portfolioBase = new URL(base, location.href);
 const query = new URLSearchParams(location.search);
 const projects = stories.filter(project => project.presentation === 'history');
 const select = document.querySelector('#history-project');
@@ -17,7 +19,7 @@ document.querySelector('#history-context').textContent = editing
   : 'These sequences follow the selected design progression. Dates identify the source code, so a sequence can revisit an earlier revision. Each image records its native camera, starting conditions and demonstration inputs.';
 async function showProject(id, { fromURL = false } = {}) {
   const ticket = ++generation;
-  if (stories.some(project => project.id === id && project.presentation !== 'history')) { location.replace(`${base}work/?project=${encodeURIComponent(id)}`); return; }
+  if (stories.some(project => project.id === id && project.presentation !== 'history')) { location.replace(`${base}work/${encodeURIComponent(id)}/`); return; }
   const project = projects.find(item => item.id === id) || projects[0];
   if (!project) { mount.textContent = 'The interface capture collection is being prepared.'; return; }
   select.value = project.id;
@@ -25,7 +27,11 @@ async function showProject(id, { fromURL = false } = {}) {
   if (!fromURL) { url.searchParams.delete('frame'); url.searchParams.delete('timeline'); url.searchParams.delete('track'); url.hash = ''; }
   history.replaceState(null, '', url);
   document.title = `${project.title} — Interface histories`;
-  document.querySelector('#history-story-link').href = `${base}work/?project=${project.id}`;
+  const storyLink = document.querySelector('#history-story-link');
+  const updateStoryLink = () => {
+    storyLink.href = projectDestination(`work/${project.id}/`, portfolioBase, location.href);
+  };
+  updateStoryLink();
   const poolLink = document.querySelector('#history-pool-link');
   poolLink.href = `${base}evolution/?project=${project.id}${editing ? '' : '&edit=1'}`;
   poolLink.textContent = editing ? 'View selected timelines' : 'Arrange selected images';
@@ -35,6 +41,7 @@ async function showProject(id, { fromURL = false } = {}) {
     const active = new URL(location.href); active.searchParams.delete('track');
     if (timeline) active.searchParams.set('timeline', timeline);
     active.searchParams.set('frame', frame); history.replaceState(null, '', active);
+    updateStoryLink();
   };
   let view;
   if (editing) {
