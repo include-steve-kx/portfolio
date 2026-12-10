@@ -12,6 +12,7 @@ const position = el('project-position');
 const status = el('gallery-status');
 const filters = el('home-filters');
 const motionButton = el('motion-toggle');
+const tiltButton = el('enable-tilt');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const debug = new URLSearchParams(location.search).has('debug');
 const first = galleryProjects.find(project => project.id === openingProject);
@@ -107,6 +108,7 @@ function showFallback(error) {
   status.textContent = 'The gallery couldn’t start on this browser. You can open any project below.';
   el('gallery-settings').hidden = el('gallery-diagnostics').hidden = true;
   motionButton.hidden = true;
+  tiltButton.hidden = true;
   renderFlatList();
   el('flat-projects').hidden = false;
 }
@@ -156,8 +158,10 @@ function setMotion(enabled) {
 }
 
 motionButton.addEventListener('click', () => setMotion(!motion));
+tiltButton.addEventListener('click', () => gallery?.enableTilt());
 reduce.addEventListener('change', () => {
   gallery?.setReducedMotion(reduce.matches);
+  if (gallery) tiltButton.hidden = !gallery.needsTiltAction();
   if (reduce.matches) setMotion(false);
 });
 addEventListener('hashchange', useRoute);
@@ -196,9 +200,16 @@ async function boot() {
       onError: (project, error) => { if (project === current) layerStatus(null, error); },
       onFatal: showFallback,
       onOpenProject: () => projectLink.click(),
+      onGyroscopeState(state) {
+        if (tiltButton.hidden) return;
+        tiltButton.disabled = state === 'Enabling';
+        tiltButton.hidden = state === 'Waiting for sensor' || state === 'On';
+        tiltButton.textContent = state === 'Denied' ? 'Retry tilt' : 'Enable tilt';
+      },
       debug: debug ? value => { debugOutput.textContent = JSON.stringify(value); } : null,
     });
     home.dataset.state = 'ready';
+    tiltButton.hidden = !gallery.needsTiltAction();
   } catch (error) {
     showFallback(error);
   }

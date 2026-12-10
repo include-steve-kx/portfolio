@@ -102,12 +102,31 @@ button, select, summary { cursor: pointer; }
   font-size: 12px;
   line-height: 1.5;
 }
-#home-filters {
+.home-controls {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px 12px;
+}
+#home-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 5px 6px;
 }
+#enable-tilt {
+  flex: none;
+  min-height: 32px;
+  padding: 3px 1px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-shadow: 0 1px 6px var(--ground);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+#enable-tilt:hover { color: var(--accent); }
 #home-filters button {
   min-height: 32px;
   padding: 3px 7px;

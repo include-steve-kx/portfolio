@@ -9,18 +9,20 @@ import * as THREE from 'three';
  * Gyro: the phone is a window into the scene. Turning or tilting it away from the pose it was held in moves the
  *   viewpoint the way your eye moves relative to the screen: right edge away from you -> you look in from the left
  *   and see more of the right side; top edge away -> you look in from below. `range` degrees gives full parallax.
- *   The rest pose follows the phone slowly (`recentre` s), so holding it at a new angle drifts back to the centre.
- *   iOS can ask for permission from the settings button. Android sends sensor events
- *   only to secure pages (https or localhost).
+ *   The first sample sets the reference pose. Rotating the display or returning to the page sets a new reference.
+ *   Browsers that ask for permission need to enable tilt from a user gesture.
  */
 const D2R = Math.PI / 180;
 
 export class ParallaxInput {
-  constructor({ range = 18, recentre = 3 } = {}) {
+  constructor({ range = 18, onGyroscopeState = () => {} } = {}) {
     this.range = range;
-    this.recentre = recentre;
+    this.onGyroscopeState = onGyroscopeState;
+    this.supported = Boolean(window.isSecureContext && window.DeviceOrientationEvent);
+    this.requiresPermission = this.supported && typeof window.DeviceOrientationEvent.requestPermission === 'function';
+    this.explicitTilt = false;
     this.mouse = { x: 0, y: 0 };
-    this.gyro = { x: 0, y: 0, state: window.DeviceOrientationEvent ? 'Off' : 'Unavailable' };
+    this.gyro = { x: 0, y: 0, state: this.supported ? 'Off' : 'Unavailable' };
     this.x = 0;
     this.y = 0;
     this._q = new THREE.Quaternion();
@@ -38,46 +40,60 @@ export class ParallaxInput {
       this.mouse.y = -((e.clientY / innerHeight) * 2 - 1);
     }, options);
     document.documentElement.addEventListener('mouseleave', () => { this.mouse.x = 0; this.mouse.y = 0; }, options);
-    screen.orientation?.addEventListener?.('change', () => { this._base = null; }, options);
+    const reset = () => this.resetGyroscope();
+    if (screen.orientation?.addEventListener) screen.orientation.addEventListener('change', reset, options);
+    else addEventListener('orientationchange', reset, options);
   }
 
-  /** Call once per frame. Returns { x, y }: mouse and gyro combined, each axis in -1..1. */
-  update(dt) {
+  /** Call once per frame. Returns { x, y } in screen axes, each axis in -1..1. */
+  update({ mouse, tilt }) {
     const g = this.gyro;
-    if (this._base) {
-      this._base.slerp(this._q, 1 - Math.exp(-dt / this.recentre));       // the rest pose follows slowly
+    if (tilt && this._base) {
       this._rel.copy(this._base).invert().multiply(this._q);              // rotation since the rest pose, screen axes
       const s = (this._rel.w < 0 ? -2 : 2) / (this.range * D2R);           // small-angle rotation vector / range
       g.x = Math.tanh(-this._rel.y * s);     // about the screen's vertical axis: right edge away -> eye to the left
       g.y = Math.tanh(this._rel.x * s);      // about the screen's horizontal axis: top edge away -> eye lower
     }
-    this.x = THREE.MathUtils.clamp(this.mouse.x + g.x, -1, 1);
-    this.y = THREE.MathUtils.clamp(this.mouse.y + g.y, -1, 1);
+    this.x = THREE.MathUtils.clamp((mouse ? this.mouse.x : 0) + (tilt ? g.x : 0), -1, 1);
+    this.y = THREE.MathUtils.clamp((mouse ? this.mouse.y : 0) + (tilt ? g.y : 0), -1, 1);
     return this;
   }
 
+  resetGyroscope() {
+    this._base = null;
+    this.gyro.x = this.gyro.y = 0;
+  }
+
+  _setGyroscopeState(state) {
+    if (state === this.gyro.state) return;
+    this.gyro.state = state;
+    this.onGyroscopeState(state);
+  }
+
   _onOrientation(e) {
-    if (e.beta == null || e.gamma == null) return;                         // a device without the sensor
+    if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return;
     const orient = (screen.orientation?.angle ?? window.orientation ?? 0) * D2R;
     this._euler.set(e.beta * D2R, (e.alpha ?? 0) * D2R, -e.gamma * D2R, 'YXZ');
     this._q.setFromEuler(this._euler).multiply(this._toBack).multiply(this._screen.setFromAxisAngle(this._z, -orient));
     if (!this._base || orient !== this._orient) { this._base = this._q.clone(); this._orient = orient; }
-    this.gyro.state = 'On';
+    this._setGyroscopeState('On');
   }
 
-  async enableGyroscope() {
-    const DOE = window.DeviceOrientationEvent;
-    if (!DOE || !['Off', 'Denied'].includes(this.gyro.state)) return;
-    this.gyro.state = 'Enabling';
+  async enableGyroscope({ explicit = true } = {}) {
+    if (!this.supported) return;
+    if (explicit) this.explicitTilt = true;
+    if (this.gyro.state !== 'Off' && this.gyro.state !== 'Denied') return;
+    this._setGyroscopeState('Enabling');
     try {
-      if (DOE.requestPermission && await DOE.requestPermission() !== 'granted') {
-        this.gyro.state = 'Denied';
+      if (this.requiresPermission && await window.DeviceOrientationEvent.requestPermission() !== 'granted') {
+        this._setGyroscopeState('Denied');
         return;
       }
+      if (this.listeners.signal.aborted) return;
       addEventListener('deviceorientation', e => this._onOrientation(e), { signal: this.listeners.signal });
-      this.gyro.state = 'Waiting for sensor';
+      this._setGyroscopeState('Waiting for sensor');
     } catch {
-      this.gyro.state = 'Denied';
+      this._setGyroscopeState('Denied');
     }
   }
 

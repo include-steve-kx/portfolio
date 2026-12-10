@@ -24,7 +24,8 @@ const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch
 const startFov = 39.76;
 const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
 
-export async function startGallery({ mount, settingsMount, getSelection, onCurrent, onLoad, onError, onFatal, onOpenProject, debug }) {
+export async function startGallery({ mount, settingsMount, getSelection, onCurrent, onLoad, onError, onFatal, onOpenProject,
+  onGyroscopeState, debug }) {
   installHaze();
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const maxDpr = Math.min(devicePixelRatio || 1, compact ? 1.4 : 2);
@@ -59,7 +60,8 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   scene.fog = new THREE.FogExp2(0x060a10, 0.03);
   const camera = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
   const rig = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
-  const parallax = new ParallaxInput();
+  const parallax = new ParallaxInput({ onGyroscopeState });
+  const canTilt = parallax.supported && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
   const settingsModule = settingsMount ? await import('./GallerySettings.js') : null;
   const view = { preset: 'Start', mode: 'parallax', parallax: 2.32, fitPortrait: true };
   const cameraTarget = aim.clone();
@@ -120,6 +122,12 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
     onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion, reducedMotion,
   });
+  function startAutomaticTilt() {
+    if (canTilt && !parallax.requiresPermission && !carousel.reducedMotion) {
+      void parallax.enableGyroscope({ explicit: false });
+    }
+  }
+  startAutomaticTilt();
   const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
 
@@ -168,8 +176,11 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
 
   const smooth = new THREE.Vector2(), stride = new THREE.Vector3(), up = new THREE.Vector3();
   function updateCamera(dt) {
-    const input = parallax.update(dt);
-    const amount = view.mode === 'parallax' && carousel.motion ? (compact ? 0.45 : 1) * view.parallax : 0;
+    const input = parallax.update({
+      mouse: carousel.motion,
+      tilt: !carousel.reducedMotion || parallax.explicitTilt,
+    });
+    const amount = view.mode === 'parallax' ? (compact ? 0.45 : 1) * view.parallax : 0;
     const k = 1 - Math.exp(-dt * 7);
     smooth.x += (input.x * amount - smooth.x) * k;
     smooth.y += (input.y * amount - smooth.y) * k;
@@ -233,6 +244,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
 
   function visibilityChanged() {
     carousel.setMotion(carousel.motion, document.hidden);
+    parallax.resetGyroscope();
     cancelAnimationFrame(raf);
     lastTime = 0;
     if (!dead && !document.hidden) raf = requestAnimationFrame(loop);
@@ -311,7 +323,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   renderer.domElement.addEventListener('webglcontextlost', () => stop(new Error('The gallery lost its graphics connection.')), { once: true });
   document.addEventListener('visibilitychange', visibilityChanged);
   carousel.setList(list, selected);
-  if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls };
+  if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls, parallax };
   visibilityChanged();
   return {
     setProjects(entries, selected) {
@@ -320,7 +332,13 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     },
     step: direction => carousel.step(direction),
     setMotion: enabled => carousel.setMotion(enabled),
-    setReducedMotion: enabled => carousel.setReducedMotion(enabled),
+    setReducedMotion(enabled) {
+      carousel.setReducedMotion(enabled);
+      startAutomaticTilt();
+    },
+    needsTiltAction: () => canTilt && (parallax.requiresPermission || carousel.reducedMotion) &&
+      ['Off', 'Denied'].includes(parallax.gyro.state),
+    enableTilt: () => parallax.enableGyroscope(),
     interact: action => carousel.currentSlot?.layer?.control?.(action),
   };
 }
