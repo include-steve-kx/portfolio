@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { blackKeyShader } from './media-key.js';
 import { GlassLayout } from './GlassLayout.js';
 import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
+import { loadScreenPixels, screenPixelShader } from './ScreenPixels.js';
 
 const wallVertex = /* glsl */`
 varying vec2 vUv;
@@ -120,19 +121,26 @@ class GlassSlot {
       const keyed = layer.blackKey.value.x > 0;
       this.mediaView = { fit: 'contain', orientation: 'front', offset: 0, scale: 1, flipX: false, gamma: 1, intensity: 1 };
       this.mediaAppearance = { value: new THREE.Vector2(1, 1) };
+      this.panelSize = { value: new THREE.Vector2() };
       const material = new THREE.MeshBasicMaterial({
         map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false,
         transparent: keyed, depthWrite: !keyed,
       });
       material.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, this.gallery.screenPixels);
         shader.uniforms.uBlackKey = layer.blackKey;
         shader.uniforms.uMediaAppearance = this.mediaAppearance;
-        shader.fragmentShader = 'uniform vec2 uBlackKey, uMediaAppearance;\n' + blackKeyShader +
+        shader.uniforms.uPanelSize = this.panelSize;
+        shader.vertexShader = 'varying vec2 vPanelUv;\n' + shader.vertexShader.replace('#include <uv_vertex>', `
+          #include <uv_vertex>
+          vPanelUv = uv;
+        `);
+        shader.fragmentShader = 'uniform vec2 uBlackKey, uMediaAppearance;\n' + blackKeyShader + screenPixelShader +
           shader.fragmentShader.replace('#include <map_fragment>', `
             #include <map_fragment>
             diffuseColor.a *= blackKeyOpacity(mediaKeyToSrgb(diffuseColor.rgb), uBlackKey);
             if (diffuseColor.a <= 0.001) discard;
-            diffuseColor.rgb = pow(max(diffuseColor.rgb, 0.0), vec3(uMediaAppearance.x)) * uMediaAppearance.y;
+            diffuseColor.rgb = pow(max(diffuseColor.rgb, 0.0), vec3(uMediaAppearance.x)) * uMediaAppearance.y * screenPixels();
           `);
       };
       this.screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
@@ -186,6 +194,7 @@ class GlassSlot {
     this.mediaPivot.rotation.x = floor ? -Math.PI / 2 : 0;
     this.mediaPivot.position.set(0, floor ? -y * 0.3 + view.offset : 0, floor ? 0 : view.offset);
     this.screen.scale.set(width * view.scale, height * view.scale, 1);
+    this.panelSize.value.set(this.screen.scale.x, this.screen.scale.y);
     fitProjectCorners(this.corners, this.screen.scale.x, this.screen.scale.y);
     this.layer.dirty = true;
   }
@@ -255,6 +264,7 @@ export class GlassGallery {
     const { arc, flat } = lattice;
     this.scene = new THREE.Scene();
     this.scene.name = 'Glass exhibits';
+    this.screenPixels = loadScreenPixels(import.meta.env.BASE_URL, () => this.refreshScreens());
     this.size = flat.box.size.clone();
     this.size.y *= 1.08;
     this.centreY = flat.box.center.y + 0.25;
@@ -302,6 +312,10 @@ export class GlassGallery {
 
   createSlot() { return new GlassSlot(this); }
 
+  refreshScreens() {
+    for (const frame of this.visible) if (frame.mediaView) frame.layer.dirty = true;
+  }
+
   present(carousel, view, dt) {
     this.layout.update(carousel, dt);
     this.surface.uRailStart.value = this.layout.base - 2;
@@ -333,6 +347,7 @@ export class GlassGallery {
 
   dispose() {
     this.scene.removeFromParent();
+    this.screenPixels.uRgbTexture.value.dispose();
     for (const wall of this.walls) {
       wall.geometry.dispose();
       wall.material.dispose();

@@ -5,9 +5,10 @@ import { RoomBackground } from './RoomBackground.js';
 
 export { createFileLayer } from './LocalPreview.js';
 
-function uniformControls(folder, uniforms, controls) {
+function uniformControls(folder, uniforms, controls, change) {
   for (const [key, label, min, max, step = 0.01] of controls) {
-    folder.add(uniforms[key], 'value', min, max, step).name(label);
+    const control = folder.add(uniforms[key], 'value', min, max, step).name(label);
+    if (change) control.onChange(change);
   }
 }
 
@@ -270,7 +271,18 @@ export function createRoomSettings(mount, room) {
   }, options);
 
   surfaceFolders(gui, floor, gallery);
-  if (room.lighting) projectLightControls(gui, room.lighting);
+  if (gallery) {
+    projectLightControls(gui, room.lighting);
+    const screen = gui.addFolder('LED screen');
+    const refresh = () => gallery.refreshScreens();
+    screen.add(gallery.screenPixels.uRgbEnabled, 'value').name('RGB pixels').onChange(refresh);
+    uniformControls(screen, gallery.screenPixels, [
+      ['uRgbDensity', 'Pixel density', 2, 40, 0.25],
+      ['uRgbStrength', 'RGB strength', 0, 1],
+      ['uRgbGain', 'Screen brightness', 0.25, 2],
+    ], refresh);
+    screen.close();
+  }
   const source = gui.addFolder('Content');
   const selection = { project: carousel.current.id, background: 'none' };
   const sourceOptions = () => Object.fromEntries(carousel.list.map(entry => [entry.title, entry.id]));
