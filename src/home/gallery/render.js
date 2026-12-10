@@ -16,6 +16,7 @@ import { bindGalleryPointer } from './pointer.js';
 import { createProjectExhibit } from '../project-media.js';
 
 const venueUrl = import.meta.env.BASE_URL + 'gallery/venue.glb';
+const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
 const start = new THREE.Vector3(0.28, 7.808, 22.931);
 const pitch = THREE.MathUtils.degToRad(-10.84);
 const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch), 0.968);
@@ -27,6 +28,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const maxDpr = Math.min(devicePixelRatio || 1, compact ? 1.4 : 2);
   const minDpr = Math.min(maxDpr, Math.max(0.65, maxDpr * 0.6));
+  const quality = { resolution: '75%', msaa: 'auto' };
   const renderer = new THREE.WebGLRenderer({
     antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: Boolean(settingsMount),
   });
@@ -34,7 +36,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     renderer.dispose();
     throw new Error('This browser cannot render the room lighting.');
   }
-  renderer.setPixelRatio(maxDpr);
+  renderer.setPixelRatio(maxDpr * resolutionScale[quality.resolution]);
   renderer.setSize(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight), false);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
@@ -59,7 +61,6 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const parallax = new ParallaxInput();
   const settingsModule = settingsMount ? await import('./GallerySettings.js') : null;
   const view = { preset: 'Start', mode: 'parallax', parallax: 2.32, fitPortrait: true };
-  const quality = { resolution: 'auto', msaa: 'auto' };
   const cameraTarget = aim.clone();
   const cameraPresets = { Start: null, ...venue.cameras };
   // Only the scene uses multisampling and depth. The pane composite and bloom use resolved color.
@@ -190,8 +191,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     resize,
     resolution() {
       slowFor = fastFor = 0;
-      const scale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 }[quality.resolution];
-      renderer.setPixelRatio(maxDpr * scale);
+      renderer.setPixelRatio(maxDpr * resolutionScale[quality.resolution]);
       resize();
     },
     antialiasing() {
