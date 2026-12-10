@@ -1,3 +1,5 @@
+@import '../brand.css';
+
 :root {
   color-scheme: dark;
   --ground: #101110;
@@ -5,7 +7,6 @@
   --ink: #ededdf;
   --muted: #b0b1a5;
   --line: #41443a;
-  --accent: #edfa73;
   --page-padding: clamp(20px, 3.2vw, 56px);
   font-family: "Portfolio Mono", monospace;
   font-synthesis: none;

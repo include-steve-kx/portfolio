@@ -7,7 +7,7 @@ colors:
   ink: "#ededdf"
   muted: "#b0b1a5"
   line: "#41443a"
-  accent: "#edfa73"
+  accent: "#b8b4ff"
   legacy-ground: "black"
   legacy-ink: "#cccccc"
   legacy-accent: "yellow"
@@ -129,11 +129,11 @@ The gallery at `/portfolio/` opens with Vertical Transit between two curved pane
 
 ## Colors
 
-The lab uses a warm near-black ground, pale ink, muted secondary text, quiet dividing lines, and one yellow-green interaction accent. The frontmatter is the normative value list for this implemented reference.
+The gallery, layout lab, and new case studies use soft periwinkle for interaction accents, alongside the existing near-black ground and pale ink.
 
 ### Primary
 
-- **Yellow-green accent** (`accent`): pressed layout and motion controls, selected filter text, keyboard focus, text selection, and the current sphere card's outline. Project media retains its own colors.
+- **Periwinkle accent** (`accent`): pressed layout and motion controls, selected filter text, keyboard focus, text selection, and the current sphere card's outline.
 - **Legacy yellow** (`legacy-accent`): category borders and selected or hovered categories on the original homepage only.
 
 ### Neutral

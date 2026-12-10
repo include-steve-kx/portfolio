@@ -76,16 +76,16 @@
       },
       "accent": {
         "role": "primary",
-        "displayName": "Yellow-green accent",
+        "displayName": "Periwinkle accent",
         "tonalRamp": [
-          "oklch(15% 0.0397 114.02)",
-          "oklch(25% 0.0795 114.02)",
-          "oklch(35% 0.1192 114.02)",
-          "oklch(45% 0.1430 114.02)",
-          "oklch(58% 0.1589 114.02)",
-          "oklch(70% 0.1430 114.02)",
-          "oklch(82% 0.0954 114.02)",
-          "oklch(95% 0.0318 114.02)"
+          "oklch(15% 0.0211 286.20)",
+          "oklch(25% 0.0421 286.20)",
+          "oklch(35% 0.0632 286.20)",
+          "oklch(45% 0.0759 286.20)",
+          "oklch(58% 0.0843 286.20)",
+          "oklch(70% 0.0811 286.20)",
+          "oklch(82% 0.0622 286.20)",
+          "oklch(95% 0.0148 286.20)"
         ]
       },
       "legacy-ground": {
@@ -224,7 +224,7 @@
       "refersTo": "button-outline",
       "description": "Default lab action; outlined at rest, with visible hover and keyboard focus.",
       "html": "<button class=\"ds-button\">Play previews</button>",
-      "css": ".ds-button{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;}.ds-button:hover{border-color:var(--ink,#ededdf)}.ds-button:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}"
+      "css": ".ds-button{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;}.ds-button:hover{border-color:var(--ink,#ededdf)}.ds-button:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}"
     },
     {
       "name": "Pressed button",
@@ -232,7 +232,7 @@
       "refersTo": "button-pressed",
       "description": "Accent-filled active state for an explicit toggle; aria-pressed carries the state.",
       "html": "<button class=\"ds-pressed\" aria-pressed=\"true\">Pause previews</button>",
-      "css": ".ds-pressed{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;color:var(--ground,#101110);background:var(--accent,#edfa73);border-color:var(--accent,#edfa73)}.ds-pressed:hover{border-color:var(--ink,#ededdf)}.ds-pressed:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}"
+      "css": ".ds-pressed{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;color:var(--ground,#101110);background:var(--accent,#b8b4ff);border-color:var(--accent,#b8b4ff)}.ds-pressed:hover{border-color:var(--ink,#ededdf)}.ds-pressed:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}"
     },
     {
       "name": "Layout switcher",
@@ -240,7 +240,7 @@
       "refersTo": "layout-button",
       "description": "Three working prototype modes; this preview represents state styling, not a final layout decision.",
       "html": "<div class=\"ds-views\" role=\"group\" aria-label=\"Project layout\"><button aria-pressed=\"true\">Grid</button><button aria-pressed=\"false\">Carousel</button><button aria-pressed=\"false\">Sphere</button></div>",
-      "css": ".ds-views{display:flex}.ds-views button{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;font-size:13px;padding:12px 22px}.ds-views button+button{border-left:0}.ds-views button:hover{border-color:var(--ink,#ededdf)}.ds-views button[aria-pressed=true]{color:var(--ground,#101110);background:var(--accent,#edfa73);border-color:var(--accent,#edfa73)}.ds-views button:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}@media(max-width:760px){.ds-views{width:100%}.ds-views button{flex:1;padding-inline:12px}}"
+      "css": ".ds-views{display:flex}.ds-views button{font-family:'Portfolio Mono',monospace;font-weight:400;cursor:pointer;color:var(--ink,#ededdf);background:none;border:1px solid var(--line,#41443a);padding:10px 15px;min-height:44px;font-size:13px;padding:12px 22px}.ds-views button+button{border-left:0}.ds-views button:hover{border-color:var(--ink,#ededdf)}.ds-views button[aria-pressed=true]{color:var(--ground,#101110);background:var(--accent,#b8b4ff);border-color:var(--accent,#b8b4ff)}.ds-views button:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}@media(max-width:760px){.ds-views{width:100%}.ds-views button{flex:1;padding-inline:12px}}"
     },
     {
       "name": "Filter button",
@@ -248,7 +248,7 @@
       "refersTo": "filter-button",
       "description": "Borderless category filter, with muted text at rest.",
       "html": "<button class=\"ds-filter\" aria-pressed=\"false\">Computational Art</button>",
-      "css": ".ds-filter{font-family:'Portfolio Mono',monospace;font-weight:400;font-size:12px;cursor:pointer;border:0;padding:8px 0;min-height:40px;color:var(--muted,#b0b1a5);background:none}.ds-filter:hover{border-color:var(--ink,#ededdf)}.ds-filter:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}"
+      "css": ".ds-filter{font-family:'Portfolio Mono',monospace;font-weight:400;font-size:12px;cursor:pointer;border:0;padding:8px 0;min-height:40px;color:var(--muted,#b0b1a5);background:none}.ds-filter:hover{border-color:var(--ink,#ededdf)}.ds-filter:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}"
     },
     {
       "name": "Selected filter",
@@ -256,7 +256,7 @@
       "refersTo": "filter-button-selected",
       "description": "Accent text and an underline distinguish selection without a filled chip.",
       "html": "<button class=\"ds-filter-selected\" aria-pressed=\"true\">All projects</button>",
-      "css": ".ds-filter-selected{font-family:'Portfolio Mono',monospace;font-weight:400;font-size:12px;cursor:pointer;border:0;padding:8px 0;min-height:40px;color:var(--accent,#edfa73);background:none;text-decoration:underline;text-underline-offset:7px}.ds-filter-selected:hover{border-color:var(--ink,#ededdf)}.ds-filter-selected:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}"
+      "css": ".ds-filter-selected{font-family:'Portfolio Mono',monospace;font-weight:400;font-size:12px;cursor:pointer;border:0;padding:8px 0;min-height:40px;color:var(--accent,#b8b4ff);background:none;text-decoration:underline;text-underline-offset:7px}.ds-filter-selected:hover{border-color:var(--ink,#ededdf)}.ds-filter-selected:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}"
     },
     {
       "name": "Candidate search",
@@ -264,7 +264,7 @@
       "refersTo": "search-field",
       "description": "Labelled native search field for the local candidate inventory.",
       "html": "<label class=\"ds-search-label\" for=\"ds-candidate-search\">Find a project</label><input class=\"ds-search\" id=\"ds-candidate-search\" type=\"search\" placeholder=\"Try pond, shader, or camera…\">",
-      "css": ".ds-search-label{font-family:'Portfolio Mono',monospace;font-weight:400;display:block;margin-bottom:10px;font-size:12px;color:var(--ink,#ededdf)}.ds-search{font-family:'Portfolio Mono',monospace;font-weight:400;width:min(100%,550px);padding:14px 15px;border:1px solid var(--line,#41443a);background:var(--surface,#1b1d1b);color:var(--ink,#ededdf);border-radius:0;caret-color:var(--accent,#edfa73)}.ds-search::placeholder{color:var(--muted,#b0b1a5)}.ds-search:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}"
+      "css": ".ds-search-label{font-family:'Portfolio Mono',monospace;font-weight:400;display:block;margin-bottom:10px;font-size:12px;color:var(--ink,#ededdf)}.ds-search{font-family:'Portfolio Mono',monospace;font-weight:400;width:min(100%,550px);padding:14px 15px;border:1px solid var(--line,#41443a);background:var(--surface,#1b1d1b);color:var(--ink,#ededdf);border-radius:0;caret-color:var(--accent,#b8b4ff)}.ds-search::placeholder{color:var(--muted,#b0b1a5)}.ds-search:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}"
     },
     {
       "name": "Masthead navigation",
@@ -272,7 +272,7 @@
       "refersTo": "navigation",
       "description": "Simple text links keep the original homepage and About page available.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#original-site\">Original site</a><a href=\"#about\">About Me</a></nav>",
-      "css": ".ds-nav{font-family:'Portfolio Mono',monospace;font-weight:400;display:flex;gap:25px;padding-top:7px;font-size:12px;white-space:nowrap;color:var(--ink,#ededdf)}.ds-nav a{color:inherit;text-underline-offset:5px}.ds-nav a:hover{color:var(--accent,#edfa73)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}@media(max-width:760px){.ds-nav{padding-top:0}}"
+      "css": ".ds-nav{font-family:'Portfolio Mono',monospace;font-weight:400;display:flex;gap:25px;padding-top:7px;font-size:12px;white-space:nowrap;color:var(--ink,#ededdf)}.ds-nav a{color:inherit;text-underline-offset:5px}.ds-nav a:hover{color:var(--accent,#b8b4ff)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}@media(max-width:760px){.ds-nav{padding-top:0}}"
     },
     {
       "name": "Project link card",
@@ -280,7 +280,7 @@
       "refersTo": "project-card",
       "description": "One semantic link holds a poster, the existing title and summary, and a category; the preview leaves media blank.",
       "html": "<a class=\"ds-project\" href=\"#project\"><div class=\"ds-project-media\" aria-hidden=\"true\"><span class=\"ds-project-poster\"></span></div><div class=\"ds-project-copy\"><h2>Project title</h2><p>Existing project description.</p><span class=\"ds-project-category\">Computational Art</span></div></a>",
-      "css": ".ds-project{font-family:'Portfolio Mono',monospace;font-weight:400;min-width:0;display:block;text-decoration:none;color:var(--ink,#ededdf)}.ds-project-media{position:relative;aspect-ratio:1.5;background:var(--surface,#1b1d1b);overflow:hidden}.ds-project-poster{display:block;width:100%;height:100%;transition:transform .45s cubic-bezier(.16,1,.3,1)}.ds-project:hover{color:var(--accent,#edfa73)}.ds-project:hover .ds-project-poster{transform:scale(1.035)}.ds-project:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}.ds-project-copy{display:flex;flex-direction:column;padding:15px 0 0;gap:8px}.ds-project h2{font-size:17px;line-height:1.3;margin:0;font-weight:400}.ds-project p{color:var(--muted,#b0b1a5);margin:0;font-size:12px;line-height:1.7;max-width:65ch}.ds-project-category{color:var(--muted,#b0b1a5);font-size:12px;margin-top:3px}@media(prefers-reduced-motion:reduce){.ds-project-poster{transition:none!important}}"
+      "css": ".ds-project{font-family:'Portfolio Mono',monospace;font-weight:400;min-width:0;display:block;text-decoration:none;color:var(--ink,#ededdf)}.ds-project-media{position:relative;aspect-ratio:1.5;background:var(--surface,#1b1d1b);overflow:hidden}.ds-project-poster{display:block;width:100%;height:100%;transition:transform .45s cubic-bezier(.16,1,.3,1)}.ds-project:hover{color:var(--accent,#b8b4ff)}.ds-project:hover .ds-project-poster{transform:scale(1.035)}.ds-project:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}.ds-project-copy{display:flex;flex-direction:column;padding:15px 0 0;gap:8px}.ds-project h2{font-size:17px;line-height:1.3;margin:0;font-weight:400}.ds-project p{color:var(--muted,#b0b1a5);margin:0;font-size:12px;line-height:1.7;max-width:65ch}.ds-project-category{color:var(--muted,#b0b1a5);font-size:12px;margin-top:3px}@media(prefers-reduced-motion:reduce){.ds-project-poster{transition:none!important}}"
     },
     {
       "name": "Candidate disclosure",
@@ -288,7 +288,7 @@
       "refersTo": "candidate-disclosure",
       "description": "Native disclosure with labelled checkboxes; these choices remain local and are not publication.",
       "html": "<details class=\"ds-candidates\" open><summary>Recent projects</summary><div class=\"ds-candidate-row\"><input id=\"ds-retarget\" type=\"checkbox\"><div><label for=\"ds-retarget\">Retarget Lab</label><p>Research notes for review.</p></div><a href=\"#source\">Source</a></div></details>",
-      "css": ".ds-candidates{font-family:'Portfolio Mono',monospace;font-weight:400;color:var(--ink,#ededdf);border-top:1px solid var(--line,#41443a)}.ds-candidates summary{cursor:pointer;padding:23px 0;font-size:17px;line-height:1.5}.ds-candidate-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:14px;padding:17px 0;border-top:1px solid #2c2f29}.ds-candidate-row input{width:18px;height:18px;margin:3px 0;accent-color:var(--accent,#edfa73)}.ds-candidate-row label{cursor:pointer;display:inline-block;padding:3px 0;font-size:14px}.ds-candidate-row p{margin:9px 0 0;color:var(--muted,#b0b1a5);font-size:12px;line-height:1.8;max-width:75ch}.ds-candidate-row a{color:inherit;font-size:12px;padding:5px 0;text-underline-offset:5px}.ds-candidate-row a:hover{color:var(--accent,#edfa73)}.ds-candidates summary:focus-visible,.ds-candidate-row input:focus-visible,.ds-candidate-row a:focus-visible{outline:2px solid var(--accent,#edfa73);outline-offset:5px;}@media(max-width:760px){.ds-candidate-row{grid-template-columns:24px minmax(0,1fr);gap:10px}.ds-candidate-row a{grid-column:2}}"
+      "css": ".ds-candidates{font-family:'Portfolio Mono',monospace;font-weight:400;color:var(--ink,#ededdf);border-top:1px solid var(--line,#41443a)}.ds-candidates summary{cursor:pointer;padding:23px 0;font-size:17px;line-height:1.5}.ds-candidate-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:14px;padding:17px 0;border-top:1px solid #2c2f29}.ds-candidate-row input{width:18px;height:18px;margin:3px 0;accent-color:var(--accent,#b8b4ff)}.ds-candidate-row label{cursor:pointer;display:inline-block;padding:3px 0;font-size:14px}.ds-candidate-row p{margin:9px 0 0;color:var(--muted,#b0b1a5);font-size:12px;line-height:1.8;max-width:75ch}.ds-candidate-row a{color:inherit;font-size:12px;padding:5px 0;text-underline-offset:5px}.ds-candidate-row a:hover{color:var(--accent,#b8b4ff)}.ds-candidates summary:focus-visible,.ds-candidate-row input:focus-visible,.ds-candidate-row a:focus-visible{outline:2px solid var(--accent,#b8b4ff);outline-offset:5px;}@media(max-width:760px){.ds-candidate-row{grid-template-columns:24px minmax(0,1fr);gap:10px}.ds-candidate-row a{grid-column:2}}"
     }
   ],
   "narrative": {

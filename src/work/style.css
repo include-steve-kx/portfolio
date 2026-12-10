@@ -1,5 +1,7 @@
+@import '../brand.css';
+
 @font-face { font-family: 'Portfolio Mono'; src: url('/lab-fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-:root { color-scheme: dark; --ground:#101110; --surface:#1b1d1b; --ink:#ededdf; --muted:#b0b1a5; --line:#41443a; --accent:#edfa73; font-family:'Portfolio Mono',monospace; color:var(--ink); background:var(--ground); font-synthesis:none; }
+:root { color-scheme: dark; --ground:#101110; --surface:#1b1d1b; --ink:#ededdf; --muted:#b0b1a5; --line:#41443a; font-family:'Portfolio Mono',monospace; color:var(--ink); background:var(--ground); font-synthesis:none; }
 * { box-sizing:border-box; scrollbar-color:var(--line) var(--ground); scrollbar-width:thin; }
 body { margin:0; }
 a { color:inherit; text-underline-offset:5px; }
