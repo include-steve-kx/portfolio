@@ -1,5 +1,32 @@
 ## Welcome to my new Portfolio
 
+## Run locally
+
+Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. It opens on Vertical Transit in the glass room. The Glass and LED links switch displays while keeping the current project. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer are live on both displays and the desk monitor.
+
+The layout lab at `/portfolio/lab/` compares the same 20 projects on a grid, carousel, and sphere. The nine additions are Vertical Transit, the new buffer.js experiments, Pond, Aer0lith, Fieldframe, Retarget Lab, Cyberia, Escher infinite 2, and LOOKOUT Aerial. Each has a case study with its own recording, screenshots, and diagram.
+
+Open `/portfolio/evolution/?project=aer0lith` for the selected progression viewers. The collection contains 28 Aer0lith images, 24 Cyberia warehouse images, and 26 LOOKOUT images. The LOOKOUT timelines follow the shoreline and harbor, sensors and hazards, and bridge clearance. The same viewer also appears on the case-study pages.
+
+Use **Arrange selected images** to reorder or choose frames for a draft. The editor keeps these choices in browser storage and supports JSON export and import, including added images.
+
+Use these commands to restart the production preview on the same origin.
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1 --port 8085 --strictPort
+```
+
+Open [the local preview](http://127.0.0.1:8085/portfolio/). Keep the browser, hostname, and port consistent to pick up a saved draft.
+
+Run `npm test` for the unit tests. After building, run `npm run verify:content`, `npm run verify:work`, and `npm run verify:previews` to check the shipped files. The recording check uses `ffprobe`.
+
+- [Project inventory](docs/project-inventory.md)
+- [Content, voice, and migration notes](docs/content-and-voice.md)
+- [Interface histories](docs/interface-histories.md)
+- [Image-pool editor](docs/image-pool.md)
+- [Recording provenance](docs/motion-previews.md)
+
 ## Project Page
 
 https://github.com/user-attachments/assets/24921a77-b506-48aa-98a2-c6fb50dfaacf
