@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { projects } from '../src/data/projects.js';
+import { allProjects as projects } from '../src/data/projects.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8').then(JSON.parse);
 const manifest = await read('public/project-previews/manifest.json');

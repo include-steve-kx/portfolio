@@ -1,5 +1,8 @@
-import { projects, categoryNames } from '../data/projects.js';
-import candidates from '../data/project-candidates.json';
+import { allProjects, projects, categoryNames, hiddenProjects } from '../data/projects.js';
+import allCandidates from '../data/project-candidates.json';
+
+const withheldCandidates = new Set(allProjects.filter(project => hiddenProjects.has(project.id)).map(project => project.selectionId));
+const candidates = allCandidates.filter(candidate => !withheldCandidates.has(candidate.id));
 
 const base = import.meta.env.BASE_URL;
 const asset = path => `${base}${path}`;
@@ -264,7 +267,7 @@ new IntersectionObserver(([entry]) => {
 // Candidate selection is a local working list, never a publication action.
 const savedSelection = readStored('portfolio-candidate-selection-v1', []);
 const included = new Set(projects.map(project => project.selectionId).filter(Boolean));
-const selected = new Set([...included, ...(Array.isArray(savedSelection) ? savedSelection.filter(id => candidates.some(item => item.id === id)) : [])]);
+const selected = new Set([...included, ...(Array.isArray(savedSelection) ? savedSelection.filter(id => allCandidates.some(item => item.id === id)) : [])]);
 const candidateList = document.querySelector('#candidate-list');
 for (const group of [...new Set(candidates.map(item => item.group))]) {
   const details = document.createElement('details');
@@ -298,7 +301,10 @@ for (const group of [...new Set(candidates.map(item => item.group))]) {
   }
   candidateList.append(details);
 }
-function updateSelectionStatus() { document.querySelector('#selection-status').textContent = `${included.size} added to this preview. ${selected.size - included.size} other candidates selected. Choices stay in this browser.`; }
+function updateSelectionStatus() {
+  const count = candidates.filter(candidate => selected.has(candidate.id) && !included.has(candidate.id)).length;
+  document.querySelector('#selection-status').textContent = `${included.size} added to this preview. ${count} other candidates selected. Choices stay in this browser.`;
+}
 document.querySelector('#candidate-search').addEventListener('input', event => {
   const query = event.target.value.trim().toLowerCase();
   let count = 0;

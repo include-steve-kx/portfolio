@@ -1,7 +1,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { projects } from '../src/data/projects.js';
+import { allProjects as projects } from '../src/data/projects.js';
 
 const { files } = JSON.parse(await readFile(new URL('../docs/content-manifest.json', import.meta.url)));
 const intentionalRuntimeChanges = new Set(['public/about/Splatting.js', 'public/about/index.js']);

@@ -17,10 +17,14 @@ const projectRecords = [
   { id: 'reer', title: 'Reer (client work)', category: 'client', description: 'Three.js homepage studies: point-cloud models, scroll animation, and type built up in layers.', href: 'https://www.reer.co' },
 ];
 
-export const projects = projectRecords.map(project => {
+export const hiddenProjects = new Set(['fieldframe', 'retarget-lab', 'escher-infinite-2']);
+
+export const allProjects = projectRecords.map(project => {
   const preview = previews[project.id];
   return preview ? { ...project, video: preview.video, image: preview.image, preview } : project;
 });
+
+export const projects = allProjects.filter(project => !hiddenProjects.has(project.id));
 
 export const categoryNames = {
   all: 'Everything',

@@ -1,4 +1,5 @@
 import stories from '../data/stories.json';
+import { hiddenProjects } from '../data/projects.js';
 import { createProjectTimelines } from './project-timelines.js';
 import { createDiagram } from './diagram.js';
 import previews from '../data/project-previews.json';
@@ -6,11 +7,12 @@ import { createRecording } from './recording.js';
 
 const base = import.meta.env.BASE_URL;
 const query = new URLSearchParams(location.search);
-const story = stories.find(project => project.id === query.get('project')) || stories[0];
+const id = query.get('project');
+const story = hiddenProjects.has(id) ? null : stories.find(project => project.id === id) || stories[0];
 const main = document.querySelector('#story');
 main.className = 'story-page';
 if (!story) {
-  const message = document.createElement('p'); message.className = 'not-found'; message.textContent = 'The project collection is being prepared.'; main.append(message);
+  const message = document.createElement('p'); message.className = 'not-found'; message.textContent = 'This project is being prepared.'; main.append(message);
 } else {
   document.title = `${story.title} — Steve's experiments`;
   const intro = document.createElement('header'); intro.className = 'story-intro';
