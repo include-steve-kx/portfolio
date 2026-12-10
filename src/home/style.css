@@ -247,6 +247,54 @@ button:disabled { opacity: .55; cursor: default; }
   overflow-wrap: anywhere;
 }
 .settings-status:empty { display: none; }
+.project-light-range {
+  min-inline-size: 0;
+  margin: 6px 8px 8px;
+  padding: 2px 8px 0;
+  border: 1px solid var(--line);
+}
+.project-light-range legend { padding-inline: 5px; color: var(--muted); }
+.project-light-labels { display: flex; justify-content: space-between; gap: 8px; }
+.project-light-labels output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.project-light-track { position: relative; height: 32px; margin-inline: 8px; }
+.project-light-track::before {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--line) var(--low), var(--accent) var(--low) var(--high), var(--line) var(--high));
+  content: '';
+}
+.project-light-track input[type='range'] {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  height: 32px;
+  appearance: none;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.project-light-track input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 18px;
+  appearance: none;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.project-light-track input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.project-light-track input[type='range']:focus-visible { z-index: 1; outline-offset: 1px; }
 #room-diagnostics {
   position: fixed;
   z-index: 4;

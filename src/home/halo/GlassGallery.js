@@ -307,8 +307,10 @@ export class GlassGallery {
     this.surface.uRailStart.value = this.layout.base - 2;
     const shown = new Set();
     this.presented.length = 0;
-    for (const { offset, slot } of carousel.visiblePositions()) {
+    const positions = carousel.visiblePositions();
+    for (const { offset, slot } of positions) {
       if (shown.has(slot.frame)) continue;
+      if (positions.some(other => other.slot === slot && Math.abs(other.offset) < Math.abs(offset))) continue;
       const angle = this.layout.angle(offset);
       slot.frame.position(angle, shown.size + 1, view);
       shown.add(slot.frame);

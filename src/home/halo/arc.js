@@ -82,7 +82,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
   composer.addPass(outputPass);
 
   const fog = venue.reflector.material.uniforms;
-  const lighting = glass ? new ProjectLighting() : null;
+  const lighting = glass ? new ProjectLighting(scene) : null;
   const gallery = glass ? new GlassGallery(lattice, fog.tRough.value, lighting) : null;
   const frame = glass ? null : new VoxelFrame(lattice);
   const ledCorners = glass ? null : new LedProjectCorners(lattice, scene);
@@ -258,6 +258,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
       if (gallery) {
         gallery.present(carousel, camera, dt);
         lighting.update(carousel.list, carousel.pos, dt);
+        lighting.placeFixtures(gallery.presented);
         roomFill.color.setHex(0xaab9db).lerp(lighting.color, lighting.tint);
         roomBounce.color.setHex(0x8fb4ff).lerp(lighting.color, Math.min(1, lighting.tint * 1.25));
         roomFill.intensity = 1.7 * lighting.gain;
@@ -285,6 +286,9 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
           display, project: carousel.current.id, kind: layer?.kind || 'loading', piece, ledDraws, monitorDraws,
           monitorPresent: Boolean(venue.laptopScreen), position: carousel.pos, frameMs: average,
           roomColor: lighting ? '#' + lighting.color.getHexString() : undefined,
+          projectLights: lighting?.fixtures.map(({ slot, light }) => ({
+            project: slot?.entry.id, intensity: Math.round(light.intensity * 10) / 10, color: '#' + light.color.getHexString(),
+          })),
           fps: Math.round(1000 / average), drawCalls: renderer.info.render.calls, beads: beads?.visible ? lattice.count : 0,
           blackKey: layer?.blackKey?.value.x, camera: view.preset, pixelRatio: renderer.getPixelRatio(),
           exhibitHeight: layer?.modelSize ? layer.modelSize.y * layer.pivot.scale.y : carousel.currentSlot?.frame.screen?.scale.y,

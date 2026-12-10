@@ -1,12 +1,25 @@
 import * as THREE from 'three';
 
+export function projectLightIntensity(offset, side, center) {
+  const distance = Math.abs(offset);
+  if (distance <= 1) return THREE.MathUtils.lerp(center, side, THREE.MathUtils.smoothstep(distance, 0, 1));
+  return side * (1 - THREE.MathUtils.smoothstep(distance, 1, 1.5));
+}
+
 export class ProjectLighting {
-  constructor() {
+  constructor(scene) {
     this.palette = { value: null };
     this.count = { value: 1 };
     this.color = new THREE.Color();
     this.target = new THREE.Color();
     this.tint = 0.52;
+    this.intensity = { side: 9, center: 58 };
+    this.fixtures = Array.from({ length: 3 }, (_, index) => {
+      const light = new THREE.PointLight(0xffffff, 0, 22, 2);
+      light.name = `Exhibit light ${index + 1}`;
+      scene.add(light);
+      return { light, slot: null };
+    });
   }
 
   setList(entries) {
@@ -37,5 +50,26 @@ export class ProjectLighting {
     this.color.lerp(this.target, first ? 1 : 1 - Math.exp(-dt * 5));
   }
 
-  dispose() { this.palette.value?.dispose(); }
+  placeFixtures(positions) {
+    for (const fixture of this.fixtures) {
+      if (positions.some(({ slot }) => slot === fixture.slot)) continue;
+      fixture.slot = null;
+      fixture.light.intensity = 0;
+    }
+    for (const { slot, offset } of positions) {
+      const fixture = this.fixtures.find(item => item.slot === slot) || this.fixtures.find(item => !item.slot);
+      if (fixture.slot !== slot) {
+        fixture.slot = slot;
+        fixture.light.color.set(slot.entry.color || 0x99b9c6);
+      }
+      const { light } = fixture;
+      light.position.set(0, -1.6, 2.2).applyMatrix4(slot.frame.group.matrixWorld);
+      light.intensity = projectLightIntensity(offset, this.intensity.side, this.intensity.center);
+    }
+  }
+
+  dispose() {
+    this.palette.value?.dispose();
+    for (const { light } of this.fixtures) light.removeFromParent();
+  }
 }

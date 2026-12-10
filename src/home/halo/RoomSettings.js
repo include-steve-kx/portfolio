@@ -53,6 +53,39 @@ function addControls(folder, object, controls, change) {
   }
 }
 
+function projectLightControls(gui, lighting) {
+  const folder = gui.addFolder('Project lights');
+  const range = document.createElement('fieldset');
+  range.className = 'project-light-range';
+  range.innerHTML = `
+    <legend>Light intensity (cd)</legend>
+    <div class="project-light-labels">
+      <label for="side-light">Side <output></output></label>
+      <label for="center-light">Center <output></output></label>
+    </div>
+    <div class="project-light-track">
+      <input id="side-light" type="range" min="0" max="140" step="1">
+      <input id="center-light" type="range" min="0" max="140" step="1">
+    </div>`;
+  const [side, center] = range.querySelectorAll('input');
+  const [sideValue, centerValue] = range.querySelectorAll('output');
+  const track = range.querySelector('.project-light-track');
+  const { intensity } = lighting;
+  const refresh = () => {
+    side.value = sideValue.value = intensity.side;
+    center.value = centerValue.value = intensity.center;
+    side.setAttribute('aria-valuetext', `${intensity.side} cd`);
+    center.setAttribute('aria-valuetext', `${intensity.center} cd`);
+    track.style.setProperty('--low', `${100 * intensity.side / Number(side.max)}%`);
+    track.style.setProperty('--high', `${100 * intensity.center / Number(center.max)}%`);
+  };
+  side.addEventListener('input', () => { intensity.side = Math.min(+side.value, intensity.center); refresh(); });
+  center.addEventListener('input', () => { intensity.center = Math.max(+center.value, intensity.side); refresh(); });
+  refresh();
+  folder.$children.append(range);
+  folder.close();
+}
+
 function modelMapping(folder, { layer, frame }) {
   const o = layer.opts;
   const apply = () => layer.apply();
@@ -237,6 +270,7 @@ export function createRoomSettings(mount, room) {
   }, options);
 
   surfaceFolders(gui, floor, gallery);
+  if (room.lighting) projectLightControls(gui, room.lighting);
   const source = gui.addFolder('Content');
   const selection = { project: carousel.current.id, background: 'none' };
   const sourceOptions = () => Object.fromEntries(carousel.list.map(entry => [entry.title, entry.id]));
