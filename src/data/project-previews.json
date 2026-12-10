@@ -1,0 +1,182 @@
+{
+  "vertical-transit": {
+    "video": "project-previews/vertical-transit.mp4",
+    "image": "project-previews/vertical-transit.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "Six elevators moving through seeded traffic, with the bank map and live dispatch telemetry. Recorded after the actual simulation had been running for 45 seconds.",
+    "kind": "live-browser-screen-recording"
+  },
+  "buffer-experiments": {
+    "video": "project-previews/buffer-experiments.mp4",
+    "image": "project-previews/buffer-experiments.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The current WebGL2 character desktop, with a rotating torus and a living terrarium. The desktop uses sample files.",
+    "kind": "live-browser-screen-recording"
+  },
+  "pond": {
+    "video": "project-previews/pond.mp4",
+    "image": "project-previews/pond.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The current pond: fish, plants, water movement and reflections, running together in the browser.",
+    "kind": "live-browser-screen-recording"
+  },
+  "aer0lith": {
+    "video": "project-previews/aer0lith.mp4",
+    "image": "project-previews/aer0lith.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The original flight experiment, in chase camera 2 with the current saved defaults. Autopilot flies through the cave as a terrain scan passes across the rock.",
+    "kind": "live-browser-screen-recording"
+  },
+  "fieldframe": {
+    "video": "project-previews/fieldframe.mp4",
+    "image": "project-previews/fieldframe.jpg",
+    "duration": 10.0,
+    "width": 588,
+    "height": 1280,
+    "caption": "Fieldframe running on an iPhone simulator, with its expanded map, live weather treatment and camera view. The app’s demo mode supplies sample location, rain and media; this is an interface demonstration.",
+    "kind": "live-native-screen-recording"
+  },
+  "retarget-lab": {
+    "video": "project-previews/retarget-lab.mp4",
+    "image": "project-previews/retarget-lab.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The current browser workbench retargeting a moving test clip. The source is a generated comparison scene, with the original and narrowed frames shown together.",
+    "kind": "live-browser-screen-recording"
+  },
+  "cyberia": {
+    "video": "project-previews/cyberia.mp4",
+    "image": "project-previews/cyberia.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The current warehouse, from the third-person camera with the saved image treatment. The crowd and lighting respond to the app’s generated music; the recording is silent.",
+    "kind": "live-browser-screen-recording"
+  },
+  "escher-infinite-2": {
+    "video": "project-previews/escher-infinite-2.mp4",
+    "image": "project-previews/escher-infinite-2.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "A continuous logarithmic zoom through the four comparison views: source image, log space, scale grid and final spiral.",
+    "kind": "live-browser-screen-recording"
+  },
+  "lookout-aerial": {
+    "video": "project-previews/lookout-aerial.mp4",
+    "image": "project-previews/lookout-aerial.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "The current full Aerial application in Skyview, behind the boat. Real chart data is shown with sample vessels, hazards, wind and tide. This is an interface demonstration rather than a recorded voyage.",
+    "kind": "live-browser-screen-recording"
+  },
+  "comicBook": {
+    "video": "project-previews/comicBook.mp4",
+    "image": "project-previews/comicBook.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "Page turns in the original procedural comic-book shader, recorded from the local source. The comic artwork is the source project’s existing sample material.",
+    "kind": "live-browser-screen-recording"
+  },
+  "reer": {
+    "video": "project-previews/reer.mp4",
+    "image": "project-previews/reer.jpg",
+    "duration": 10.0,
+    "width": 1280,
+    "height": 800,
+    "caption": "A recovered local Reer homepage study: type built up in layers, like a print. Recorded from the saved source folder; its original version date is unknown.",
+    "kind": "live-browser-screen-recording"
+  },
+  "warpedReality": {
+    "video": "project-previews/warpedReality.mp4",
+    "image": "project-previews/warpedReality.jpg",
+    "duration": 10.0,
+    "width": 480,
+    "height": 270,
+    "caption": "A changing ray path deforms the same simple geometry. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "bufferJS": {
+    "video": "project-previews/bufferJS.mp4",
+    "image": "project-previews/bufferJS.jpg",
+    "duration": 10.0,
+    "width": 540,
+    "height": 540,
+    "caption": "The original character renderer drawing a rotating four-dimensional cube. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "clothSimulation": {
+    "video": "project-previews/clothSimulation.mp4",
+    "image": "project-previews/clothSimulation.jpg",
+    "duration": 10.0,
+    "width": 624,
+    "height": 360,
+    "caption": "A hand-tracked cloth experiment responding to movement. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "arboretum": {
+    "video": "project-previews/arboretum.mp4",
+    "image": "project-previews/arboretum.jpg",
+    "duration": 10.0,
+    "width": 480,
+    "height": 270,
+    "caption": "Moving through the planted environment and its audiovisual map. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "spatialCursor": {
+    "video": "project-previews/spatialCursor.mp4",
+    "image": "project-previews/spatialCursor.jpg",
+    "duration": 10.0,
+    "width": 480,
+    "height": 334,
+    "caption": "A spatial cursor carried between a desktop and its surrounding space. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "dora": {
+    "video": "project-previews/dora.mp4",
+    "image": "project-previews/dora.jpg",
+    "duration": 10.0,
+    "width": 488,
+    "height": 276,
+    "caption": "Moving between the environments in Dora’s Firefly. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "spatialMeasure": {
+    "video": "project-previews/spatialMeasure.mp4",
+    "image": "project-previews/spatialMeasure.jpg",
+    "duration": 10.0,
+    "width": 416,
+    "height": 238,
+    "caption": "Changing the way a lunar surface is colored and measured. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "gsViewer": {
+    "video": "project-previews/gsViewer.mp4",
+    "image": "project-previews/gsViewer.jpg",
+    "duration": 10.0,
+    "width": 414,
+    "height": 238,
+    "caption": "Inspecting and manipulating a splat scene in the customized viewer. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  },
+  "spatialAI": {
+    "video": "project-previews/spatialAI.mp4",
+    "image": "project-previews/spatialAI.jpg",
+    "duration": 10.0,
+    "width": 416,
+    "height": 238,
+    "caption": "Dialogue and annotations placed around a digital twin. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+    "kind": "original-demo-excerpt"
+  }
+}

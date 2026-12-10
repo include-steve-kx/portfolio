@@ -1,0 +1,44 @@
+{
+  "previews": {
+    "warpedReality": {
+      "source": "public/warpedReality/final.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "bufferJS": {
+      "source": "public/bufferJS/4d_cube.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "clothSimulation": {
+      "source": "public/clothSimulation/cloth_hand.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "arboretum": {
+      "source": "public/arboretum/arboretum.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "spatialCursor": {
+      "source": "public/spatialCursor/spatial_cursor_design.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "dora": {
+      "source": "public/dora/dora.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "spatialMeasure": {
+      "source": "public/spatialMeasure/moon.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "gsViewer": {
+      "source": "public/gsViewer/gs_viewer_final.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "spatialAI": {
+      "source": "public/spatialAI/gs_chatbot_1.mp4",
+      "method": "ffmpeg frame extraction at 1 second; scaled to 960px width"
+    },
+    "reer": {
+      "source": "Original live portfolio: https://include-steve-kx.github.io/portfolio/#category=client",
+      "method": "Browser screenshot of the existing Reer rendering, cropped to the project object."
+    }
+  }
+}

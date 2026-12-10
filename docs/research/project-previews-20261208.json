@@ -1,0 +1,839 @@
+{
+  "assembledOn": "2026-12-08",
+  "count": 20,
+  "notes": [
+    "All previews contain ten seconds of real screen footage, with no generated motion or interpolated frames.",
+    "Aer0lith uses the original flight version at the user’s request. The newer plane-control and motorcycle branches were excluded and were not recorded.",
+    "Original demo excerpts retain the available source resolution. Their original files remain unchanged.",
+    "App telemetry, demo media and generated music are identified in individual captions."
+  ],
+  "recordings": [
+    {
+      "id": "vertical-transit",
+      "video": "project-previews/vertical-transit.mp4",
+      "image": "project-previews/vertical-transit.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 841,
+      "sourceSpanSeconds": 10.333269834518433,
+      "videoSha256": "ee5fc7802e31902f03a16eaf7a812d965c000798f132804ea0b59a5f5397ee52",
+      "posterSha256": "3f96731d1df40a298deba637c7ab771367914bdd274600bb4e9c685204d01615",
+      "videoBytes": 1340434,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "elevator-simulator",
+        "revision": null,
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "Six elevators moving through seeded traffic, with the bank map and live dispatch telemetry. Recorded after the actual simulation had been running for 45 seconds.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "buffer-experiments",
+      "video": "project-previews/buffer-experiments.mp4",
+      "image": "project-previews/buffer-experiments.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 308,
+      "sourceSpanSeconds": 10.37159013748169,
+      "videoSha256": "decbfd94a5eb7f08cce100a7d1eca471f8dd422d04c5f98bc2a1b6f44c7375ef",
+      "posterSha256": "469e7130ac8049779b97e0bc783c1c1a7f3df6369452856dfba09149f486bcf5",
+      "videoBytes": 744930,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "buffer.js",
+        "revision": "c4b224b53dba03ae18eb4bb874231f683d009983",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The current WebGL2 character desktop, with a rotating torus and a living terrarium. The desktop uses sample files.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "pond",
+      "video": "project-previews/pond.mp4",
+      "image": "project-previews/pond.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 606,
+      "sourceSpanSeconds": 10.371821880340576,
+      "videoSha256": "3f554568433acb739df2c39b287dc661f1244df361160170895df81c42ec10a5",
+      "posterSha256": "a414b8127dd47d643b0b82991e52d53447e3c41056aa1060ca4619adfcbdb353",
+      "videoBytes": 1394231,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "pond",
+        "revision": "6ab0b73610ff15f96177e9eb6adb8b8f94428d35",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The current pond: fish, plants, water movement and reflections, running together in the browser.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "aer0lith",
+      "video": "project-previews/aer0lith.mp4",
+      "image": "project-previews/aer0lith.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 520,
+      "sourceSpanSeconds": 10.374389171600342,
+      "videoSha256": "872f78a6be84f91f21e42509fdc7e016b4cd389625f3dc42408f1ef313db6d00",
+      "posterSha256": "40866acde5f019c8cc9b835a57aae96fe19ab2acad7087beb81ef8ac301e00d8",
+      "videoBytes": 8876274,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "aer0lith",
+        "revision": "a66d880fac46a3514bad4140eefaaa46eee90039",
+        "includesExistingAuthoredDefaults": true,
+        "versionScope": "original-flight-version-selected-by-user"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The original flight experiment, in chase camera 2 with the current saved defaults. Autopilot flies through the cave as a terrain scan passes across the rock.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "fieldframe",
+      "video": "project-previews/fieldframe.mp4",
+      "image": "project-previews/fieldframe.jpg",
+      "duration": 10.0,
+      "width": 588,
+      "height": 1280,
+      "fps": 30,
+      "videoSha256": "f8d2224d51b0c4e02106e61a4290885a69c1b323b2882cd8ba2d095c7b61aaa9",
+      "posterSha256": "40dd0c3bc06ded946b5a98c0b0c54d1d2980ba502ab50a65a022531caafc09c9",
+      "videoBytes": 413582,
+      "captureKind": "live-native-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 588,
+            "height": 1280,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "fieldframe",
+        "revision": "c45009d8a81ab9d68782a4444e43a1489261e9ba",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "Fieldframe running on an iPhone simulator, with its expanded map, live weather treatment and camera view. The app’s demo mode supplies sample location, rain and media; this is an interface demonstration.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "retarget-lab",
+      "video": "project-previews/retarget-lab.mp4",
+      "image": "project-previews/retarget-lab.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 288,
+      "sourceSpanSeconds": 10.349931955337524,
+      "videoSha256": "551d6823f72e91cffc05db697676a31bb212e711dbae38ec51b99d4259754a6c",
+      "posterSha256": "8e4ca295f289a6c6d3eef651a427318da68d3dc5d39ac5f2eddc6ffa9bce1e89",
+      "videoBytes": 422086,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "video-retarget-lab",
+        "revision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The current browser workbench retargeting a moving test clip. The source is a generated comparison scene, with the original and narrowed frames shown together.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "cyberia",
+      "video": "project-previews/cyberia.mp4",
+      "image": "project-previews/cyberia.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 546,
+      "sourceSpanSeconds": 10.342497110366821,
+      "videoSha256": "3880dd7b08757fca948194065da5ee3cbc698fb03062ed4e4c6dee00e61f6e20",
+      "posterSha256": "1649cff87e87bf6401b9f6ec7e86722bf07b1303a1ba08a7ed5eccfd7b795080",
+      "videoBytes": 8037648,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "cyberia",
+        "revision": "24bb6046cc2e56cb904cd7eacdd6bfebfcc0f8f4",
+        "includesExistingAuthoredDefaults": true,
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The current warehouse, from the third-person camera with the saved image treatment. The crowd and lighting respond to the app’s generated music; the recording is silent.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "escher-infinite-2",
+      "video": "project-previews/escher-infinite-2.mp4",
+      "image": "project-previews/escher-infinite-2.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 584,
+      "sourceSpanSeconds": 10.28755497932434,
+      "videoSha256": "835db13106af2804d4294d751c6736ade501d5cfcba1973f5e416e86ba883711",
+      "posterSha256": "d74267d2bdf2be0ce057f3fce5ce8fc14bb67c26aeab253b93a1e843bc871e13",
+      "videoBytes": 875878,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "Escher infinite 2",
+        "revision": null,
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "A continuous logarithmic zoom through the four comparison views: source image, log space, scale grid and final spiral.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "lookout-aerial",
+      "video": "project-previews/lookout-aerial.mp4",
+      "image": "project-previews/lookout-aerial.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 577,
+      "sourceSpanSeconds": 10.366500854492188,
+      "videoSha256": "47b75032b2b948e3e01f90351eeacf1b8873b48ab2247db8fa9850a6b772d9a2",
+      "posterSha256": "129d56997ffd73b9ebbfc4e58e71aca95775528ba360dac1662241645d848d51",
+      "videoBytes": 1246728,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "lookout-V2",
+        "revision": "9b95d95480cb712a30c58a05d28466b60ff891dc",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "The current full Aerial application in Skyview, behind the boat. Real chart data is shown with sample vessels, hazards, wind and tide. This is an interface demonstration rather than a recorded voyage.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "comicBook",
+      "video": "project-previews/comicBook.mp4",
+      "image": "project-previews/comicBook.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 702,
+      "sourceSpanSeconds": 10.375756025314331,
+      "videoSha256": "da1231827b682ed1909d01c04b6dcb805d574bc21ab2a6cc50dcea2923494e86",
+      "posterSha256": "f29be8a6f6741f65cdc4578727c53cb3bf3837ffed8cab8f26dcbf2e99a90927",
+      "videoBytes": 1415296,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "GLSL-comic-book-shader",
+        "revision": "0334ad6ed0dd84c9e41d52801e40a619c9a0c5ff",
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "Page turns in the original procedural comic-book shader, recorded from the local source. The comic artwork is the source project’s existing sample material.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "reer",
+      "video": "project-previews/reer.mp4",
+      "image": "project-previews/reer.jpg",
+      "duration": 10.0,
+      "width": 1280,
+      "height": 800,
+      "fps": 30,
+      "rawFrames": 571,
+      "sourceSpanSeconds": 10.275479078292847,
+      "videoSha256": "4a29101c68237dc330a0e850c5b6f11146994c21d06d10979246b5ce4ee25908",
+      "posterSha256": "791ae309bb23e87e4a133723013fe764d60962e83b227a5d66e2173e24b6c9f3",
+      "videoBytes": 467353,
+      "captureKind": "live-browser-screen-recording",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 800,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "source": {
+        "repository": "reer new homepage",
+        "revision": null,
+        "versionScope": "current-local-source"
+      },
+      "recordedOn": "2026-12-08",
+      "caption": "A recovered local Reer homepage study: type built up in layers, like a print. Recorded from the saved source folder; its original version date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "warpedReality",
+      "video": "project-previews/warpedReality.mp4",
+      "image": "project-previews/warpedReality.jpg",
+      "duration": 10.0,
+      "width": 480,
+      "height": 270,
+      "fps": 30,
+      "videoSha256": "a34bfaf615a8c6a3b1feb7b314247c58cba8a3c476e7b2d1bd1bbc767267c010",
+      "posterSha256": "3c90e0f30c835304ff2fea4b7c12b3a25a24105ff715d67542b8378724a4b9e1",
+      "videoBytes": 588337,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "warpedReality/final.mp4",
+      "sourceSha256": "15fd52c9728ca2b20818734708e48f1196a4ba16210088b19d573842d39a1561",
+      "sourceStartSeconds": 3,
+      "sourceDurationSeconds": 19.9,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 480,
+            "height": 270,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "warpedReality/final.mp4",
+        "originalSha256": "15fd52c9728ca2b20818734708e48f1196a4ba16210088b19d573842d39a1561"
+      },
+      "caption": "A changing ray path deforms the same simple geometry. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "bufferJS",
+      "video": "project-previews/bufferJS.mp4",
+      "image": "project-previews/bufferJS.jpg",
+      "duration": 10.0,
+      "width": 540,
+      "height": 540,
+      "fps": 30,
+      "videoSha256": "743fd33ca177738c49a30e4007b8d47a4683ce58f4f826de8256b3c5870a6e54",
+      "posterSha256": "24164bf221d0c4238ae5d6a8d90b9ac39cfc601dd1ff1b410db5939f7ecc20ac",
+      "videoBytes": 1514484,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "bufferJS/4d_cube.mp4",
+      "sourceSha256": "c1b9092d6204fdf18a9dd69b7cac22821e1d4c8f0b5996d8e5486fab72f560dd",
+      "sourceStartSeconds": 0,
+      "sourceDurationSeconds": 9.96,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 540,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": true,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "bufferJS/4d_cube.mp4",
+        "originalSha256": "c1b9092d6204fdf18a9dd69b7cac22821e1d4c8f0b5996d8e5486fab72f560dd"
+      },
+      "caption": "The original character renderer drawing a rotating four-dimensional cube. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "clothSimulation",
+      "video": "project-previews/clothSimulation.mp4",
+      "image": "project-previews/clothSimulation.jpg",
+      "duration": 10.0,
+      "width": 624,
+      "height": 360,
+      "fps": 30,
+      "videoSha256": "5aefbcca7397915c7746cccb9a0b9560a599d9d24d432791750c5b1fbfd01e4c",
+      "posterSha256": "752d9e97a95bf4a0f79044ec2eff83c66016de1c1d80cd010e4251507b672bfc",
+      "videoBytes": 5431872,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "clothSimulation/cloth_hand.mp4",
+      "sourceSha256": "53a681da09ffe588867bc359a2e7a26fce17288b81f021261b1cab7c0d82b59a",
+      "sourceStartSeconds": 2,
+      "sourceDurationSeconds": 15.4,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 624,
+            "height": 360,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "clothSimulation/cloth_hand.mp4",
+        "originalSha256": "53a681da09ffe588867bc359a2e7a26fce17288b81f021261b1cab7c0d82b59a"
+      },
+      "caption": "A hand-tracked cloth experiment responding to movement. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "arboretum",
+      "video": "project-previews/arboretum.mp4",
+      "image": "project-previews/arboretum.jpg",
+      "duration": 10.0,
+      "width": 480,
+      "height": 270,
+      "fps": 30,
+      "videoSha256": "5fa4cad5df14397f92ac4472a7111010cec5cd1a83a0904c088a0f6ea6cf4f5b",
+      "posterSha256": "d6b63db3194a8aa5745c0ef6b803d04e194ef21f618951515a125cfd3a7d2c4b",
+      "videoBytes": 923491,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "arboretum/arboretum.mp4",
+      "sourceSha256": "704fa0cc2c3d398b29dc8e58eac446e347b33c482b550dc1c2005c2647da7c0f",
+      "sourceStartSeconds": 20,
+      "sourceDurationSeconds": 68.833333,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 480,
+            "height": 270,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "arboretum/arboretum.mp4",
+        "originalSha256": "704fa0cc2c3d398b29dc8e58eac446e347b33c482b550dc1c2005c2647da7c0f"
+      },
+      "caption": "Moving through the planted environment and its audiovisual map. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "spatialCursor",
+      "video": "project-previews/spatialCursor.mp4",
+      "image": "project-previews/spatialCursor.jpg",
+      "duration": 10.0,
+      "width": 480,
+      "height": 334,
+      "fps": 30,
+      "videoSha256": "49fb29d9390b1fcdbd29bc381f3f85e102b1ad0c2b3b0f0b1d000cba1538cc09",
+      "posterSha256": "c3e1f6aebe7f28e5c3c3bd7407a018fc635f34f031dcaeb71e64c7f38a95d882",
+      "videoBytes": 1011573,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "spatialCursor/spatial_cursor_design.mp4",
+      "sourceSha256": "9200cbc7541be939217fcd01d348458286258dfabb3a00d59f6122c24f0cdccd",
+      "sourceStartSeconds": 4,
+      "sourceDurationSeconds": 18.735397,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 480,
+            "height": 334,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "spatialCursor/spatial_cursor_design.mp4",
+        "originalSha256": "9200cbc7541be939217fcd01d348458286258dfabb3a00d59f6122c24f0cdccd"
+      },
+      "caption": "A spatial cursor carried between a desktop and its surrounding space. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "dora",
+      "video": "project-previews/dora.mp4",
+      "image": "project-previews/dora.jpg",
+      "duration": 10.0,
+      "width": 488,
+      "height": 276,
+      "fps": 30,
+      "videoSha256": "338f71c041c244f01aed2d6cd682cd620226c66b271db2d7a0268abccb731239",
+      "posterSha256": "d7860d698f1fb4f137a92ad6dd2b25f68dc0678a132a1035af6ded1e8244443f",
+      "videoBytes": 1133271,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "dora/dora.mp4",
+      "sourceSha256": "a3fcc6e29c9d4841d243cd2eb82111a45304c8c75f4fdc3b862a496a3b1b04d8",
+      "sourceStartSeconds": 40,
+      "sourceDurationSeconds": 77.7,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 488,
+            "height": 276,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "dora/dora.mp4",
+        "originalSha256": "a3fcc6e29c9d4841d243cd2eb82111a45304c8c75f4fdc3b862a496a3b1b04d8"
+      },
+      "caption": "Moving between the environments in Dora’s Firefly. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "spatialMeasure",
+      "video": "project-previews/spatialMeasure.mp4",
+      "image": "project-previews/spatialMeasure.jpg",
+      "duration": 10.0,
+      "width": 416,
+      "height": 238,
+      "fps": 30,
+      "videoSha256": "87db3812b0c686e1f3545dd634dba6ec86bf5212092c1c7a7481c5aa792e8a4d",
+      "posterSha256": "9a864be62f5700e7e9d2fc97c4ab7cd44b876d960cd244a035153ee90b5d54a0",
+      "videoBytes": 649902,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "spatialMeasure/moon.mp4",
+      "sourceSha256": "8aeb53e8b010b4f2451e4d4d250813df72e424d63c3b1a4574170d9aabe72f99",
+      "sourceStartSeconds": 8,
+      "sourceDurationSeconds": 36.616667,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 416,
+            "height": 238,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "spatialMeasure/moon.mp4",
+        "originalSha256": "8aeb53e8b010b4f2451e4d4d250813df72e424d63c3b1a4574170d9aabe72f99"
+      },
+      "caption": "Changing the way a lunar surface is colored and measured. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "gsViewer",
+      "video": "project-previews/gsViewer.mp4",
+      "image": "project-previews/gsViewer.jpg",
+      "duration": 10.0,
+      "width": 414,
+      "height": 238,
+      "fps": 30,
+      "videoSha256": "60c7743e8b0ae2db37b6a5fe872079740115a2803c98b98c663daef832914b1a",
+      "posterSha256": "5df51c05333779d21bcd13e3ccfb864556be9d00e89ad14751549b1d02e23e10",
+      "videoBytes": 385029,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "gsViewer/gs_viewer_final.mp4",
+      "sourceSha256": "68dfb00db708e4a91d8fb2cc1d3069d8ff9c60e36e01f8e6055660f7ab1aa6c8",
+      "sourceStartSeconds": 8,
+      "sourceDurationSeconds": 28.316667,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 414,
+            "height": 238,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "gsViewer/gs_viewer_final.mp4",
+        "originalSha256": "68dfb00db708e4a91d8fb2cc1d3069d8ff9c60e36e01f8e6055660f7ab1aa6c8"
+      },
+      "caption": "Inspecting and manipulating a splat scene in the customized viewer. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    },
+    {
+      "id": "spatialAI",
+      "video": "project-previews/spatialAI.mp4",
+      "image": "project-previews/spatialAI.jpg",
+      "duration": 10.0,
+      "width": 416,
+      "height": 238,
+      "fps": 30,
+      "videoSha256": "555fe32d59694fcc28ea02bb792944be4b081f7b318009a1c16131f6d978ea17",
+      "posterSha256": "90170c0611f4db30aa1d69368b51a2719bbe5070df70584d455d844eaea0358f",
+      "videoBytes": 271944,
+      "captureKind": "original-demo-excerpt",
+      "sourceVideo": "spatialAI/gs_chatbot_1.mp4",
+      "sourceSha256": "aeeed7aaff3d0ba819578e60617cff1882bdf906a3aba4a57b397be48ed3ba62",
+      "sourceStartSeconds": 10,
+      "sourceDurationSeconds": 29.283333,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 416,
+            "height": 238,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "10.000000"
+        }
+      },
+      "sourceLoops": false,
+      "recordedOn": null,
+      "source": {
+        "repository": "portfolio",
+        "originalVideo": "spatialAI/gs_chatbot_1.mp4",
+        "originalSha256": "aeeed7aaff3d0ba819578e60617cff1882bdf906a3aba4a57b397be48ed3ba62"
+      },
+      "caption": "Dialogue and annotations placed around a digital twin. Ten-second excerpt from the original recorded demo; its recording date is unknown.",
+      "posterTimeSeconds": 1,
+      "assembledOn": "2026-12-08"
+    }
+  ]
+}
