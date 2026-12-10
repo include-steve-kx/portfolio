@@ -42,7 +42,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
   }
   renderer.setPixelRatio(maxDpr);
   renderer.setSize(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight), false);
-  renderer.toneMapping = glass ? THREE.LinearToneMapping : THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = glass ? 1 : 0.8;
   renderer.info.autoReset = false;
   let venue;
@@ -57,7 +57,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
-  scene.fog = new THREE.FogExp2(0x060a10, 0.05);
+  scene.fog = new THREE.FogExp2(0x060a10, glass ? 0.03 : 0.05);
   const camera = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
   const rig = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
   const parallax = new ParallaxInput();
@@ -70,15 +70,11 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
     type: THREE.HalfFloatType, samples: compact ? 0 : 2,
     depthTexture: glass ? new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) : null,
   }));
-  const lightingPasses = !glass || settingsMount;
-  const autoExposure = lightingPasses ? new AutoExposure({ base: glass ? 1 : 0.8, auto: !glass, strength: 1.6, maxUp: 0.9 }) : null;
-  const bloom = lightingPasses ? new UnrealBloomPass(new THREE.Vector2(1, 1), glass ? 0 : 0.26, 0.18, 1.6) : null;
+  const autoExposure = new AutoExposure({ base: glass ? 1 : 0.8, auto: true, strength: glass ? 6 : 1.6, maxUp: 0.9 });
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), glass ? 0.5 : 0.26, glass ? 0.3 : 0.18, glass ? 0.3 : 1.6);
   composer.addPass(new RenderPass(scene, camera));
-  if (autoExposure) {
-    composer.addPass(autoExposure);
-    bloom.enabled = !glass;
-    composer.addPass(bloom);
-  }
+  composer.addPass(autoExposure);
+  composer.addPass(bloom);
   const outputPass = new OutputPass();
   composer.addPass(outputPass);
 
@@ -91,8 +87,6 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
   if (gallery) {
     scene.add(gallery.scene);
     composer.insertPass(gallery.transmission, 1);
-    lighting.gain = 1;
-    lighting.hazeGlow = 0;
     HAZE.uHazeSoft.value = lattice.box.size.y * 0.35;
     for (let i = 0; i < 4; i++) {
       lattice.arc.point((i + 0.5) * lattice.nx / 4, lattice.ny * 0.48, lattice.nz * 0.5, HAZE.uHazePos.value[i]);

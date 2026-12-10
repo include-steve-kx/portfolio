@@ -11,7 +11,7 @@ export function loadScreenPixels(base, onReady) {
   texture.anisotropy = 4;
   return {
     uRgbTexture: { value: texture }, uRgbReady: ready, uRgbEnabled: { value: true },
-    uRgbDensity: { value: 15.5 }, uRgbStrength: { value: 0.62 }, uRgbGain: { value: 1 },
+    uRgbDensity: { value: 15 }, uRgbStrength: { value: 1 }, uRgbGain: { value: 1 },
   };
 }
 

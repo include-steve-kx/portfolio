@@ -13,9 +13,9 @@ const GlossyFloorShader = {
   name: 'GlossyFloor',
   uniforms: {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
-    tRough: { value: null }, uStrength: { value: 1.0 }, uBlur: { value: 1.0 }, uMaxLod: { value: 7.0 },
-    uTextureScale: { value: 1.0 }, uStains: { value: 0.74 }, uSmudges: { value: 0.38 },
-    uGrain: { value: 0.18 }, uSmudgeSoftness: { value: 0.7 }, uRoughnessBias: { value: 0.0 },
+    tRough: { value: null }, uStrength: { value: 3 }, uBlur: { value: 0.7 }, uMaxLod: { value: 7.0 },
+    uTextureScale: { value: 2 }, uStains: { value: 0.25 }, uSmudges: { value: 0.15 },
+    uGrain: { value: 1 }, uSmudgeSoftness: { value: 0.7 }, uRoughnessBias: { value: 0.0 },
     uFogDensity: { value: 0.0 },
   },
   vertexShader: /* glsl */`
@@ -218,7 +218,6 @@ export async function loadVenue(url, renderer, { roomWidth = 24 } = {}) {
   rt.texture.generateMipmaps = true;
   rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
   reflector.material.uniforms.tRough.value = lowFrequencyRoughness(roomWidth);
-  reflector.material.uniforms.uBlur.value = 1.0;
   reflector.material.transparent = true;
   reflector.material.blending = THREE.AdditiveBlending;
   reflector.material.depthWrite = false;

@@ -218,13 +218,13 @@ export class GlassSurface {
       uRoughness: { value: roughness }, uPebbles: { value: makePebbles() },
       uPalette: lighting.palette, uPaletteCount: lighting.count,
       uStopAngles: { value: layout.angles }, uRailStart: { value: 0 }, uArcSpan: { value: span },
-      uRailStrength: { value: 1.22 }, uRailWidth: { value: 1 }, uSeams: { value: 0.9 }, uPanelGap: { value: 0.036 },
+      uRailStrength: { value: 0.5 }, uRailWidth: { value: 0.15 }, uSeams: { value: 0 }, uPanelGap: { value: 0.036 },
       uFrontOpacity: { value: 0.014 }, uRearOpacity: { value: 0.055 },
       uReflection: { value: 0.86 }, uRoughnessBias: { value: 0.09 }, uTint: { value: new THREE.Color('#76919a') },
-      uTextureScale: { value: 1.0 }, uStains: { value: 0.30 }, uSmudges: { value: 0.24 },
-      uGrain: { value: 0.24 }, uSmudgeSoftness: { value: 0.65 },
-      uPebbleScale: { value: 0.85 }, uTextureDepth: { value: 0.27 },
-      uWireStrength: { value: 0.28 }, uWirePitch: { value: 0.24 },
+      uTextureScale: { value: 0.25 }, uStains: { value: 0.20 }, uSmudges: { value: 0.15 },
+      uGrain: { value: 2 }, uSmudgeSoftness: { value: 0.65 },
+      uPebbleScale: { value: 2.5 }, uTextureDepth: { value: 0.15 },
+      uWireStrength: { value: 0.35 }, uWirePitch: { value: 0.08 },
       uRefraction: { value: 3.8 }, uTransmissionBlur: { value: 0.72 },
     };
     this.meshes = [];

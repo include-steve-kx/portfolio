@@ -12,8 +12,10 @@ export class ProjectLighting {
     this.count = { value: 1 };
     this.color = new THREE.Color();
     this.target = new THREE.Color();
-    this.tint = 0.52;
-    this.intensity = { side: 9, center: 58 };
+    this.tint = 0.5;
+    this.gain = 1;
+    this.hazeGlow = 5;
+    this.intensity = { side: 50, center: 100 };
     this.fixtures = Array.from({ length: 3 }, (_, index) => {
       const light = new THREE.PointLight(0xffffff, 0, 22, 2);
       light.name = `Exhibit light ${index + 1}`;

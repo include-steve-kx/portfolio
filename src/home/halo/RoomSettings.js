@@ -16,8 +16,8 @@ const surfaceControls = [
   ['uStains', 'Stains', 0, 3],
   ['uSmudges', 'Smudges', 0, 3],
   ['uSmudgeSoftness', 'Smudge softness', 0, 4],
-  ['uGrain', 'Fine texture', 0, 2],
-  ['uTextureScale', 'Texture scale', 0.25, 4],
+  ['uGrain', 'Fine texture', 0, 4],
+  ['uTextureScale', 'Texture scale', 0.08, 5],
 ];
 
 function surfaceFolders(gui, floor, gallery) {
@@ -29,16 +29,16 @@ function surfaceFolders(gui, floor, gallery) {
       ['uRearOpacity', 'Rear tint opacity', 0, 0.6, 0.001],
       ['uReflection', 'Glancing reflection', 0, 3],
       ['uRoughnessBias', 'Roughness', 0, 1],
-      ['uPebbleScale', 'Pebble density', 0.2, 2.5],
+      ['uPebbleScale', 'Pebble density', 0.2, 5],
       ['uTextureDepth', 'Texture relief', 0, 1.2],
       ['uRefraction', 'Refraction', 0, 18, 0.1],
       ['uTransmissionBlur', 'Transmission blur', 0, 6],
       ['uWireStrength', 'Wire mesh', 0, 1],
-      ['uWirePitch', 'Wire spacing', 0.08, 0.6],
+      ['uWirePitch', 'Wire spacing', 0.035, 0.6, 0.005],
       ['uPanelGap', 'Panel gap (m)', 0, 0.18, 0.002],
       ['uSeams', 'Joint highlight', 0, 3],
       ['uRailStrength', 'Light strip brightness', 0, 4],
-      ['uRailWidth', 'Light strip width', 0.1, 4],
+      ['uRailWidth', 'Light strip width', 0.04, 4],
     ]);
     const tint = gallery.surface.uTint.value;
     glass.addColor({ tint: '#' + tint.getHexString() }, 'tint').name('Glass tint').onChange(value => tint.set(value));
@@ -47,7 +47,7 @@ function surfaceFolders(gui, floor, gallery) {
   const floorFolder = gui.addFolder('Floor');
   uniformControls(floorFolder, floor, [
     ...surfaceControls,
-    ['uStrength', 'Reflection strength', 0, 3],
+    ['uStrength', 'Reflection strength', 0, 6],
     ['uBlur', 'Reflection blur', 0, 4],
     ['uRoughnessBias', 'Roughness bias', -0.2, 0.5],
   ]);
@@ -204,16 +204,16 @@ function rendererFolders(gui, room, copy) {
   render.add(quality, 'resolution', ['auto', 'full', '75%', '50%']).name('Resolution').onChange(resolution);
   render.add(quality, 'msaa', ['auto', '4x', '2x', 'off']).name('Antialiasing').onChange(antialiasing);
   const tone = { Linear: THREE.LinearToneMapping, Neutral: THREE.NeutralToneMapping, AgX: THREE.AgXToneMapping, ACES: THREE.ACESFilmicToneMapping };
-  render.add({ tone: display === 'glass' ? 'Linear' : 'Neutral' }, 'tone', Object.keys(tone)).name('Tone mapping')
+  render.add({ tone: 'Neutral' }, 'tone', Object.keys(tone)).name('Tone mapping')
     .onChange(key => { renderer.toneMapping = tone[key]; });
   addControls(render, autoExposure, [
-    ['base', 'Exposure', 0.05, 4, 0.01], ['auto', 'Auto exposure'], ['strength', 'Auto exposure strength', 0, 6, 0.01],
+    ['base', 'Exposure', 0.05, 4, 0.01], ['auto', 'Auto exposure'], ['strength', 'Auto exposure strength', 0, 12, 0.01],
   ]);
   render.add(bloom, 'strength', 0, 3, 0.01).name('Bloom').onChange(value => { bloom.enabled = value > 0; });
   addControls(render, bloom, [['radius', 'Bloom radius', 0, 1.5, 0.01], ['threshold', 'Bloom threshold', 0, 4, 0.01]]);
   render.add(scene.fog, 'density', 0, 0.08, 0.001).name('Haze density');
   render.add(lights || lighting, 'gain', 0, lights ? 5000 : 3, lights ? 10 : 0.01).name('Content light gain');
-  render.add(lights || lighting, 'hazeGlow', 0, 5, 0.01).name('Haze glow');
+  render.add(lights || lighting, 'hazeGlow', 0, 10, 0.01).name('Haze glow');
   if (lighting) render.add(lighting, 'tint', 0, 1, 0.01).name('Environment color mix');
   render.close();
 }
@@ -294,7 +294,7 @@ export function createRoomSettings(mount, room) {
     screen.add(gallery.screenPixels.uRgbEnabled, 'value').name('RGB pixels').onChange(refresh);
     uniformControls(screen, gallery.screenPixels, [
       ['uRgbDensity', 'Pixel density', 2, 40, 0.25],
-      ['uRgbStrength', 'RGB strength', 0, 1],
+      ['uRgbStrength', 'RGB strength', 0, 1.6],
       ['uRgbGain', 'Screen brightness', 0.25, 2],
     ], refresh);
     screen.close();
