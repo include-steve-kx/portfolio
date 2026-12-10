@@ -11,6 +11,7 @@ export function makeProjectCorners() {
   });
   const outline = new THREE.LineSegments(geometry, material);
   outline.userData.size = new THREE.Vector3();
+  outline.userData.halfSize = new THREE.Vector3();
   outline.renderOrder = 1;
   return outline;
 }
@@ -26,6 +27,7 @@ export function fitProjectCorners(outline, width, height, depth = 0) {
   const halfH = (height + padding) / 2;
   // Even a flat piece sits midway through a shallow frame with front and rear corners.
   const halfD = Math.max(depth + padding, shortSide * 0.26) / 2;
+  outline.userData.halfSize.set(halfW, halfH, halfD);
   const position = outline.geometry.attributes.position;
   let i = 0;
   for (const sx of signs) {

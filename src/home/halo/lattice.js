@@ -44,7 +44,7 @@ export async function loadLattice(base, includeBeads = true) {
     const bb = new THREE.Box3(), v = new THREE.Vector3();
     for (let i = 0; i < nx; i += 4) for (const j of [0, ny - 1]) for (const k of [0, nz - 1]) bb.expandByPoint(point(i, j, k, v));
     for (const j of [0, ny - 1]) for (const k of [0, nz - 1]) bb.expandByPoint(point(nx - 1, j, k, v));
-    lat.arc = { ...a, center: c, cy, point, bounds: bb, period: a.slotCols + a.slotGap };
+    lat.arc = { ...a, center: c, cy, point, bounds: bb, period: a.slotCols + a.slotGap / 2 };
     const fx = a.slotCols, fX0 = -((fx - 1) / 2) * pitch;
     lat.flat = { nx: fx, ny, nz, pitch, count: fx * ny * nz, originBlender: [fX0, Y0, Z0], beadRadius: spec.beadRadius,
       box: flatBox(fx, ny, nz, pitch, fX0, Y0, Z0) };

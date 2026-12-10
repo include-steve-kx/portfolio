@@ -120,7 +120,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
     createSlotFrame: gallery ? () => gallery.createSlot() : undefined,
     onCurrent, onLoad, onError, spring: 9, preload: compact ? 1 : 2, keep: compact ? 2 : 3, motion,
   });
-  monitor.strip = () => carousel.stripParts();
+  monitor.strip = () => gallery ? gallery.stripParts(lattice) : carousel.stripParts();
   new ScrollGestures(renderer.domElement, carousel);
   bindArcPointer(renderer.domElement, camera, lattice, carousel, onOpenProject,
     gallery ? (ray, slot) => slot?.frame.coordinates(ray) : null);
@@ -255,9 +255,8 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
       updateCamera(dt);
       renderer.info.reset();
       const changed = carousel.update(renderer, dt);
-      const positions = carousel.visiblePositions();
       if (gallery) {
-        gallery.present(positions, camera);
+        gallery.present(carousel, camera, dt);
         lighting.update(carousel.list, carousel.pos, dt);
         roomFill.color.setHex(0xaab9db).lerp(lighting.color, lighting.tint);
         roomBounce.color.setHex(0x8fb4ff).lerp(lighting.color, Math.min(1, lighting.tint * 1.25));
@@ -265,10 +264,10 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
         roomBounce.intensity = 0.48 * lighting.gain;
         const glow = 0.05 * lighting.hazeGlow;
         for (const column of HAZE.uHazeCol.value) column.set(lighting.color.r * glow, lighting.color.g * glow, lighting.color.b * glow);
-      } else ledCorners.update(positions);
+      } else ledCorners.update(carousel.visiblePositions());
       controls?.background.update(carousel.motion ? dt : 0);
       if (frame?.render(renderer, dt)) ledDraws++;
-      if (monitor.update(renderer, gallery ? changed : frame.updated)) monitorDraws++;
+      if (monitor.update(renderer, gallery ? changed || gallery.layout.changed : frame.updated)) monitorDraws++;
       lights?.update(renderer);
       if (venue.blinkTime && carousel.motion) venue.blinkTime.value += dt;
       fog.uFogDensity.value = scene.fog.density;

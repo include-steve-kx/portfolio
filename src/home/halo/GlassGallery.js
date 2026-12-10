@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { blackKeyShader } from './media-key.js';
+import { GlassLayout } from './GlassLayout.js';
 import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
 
 const wallVertex = /* glsl */`
@@ -18,7 +19,8 @@ const wallFragment = /* glsl */`
 uniform sampler2D uRoughness;
 uniform sampler2D uPalette;
 uniform float uFront;
-uniform float uPaletteCount, uPalettePosition, uArcProjects, uRailStrength;
+uniform float uPaletteCount, uRailStart, uArcSpan, uRailStrength;
+uniform float uStopAngles[5];
 uniform float uRailWidth, uSeams, uFrontOpacity, uRearOpacity, uReflection, uRoughnessBias;
 uniform float uTextureScale, uStains, uSmudges, uGrain, uSmudgeSoftness;
 uniform vec3 uTint;
@@ -46,7 +48,9 @@ void main() {
   float edge = min(vUv.y, 1.0 - vUv.y);
   float rimWidth = max(fwidth(edge) * 1.6, mix(0.004, 0.010, uFront) * uRailWidth);
   float rim = 1.0 - smoothstep(0.0, rimWidth, edge);
-  float project = uPalettePosition + (vUv.x * 2.0 - 1.0) * uArcProjects;
+  float theta = (vUv.x * 2.0 - 1.0) * uArcSpan;
+  float project = uRailStart;
+  for (int i = 0; i < 4; i++) project += smoothstep(uStopAngles[i], uStopAngles[i + 1], theta);
   vec3 rail = texture2D(uPalette, vec2((project + 0.5) / uPaletteCount, 0.5)).rgb;
   vec3 glint = mix(vec3(0.23, 0.33, 0.37), rail, 0.24);
   vec3 glass = mix(uTint * 0.55, glint, clamp(0.76 * edgeReflection + marks * 2.3 + seam * 0.35, 0.0, 1.0));
@@ -144,6 +148,18 @@ class GlassSlot {
   refitModel() {
     this.layer.fitToBox(this.gallery.artworkSize);
     this.layer.dirty = true;
+  }
+
+  halfAngle() {
+    if (!this.corners) return undefined;
+    const { x, y, z } = this.corners.userData.halfSize;
+    const layer = this.layer;
+    if (layer.object) {
+      const scale = (Math.abs(layer.opts.spin) > 1e-4 ? layer.fitScaleSpin : layer.fitScale) * layer.opts.scale;
+      return Math.atan2(x * scale + Math.abs(layer.opts.offset.x), this.gallery.radius - z * scale - layer.opts.offset.z);
+    }
+    const depth = this.mediaView.orientation === 'floor' ? y : z + this.mediaView.offset;
+    return Math.atan2(x, this.gallery.radius - depth);
   }
 
   applyMediaView() {
@@ -244,8 +260,8 @@ export class GlassGallery {
     this.centreY = flat.box.center.y + 0.25;
     this.centreZ = -arc.cy;
     this.radius = arc.r0 + this.size.z * 0.48;
-    this.anglePerProject = arc.period * arc.dTheta;
     this.visible = new Set();
+    this.presented = [];
     const span = arc.center * arc.dTheta * 1.15;
     const bottom = this.centreY - this.size.y / 2 - 0.35;
     const top = this.centreY + this.size.y / 2 + 0.35;
@@ -253,10 +269,16 @@ export class GlassGallery {
     const rear = arc.r0 + this.size.z + 1.35;
     this.artworkSize = this.size.clone().multiplyScalar(0.96);
     this.artworkSize.z = 2 * Math.min(this.radius - front, rear - this.radius) - 0.11 * this.artworkSize.y;
+    const originalPitch = (arc.slotCols + arc.slotGap) * arc.dTheta;
+    this.layout = new GlassLayout(originalPitch, entry => {
+      const aspect = entry.interactive ? 1.1 : (entry.preview?.width / entry.preview?.height || 16 / 9);
+      const width = Math.min(this.artworkSize.y * aspect, this.artworkSize.x);
+      return Math.atan2(width * 0.55, this.radius - this.artworkSize.y * 0.13);
+    });
     this.surface = {
       uRoughness: { value: floorRoughness },
-      uPalette: lighting.palette, uPaletteCount: lighting.count, uPalettePosition: lighting.position,
-      uArcProjects: { value: span / this.anglePerProject },
+      uPalette: lighting.palette, uPaletteCount: lighting.count,
+      uStopAngles: { value: this.layout.angles }, uRailStart: { value: 0 }, uArcSpan: { value: span },
       uRailStrength: { value: 1.22 }, uRailWidth: { value: 1 }, uSeams: { value: 0.88 },
       uFrontOpacity: { value: 0.014 }, uRearOpacity: { value: 0.069 },
       uReflection: { value: 0.92 }, uRoughnessBias: { value: 0.10 }, uTint: { value: new THREE.Color('#648894') },
@@ -280,17 +302,31 @@ export class GlassGallery {
 
   createSlot() { return new GlassSlot(this); }
 
-  present(positions, view) {
+  present(carousel, view, dt) {
+    this.layout.update(carousel, dt);
+    this.surface.uRailStart.value = this.layout.base - 2;
     const shown = new Set();
-    for (const { offset, slot } of positions) {
+    this.presented.length = 0;
+    for (const { offset, slot } of carousel.visiblePositions()) {
       if (shown.has(slot.frame)) continue;
-      slot.frame.position(offset * this.anglePerProject, shown.size + 1, view);
+      const angle = this.layout.angle(offset);
+      slot.frame.position(angle, shown.size + 1, view);
       shown.add(slot.frame);
+      this.presented.push({ angle, slot, offset });
     }
     for (const frame of this.visible) {
       if (!shown.has(frame)) frame.group.visible = false;
     }
     this.visible = shown;
+  }
+
+  stripParts(lattice) {
+    const { arc, nx } = lattice;
+    const half = lattice.flat.nx / 2;
+    return this.presented.map(({ angle, slot }) => {
+      const centre = arc.center + angle / arc.dTheta + 0.5;
+      return { layers: slot.frame.layers, x0: (centre - half) / nx, x1: (centre + half) / nx };
+    });
   }
 
   dispose() {

@@ -4,7 +4,6 @@ export class ProjectLighting {
   constructor() {
     this.palette = { value: null };
     this.count = { value: 1 };
-    this.position = { value: 0 };
     this.color = new THREE.Color();
     this.target = new THREE.Color();
     this.tint = 0.52;
@@ -32,7 +31,6 @@ export class ProjectLighting {
   update(entries, index, dt) {
     const first = !this.entries;
     if (this.entries !== entries) this.setList(entries);
-    this.position.value = index;
     const whole = Math.floor(index);
     const a = THREE.MathUtils.euclideanModulo(whole, entries.length);
     this.target.copy(this.colors[a]).lerp(this.colors[(a + 1) % entries.length], index - whole);
