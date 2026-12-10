@@ -4,18 +4,21 @@ import * as THREE from 'three';
 export class MonitorView {
   constructor(width, height) {
     this.target = new THREE.WebGLRenderTarget(width, height, {
-      type: THREE.HalfFloatType, samples: 4, depthBuffer: true, generateMipmaps: true,
+      type: THREE.HalfFloatType, samples: 2, depthBuffer: true, generateMipmaps: true,
       minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
     });
     this.texture = this.target.texture;
     this.clearColor = new THREE.Color();
-    this.n = 0;
+    this.lastDraw = -Infinity;
     this.pending = true;
   }
 
-  update(renderer, changed, strip) {
-    if (changed) this.pending = true;
-    if (!this.pending || this.n++ % 2) return false;
+  update(renderer, changed, strip, time, reflectionDue) {
+    this.pending ||= changed;
+    const age = time - this.lastDraw;
+    // Give the reflection and monitor separate frames when there is room to do so.
+    if (!this.pending || age < 32 || (reflectionDue && age < 44)) return false;
+    this.lastDraw = time;
     this.pending = false;
     const t = this.target, W = t.width, H = t.height;
     const prev = renderer.getRenderTarget(), prevAuto = renderer.autoClear;

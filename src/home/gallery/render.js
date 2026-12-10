@@ -62,10 +62,13 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const quality = { resolution: 'auto', msaa: 'auto' };
   const cameraTarget = aim.clone();
   const cameraPresets = { Start: null, ...venue.cameras };
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType, samples: compact ? 0 : 2,
-    depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
-  }));
+  // Only the scene uses multisampling and depth. The pane composite and bloom use resolved color.
+  const postBuffer = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+  const composer = new EffectComposer(renderer, postBuffer);
+  const sceneBuffer = composer.renderTarget2;
+  sceneBuffer.depthBuffer = true;
+  sceneBuffer.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+  sceneBuffer.samples = compact ? 0 : 2;
   const autoExposure = new AutoExposure({ base: 1, auto: true, strength: 6, maxUp: 0.9 });
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.3, 0.3);
   composer.addPass(new RenderPass(scene, camera));
@@ -74,7 +77,18 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const outputPass = new OutputPass();
   composer.addPass(outputPass);
 
-  const floor = venue.reflector.material.uniforms;
+  const reflector = venue.reflector;
+  const floor = reflector.material.uniforms;
+  const drawReflection = reflector.onBeforeRender.bind(reflector);
+  let frameTime = 0;
+  let lastReflection = -Infinity;
+  const reflectionDue = () => reflector.forceUpdate || frameTime - lastReflection >= 32;
+  reflector.onBeforeRender = (...args) => {
+    if (!reflectionDue()) return;
+    lastReflection = frameTime;
+    drawReflection(...args);
+  };
+
   const lighting = new ProjectLighting(scene);
   const gallery = new Gallery(floor.tRough.value, lighting, camera);
   scene.add(gallery.scene);
@@ -91,7 +105,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   roomFill.position.set(9, 18, 13);
   const roomBounce = new THREE.HemisphereLight(0x8fb4ff, 0x0a0c10, 0.48);
   scene.add(venue.root, roomFill, roomBounce);
-  const monitorWidth = compact ? 768 : 1280;
+  const monitorWidth = compact ? 512 : 768;
   const monitor = new MonitorView(monitorWidth, Math.round(monitorWidth / 4.5918367347));
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
   const { list, selected, motion } = getSelection();
@@ -113,7 +127,13 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
     renderer.getDrawingBufferSize(drawingSize);
-    venue.reflector.getRenderTarget().setSize(Math.max(1, Math.round(drawingSize.x / 3)), Math.max(1, Math.round(drawingSize.y / 3)));
+    const reflection = reflector.getRenderTarget();
+    const reflectionWidth = Math.max(1, Math.round(drawingSize.x / 3));
+    const reflectionHeight = Math.max(1, Math.round(drawingSize.y / 3));
+    if (reflection.width !== reflectionWidth || reflection.height !== reflectionHeight) {
+      reflection.setSize(reflectionWidth, reflectionHeight);
+      reflector.forceUpdate = true;
+    }
     const aspect = width / height;
     const narrow = width < 640;
     const halfWidthLimit = narrow ? minHalfWidth * 0.84 : minHalfWidth;
@@ -176,8 +196,9 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     },
     antialiasing() {
       const samples = { auto: compact ? 0 : 2, '4x': 4, '2x': 2, off: 0 }[quality.msaa];
-      for (const target of [composer.renderTarget1, composer.renderTarget2]) {
-        if (target.samples !== samples) { target.samples = samples; target.dispose(); }
+      if (sceneBuffer.samples !== samples) {
+        sceneBuffer.samples = samples;
+        sceneBuffer.dispose();
       }
     },
   });
@@ -195,6 +216,8 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     parallax.dispose();
     lighting.dispose();
     monitor.target.dispose();
+    floor.tRough.value.dispose();
+    reflector.dispose();
     autoExposure.dispose();
     bloom.dispose();
     outputPass.dispose();
@@ -231,7 +254,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   function loop(ts) {
     const elapsed = lastTime ? (ts - lastTime) / 1000 : 1 / 60;
     const dt = Math.min(elapsed, 0.05);
-    lastTime = ts;
+    lastTime = frameTime = ts;
     try {
       updateCamera(dt);
       renderer.info.reset();
@@ -247,10 +270,14 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
       const glow = 0.05 * lighting.hazeGlow;
       for (const column of HAZE.uHazeCol.value) column.set(lighting.color.r * glow, lighting.color.g * glow, lighting.color.b * glow);
       controls?.background.update(carousel.motion ? dt : 0);
-      if (monitor.update(renderer, changed || gallery.layout.changed, gallery.stripParts())) monitorDraws++;
+      if (venue.laptopScreen && monitor.update(
+        renderer, changed || gallery.layout.changed, gallery.stripParts(), ts, reflectionDue(),
+      )) monitorDraws++;
       if (venue.blinkTime && carousel.motion) venue.blinkTime.value += dt;
       floor.uFogDensity.value = scene.fog.density;
       autoExposure.update(renderer, dt);
+      composer.readBuffer = sceneBuffer;
+      composer.writeBuffer = postBuffer;
       composer.render(dt);
       if (!mount.dataset.rendered) mount.dataset.rendered = 'true';
       tuneResolution(elapsed);
