@@ -103,7 +103,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     createSlotFrame: () => gallery.createSlot(),
     onCurrent, onLoad, onError, spring: 9, preload: compact ? 1 : 2, keep: compact ? 2 : 3, motion,
   });
-  new ScrollGestures(renderer.domElement, carousel);
+  const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
 
   const drawingSize = new THREE.Vector2();
@@ -284,7 +284,10 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls };
   visibilityChanged();
   return {
-    choose: entry => carousel.goTo(entry),
+    setProjects(entries, selected) {
+      gestures.cancel();
+      carousel.setList(entries, selected);
+    },
     step: direction => carousel.step(direction),
     setMotion: enabled => carousel.setMotion(enabled),
     interact: action => carousel.currentSlot?.layer?.control?.(action),

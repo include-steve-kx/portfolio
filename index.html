@@ -15,16 +15,20 @@
   <body>
     <a class="skip-link" href="#project-intro">Skip to the project</a>
     <header class="home-header">
-      <h1 class="visually-hidden">Hello there👋 I'm Steve</h1>
+      <div class="home-identity">
+        <h1>Hello there👋 I'm Steve</h1>
+        <p>I have a thing for moving pixels, as you can probably see.</p>
+      </div>
+      <nav class="site-links" id="debug-links" aria-label="Gallery tools" hidden>
+        <a href="./lab/?view=grid">Browse grid</a>
+        <a href="./evolution/">Histories</a>
+        <button type="button" id="motion-toggle" aria-pressed="true">Pause motion</button>
+        <a id="exit-settings" href="./">Exit settings</a>
+      </nav>
       <nav class="site-links" aria-label="Portfolio navigation">
-        <span id="debug-links" hidden>
-          <a href="./lab/?view=grid">Browse grid</a>
-          <a href="./evolution/">Histories</a>
-          <button type="button" id="motion-toggle" aria-pressed="true">Pause motion</button>
-          <a id="exit-settings" href="./">Exit settings</a>
-        </span>
         <a href="./about/index.html">About Me</a>
       </nav>
+      <nav id="home-filters" aria-label="Filter projects" hidden></nav>
     </header>
     <main id="gallery-home" class="gallery-home" data-state="loading">
       <div id="venue" class="venue"></div>

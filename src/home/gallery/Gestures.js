@@ -22,6 +22,12 @@ export class ScrollGestures {
     this._listen();
   }
 
+  cancel() {
+    clearTimeout(this.w.timer);
+    this.w.engaged = false;
+    this.touch = null;
+  }
+
   _wheel(e) {
     if (e.ctrlKey || this.car.n < 2) return;
     e.preventDefault();

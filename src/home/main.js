@@ -1,3 +1,4 @@
+import { categoryNames } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
 
 const base = import.meta.env.BASE_URL;
@@ -7,10 +8,15 @@ const venue = el('venue');
 const projectLink = el('project-link');
 const position = el('project-position');
 const status = el('gallery-status');
+const filters = el('home-filters');
 const motionButton = el('motion-toggle');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const debug = new URLSearchParams(location.search).has('debug');
 const first = galleryProjects.find(project => project.id === openingProject);
+const categories = Object.keys(categoryNames).filter(category => galleryProjects.some(project => project.category === category));
+const filterButtons = new Map();
+let activeCategories = new Set();
+let list = galleryProjects;
 let current;
 let gallery;
 let motion = !reduce.matches && !navigator.connection?.saveData;
@@ -27,9 +33,24 @@ function setLink(link, project) {
   }
 }
 
-function routeProject() {
-  const id = new URLSearchParams(location.hash.slice(1)).get('project');
-  return galleryProjects.find(project => project.id === id) || first;
+function useRoute() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const selected = new Set((hash.get('category') || '').split(',').filter(category => categories.includes(category)));
+  const project = galleryProjects.find(entry => entry.id === hash.get('project'));
+  if (project && selected.size) selected.add(project.category);
+  applyFilters(selected, project || first);
+}
+
+function applyFilters(selected, preferred) {
+  activeCategories = selected;
+  list = selected.size ? galleryProjects.filter(project => selected.has(project.category)) : galleryProjects;
+  const project = list.includes(preferred) ? preferred : list[0];
+  for (const [category, button] of filterButtons) {
+    button.setAttribute('aria-pressed', String(category === 'all' ? selected.size === 0 : selected.has(category)));
+  }
+  if (gallery) gallery.setProjects(list, project);
+  else showProject(project);
+  if (home.dataset.state === 'fallback') renderFlatList();
 }
 
 function updateUrl() {
@@ -37,7 +58,8 @@ function updateUrl() {
   const hash = new URLSearchParams(url.hash.slice(1));
   if (current !== first) hash.set('project', current.id);
   else hash.delete('project');
-  hash.delete('category');
+  if (activeCategories.size) hash.set('category', [...activeCategories].join(','));
+  else hash.delete('category');
   url.hash = hash.toString();
   if (location.hash !== url.hash) history.replaceState(history.state, '', url);
   if (debug) {
@@ -55,7 +77,6 @@ function showProject(project, slot) {
   if (project !== current) {
     current = project;
     home.dataset.project = project.id;
-    position.textContent = `${galleryProjects.indexOf(project) + 1}/${galleryProjects.length}`;
     projectLink.textContent = project.title;
     setLink(projectLink, project);
     const copy = [
@@ -66,9 +87,10 @@ function showProject(project, slot) {
       paragraph.textContent = text || '';
       paragraph.hidden = !text;
     }
-    updateUrl();
   }
-  layerStatus(slot?.layer, slot?.error);
+  position.textContent = `${list.indexOf(project) + 1}/${list.length}`;
+  updateUrl();
+  if (home.dataset.state !== 'fallback') layerStatus(slot?.layer, slot?.error);
 }
 
 function showFallback(error) {
@@ -80,7 +102,12 @@ function showFallback(error) {
   status.textContent = 'The gallery couldn’t start on this browser. You can open any project below.';
   el('gallery-settings').hidden = el('gallery-diagnostics').hidden = true;
   motionButton.hidden = true;
-  const cards = galleryProjects.map(project => {
+  renderFlatList();
+  el('flat-projects').hidden = false;
+}
+
+function renderFlatList() {
+  const cards = list.map(project => {
     const link = document.createElement('a');
     link.className = 'flat-project';
     setLink(link, project);
@@ -96,7 +123,6 @@ function showFallback(error) {
     return link;
   });
   el('flat-list').replaceChildren(...cards);
-  el('flat-projects').hidden = false;
 }
 
 document.querySelector('.skip-link').addEventListener('click', event => {
@@ -126,13 +152,25 @@ function setMotion(enabled) {
 
 motionButton.addEventListener('click', () => setMotion(!motion));
 reduce.addEventListener('change', () => { if (reduce.matches) setMotion(false); });
-addEventListener('hashchange', () => {
-  const project = routeProject();
-  if (gallery) gallery.choose(project);
-  else if (home.dataset.state === 'loading') showProject(project);
-});
+addEventListener('hashchange', useRoute);
 
-showProject(routeProject());
+for (const category of ['all', ...categories]) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = categoryNames[category];
+  button.addEventListener('click', () => {
+    const selected = new Set(activeCategories);
+    if (category === 'all') selected.clear();
+    else if (selected.has(category)) selected.delete(category);
+    else selected.add(category);
+    applyFilters(selected, current);
+  });
+  filterButtons.set(category, button);
+  filters.append(button);
+}
+
+useRoute();
+filters.hidden = false;
 setMotion(motion);
 const settingsMount = el('gallery-settings');
 el('debug-links').hidden = settingsMount.hidden = el('gallery-diagnostics').hidden = !debug;
@@ -144,7 +182,7 @@ async function boot() {
     gallery = await startGallery({
       mount: venue,
       settingsMount: debug ? settingsMount : null,
-      getSelection: () => ({ list: galleryProjects, selected: current, motion }),
+      getSelection: () => ({ list, selected: current, motion }),
       onCurrent: showProject,
       onLoad: (project, slot) => { if (project === current) layerStatus(slot.layer); },
       onError: (project, error) => { if (project === current) layerStatus(null, error); },

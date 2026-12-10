@@ -117,7 +117,7 @@ The incumbent site gives moving work the foreground, with dark backgrounds, mono
 
 Steve's existing voice is first person, curious, and concrete: a question or observation leads into what he tried, how it works, and what changed. Preserve that causal explanation and its source credits. New interface phrases and candidate descriptions remain drafts; existing project text is not blanket permission for a rewrite. See [docs/content-and-voice.md](docs/content-and-voice.md) for the source evidence.
 
-The gallery at `/portfolio/` opens with Vertical Transit between two curved panes. The desk monitor renders the same exhibits. Project copy sits against the floor in the lower left, with the index in the lower right. About Me is the sole public navigation link at the top. The debug query reveals the gallery controls and links to the layout lab and histories. On portrait screens the scene sits above the project copy. See the [homepage brief](.impeccable/surfaces/gallery-home.md).
+The gallery at `/portfolio/` opens with Vertical Transit between two curved panes. The desk monitor renders the same exhibits. Project copy sits against the floor in the lower left, with the index in the lower right. The original greeting and category tags sit at the top left, with About Me at the top right. The debug query reveals the gallery controls and links to the layout lab and histories. On portrait screens the scene sits above the project copy. See the [homepage brief](.impeccable/surfaces/gallery-home.md).
 
 **Key Characteristics:**
 
