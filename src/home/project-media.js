@@ -16,8 +16,8 @@ const mapping = {
   'retarget-lab': { mode: 'plane', depth: 0.16, thickness: 3, intensity: 0.8 },
   'lookout-aerial': { mode: 'plane', depth: 0.16, thickness: 3 },
   aer0lith: { mode: 'extrude', falloff: 6, gamma: 0.84 },
-  bufferJS: { mode: 'extrude', falloff: 10, gamma: 0.66 },
-  warpedReality: { mode: 'relief', relief: 0.36, depth: 0.28, thickness: 2.4 },
+  bufferJS: { mode: 'extrude', falloff: 10, gamma: 0.66, keyThreshold: 0.029 },
+  warpedReality: { mode: 'relief', relief: 0.36, depth: 0.28, thickness: 2.4, keyThreshold: 0.029 },
 };
 
 function openVideo(path, signal) {
@@ -77,7 +77,10 @@ export async function createProjectLayer(entry, signal, display) {
   }
   if (!texture) texture = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
   texture.colorSpace = THREE.SRGBColorSpace;
-  const layer = new MediaLayer(texture, { name: entry.title, fit: 'contain', falloff: 5, ...mapping[entry.id] });
+  const layer = new MediaLayer(texture, {
+    name: entry.title, fit: 'contain', falloff: 5,
+    ...mapping[entry.id],
+  });
   layer.kind = texture.isVideoTexture ? 'video' : 'image';
   layer.fallback = fallback;
   return layer;

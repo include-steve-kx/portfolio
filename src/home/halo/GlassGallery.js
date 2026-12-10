@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { blackKeyShader } from './media-key.js';
 
 const wallVertex = /* glsl */`
 varying vec2 vUv;
@@ -95,8 +96,21 @@ class GlassSlot {
       const aspect = (source.videoWidth || source.naturalWidth || source.width) /
         (source.videoHeight || source.naturalHeight || source.height);
       const height = Math.min(this.size.y, this.size.x / aspect) * 0.96;
-      this.screen = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height),
-        new THREE.MeshBasicMaterial({ map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false }));
+      const keyed = layer.blackKey.value.x > 0;
+      const material = new THREE.MeshBasicMaterial({
+        map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false,
+        transparent: keyed, depthWrite: !keyed,
+      });
+      material.onBeforeCompile = shader => {
+        shader.uniforms.uBlackKey = layer.blackKey;
+        shader.fragmentShader = 'uniform vec2 uBlackKey;\n' + blackKeyShader +
+          shader.fragmentShader.replace('#include <map_fragment>', `
+            #include <map_fragment>
+            diffuseColor.a *= blackKeyOpacity(mediaKeyToSrgb(diffuseColor.rgb), uBlackKey);
+            if (diffuseColor.a <= 0.001) discard;
+          `);
+      };
+      this.screen = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height), material);
       this.group.add(this.screen);
     }
     return layer;

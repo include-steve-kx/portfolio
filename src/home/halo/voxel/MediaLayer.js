@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Layer, BLENDS, SOURCE_VERT } from './VoxelFrame.js';
+import { blackKeyShader } from '../media-key.js';
 
 /**
  * MediaLayer - any 2D source (image, video, canvas, webcam ... anything that is a THREE.Texture) mapped into
@@ -17,7 +18,19 @@ import { Layer, BLENDS, SOURCE_VERT } from './VoxelFrame.js';
 const MODES = { plane: 0, extrude: 1, relief: 2, time: 3 };
 const DEPTH_SRC = { luma: 0, alpha: 1, map: 2, sbs: 3 };
 
+const KEYED_MEDIA = /* glsl */`
+uniform vec2 uBlackKey;
+uniform bool uVideoEncoded;
+${blackKeyShader}
+vec4 keyedSample(sampler2D source, vec2 uv) {
+  vec4 c = texture(source, uv);
+  c.a *= blackKeyOpacity(uVideoEncoded ? c.rgb : mediaKeyToSrgb(c.rgb), uBlackKey);
+  return c;
+}
+`;
+
 const BODY = /* glsl */`
+${KEYED_MEDIA}
 uniform sampler2D uMap; uniform sampler2D uDepthMap; uniform sampler2D uHist;
 uniform int uMode, uOrient, uDepthSrc, uSolid, uInvert, uSbs;
 uniform vec2 uFit; uniform float uPlane, uThick, uRelief, uFalloff, uGamma, uHead, uFlipX;
@@ -25,7 +38,7 @@ uniform vec2 uFit; uniform float uPlane, uThick, uRelief, uFalloff, uGamma, uHea
 vec2 faceST(Voxel v) { return uOrient == 0 ? vec2(v.N.x, v.N.y) : vec2(v.N.x, 1.0 - v.N.z); }
 vec2 toUV(vec2 st) { vec2 uv = (st - 0.5) * uFit + 0.5; if (uFlipX > 0.5) uv.x = 1.0 - uv.x; return uv; }
 bool inside(vec2 uv) { return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0))); }
-vec4 colorAt(vec2 uv) { if (uSbs == 1) uv.x *= 0.5; vec4 c = texture(uMap, uv); c.rgb = pow(max(c.rgb, 0.0), vec3(uGamma)); return c; }
+vec4 colorAt(vec2 uv) { if (uSbs == 1) uv.x *= 0.5; vec4 c = keyedSample(uMap, uv); c.rgb = pow(max(c.rgb, 0.0), vec3(uGamma)); return c; }
 float depthAt(vec2 uv) {
   float d;
   if (uDepthSrc == 0) d = luma(texture(uMap, uSbs == 1 ? vec2(uv.x * 0.5, uv.y) : uv).rgb);
@@ -77,6 +90,7 @@ vec4 layerColor(Voxel v) {
 }`;
 
 const HIST_BODY = /* glsl */`
+${KEYED_MEDIA}
 uniform sampler2D uMap; uniform vec4 uTile; uniform vec2 uFit; uniform float uGamma, uFlipX; uniform int uSbs;
 varying vec2 vUv;
 void main() {
@@ -84,12 +98,13 @@ void main() {
   if (uFlipX > 0.5) uv.x = 1.0 - uv.x;
   if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) { gl_FragColor = vec4(0.0); return; }
   if (uSbs == 1) uv.x *= 0.5;
-  vec4 c = texture(uMap, uv);
+  vec4 c = keyedSample(uMap, uv);
   gl_FragColor = vec4(pow(max(c.rgb, 0.0), vec3(uGamma)), c.a);
 }`;
 
 // laptop source view: the picture itself, with the same fit / crop / flip as on the LED face
 const SOURCE_BODY = /* glsl */`
+${KEYED_MEDIA}
 uniform sampler2D uMap; uniform vec2 uFit; uniform float uGamma, uFlipX, uIntensity; uniform int uSbs;
 varying vec2 vUv;
 void main() {
@@ -97,7 +112,7 @@ void main() {
   if (uFlipX > 0.5) uv.x = 1.0 - uv.x;
   if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) { gl_FragColor = vec4(0.0); return; }
   if (uSbs == 1) uv.x *= 0.5;
-  vec4 c = texture(uMap, uv);
+  vec4 c = keyedSample(uMap, uv);
   gl_FragColor = vec4(pow(max(c.rgb, 0.0), vec3(uGamma)) * c.a * uIntensity, c.a);
 }`;
 
@@ -113,8 +128,10 @@ export class MediaLayer extends Layer {
     this.opts = {
       mode: 'extrude', orientation: 'front', depth: 0.5, thickness: 2, relief: 0.8, falloff: 12,
       depthSource: 'luma', invert: false, solid: false, fit: 'contain', sbs: false, flipX: false, gamma: 1.0,
-      framesPerSlice: 1, ...o,
+      framesPerSlice: 1, keyThreshold: 0, keyFeather: 0.012, ...o,
     };
+    this.blackKey = { value: new THREE.Vector2(this.opts.keyThreshold, this.opts.keyFeather) };
+    this.videoEncoded = { value: Boolean(texture.isVideoTexture) };
     this.head = 0;
     this._tick = 0;
     // videos: redraw the LEDs only when the decoder presents a new frame (24/30 fps content on a 120 Hz screen)
@@ -142,13 +159,15 @@ export class MediaLayer extends Layer {
     this.hist = new THREE.WebGLRenderTarget(frame.width, frame.height, { depthBuffer: false });
     this.makeMaterial(frame, BODY, {
       uMap: { value: this.texture }, uDepthMap: { value: this.opts.depthMap || black }, uHist: { value: this.hist.texture },
+      uBlackKey: this.blackKey, uVideoEncoded: this.videoEncoded,
       uMode: { value: 1 }, uOrient: { value: 0 }, uDepthSrc: { value: 0 }, uSolid: { value: 0 }, uInvert: { value: 0 },
       uSbs: { value: 0 }, uFit: { value: new THREE.Vector2(1, 1) }, uPlane: { value: 0.5 }, uThick: { value: 2 },
       uRelief: { value: 0.8 }, uFalloff: { value: 12 }, uGamma: { value: 1 }, uHead: { value: 0 }, uFlipX: { value: 0 },
     });
     this.histMat = new THREE.ShaderMaterial({
       uniforms: { uMap: this.uniforms.uMap, uFit: this.uniforms.uFit, uGamma: this.uniforms.uGamma,
-        uFlipX: this.uniforms.uFlipX, uSbs: this.uniforms.uSbs, uTile: { value: new THREE.Vector4() } },
+        uFlipX: this.uniforms.uFlipX, uSbs: this.uniforms.uSbs, uTile: { value: new THREE.Vector4() },
+        uBlackKey: this.blackKey, uVideoEncoded: this.videoEncoded },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: HIST_BODY, depthTest: false, depthWrite: false,
     });
@@ -194,7 +213,8 @@ export class MediaLayer extends Layer {
     if (!this._srcMat) {
       const u = this.uniforms;
       this._srcMat = new THREE.ShaderMaterial({
-        uniforms: { uMap: u.uMap, uFit: u.uFit, uGamma: u.uGamma, uFlipX: u.uFlipX, uSbs: u.uSbs, uIntensity: u.uIntensity },
+        uniforms: { uMap: u.uMap, uFit: u.uFit, uGamma: u.uGamma, uFlipX: u.uFlipX, uSbs: u.uSbs, uIntensity: u.uIntensity,
+          uBlackKey: this.blackKey, uVideoEncoded: this.videoEncoded },
         vertexShader: SOURCE_VERT, fragmentShader: SOURCE_BODY,
         depthTest: false, depthWrite: false, transparent: true, ...BLENDS[this.blend],
       });
