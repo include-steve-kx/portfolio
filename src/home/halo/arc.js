@@ -68,6 +68,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
   const cameraPresets = { Start: null, ...venue.cameras };
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.HalfFloatType, samples: compact ? 0 : 2,
+    depthTexture: glass ? new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) : null,
   }));
   const lightingPasses = !glass || settingsMount;
   const autoExposure = lightingPasses ? new AutoExposure({ base: glass ? 1 : 0.8, auto: !glass, strength: 1.6, maxUp: 0.9 }) : null;
@@ -83,12 +84,13 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
 
   const fog = venue.reflector.material.uniforms;
   const lighting = glass ? new ProjectLighting(scene) : null;
-  const gallery = glass ? new GlassGallery(lattice, fog.tRough.value, lighting) : null;
+  const gallery = glass ? new GlassGallery(lattice, fog.tRough.value, lighting, camera) : null;
   const frame = glass ? null : new VoxelFrame(lattice);
   const ledCorners = glass ? null : new LedProjectCorners(lattice, scene);
   let lights, beads, strands;
   if (gallery) {
     scene.add(gallery.scene);
+    composer.insertPass(gallery.transmission, 1);
     lighting.gain = 1;
     lighting.hazeGlow = 0;
     HAZE.uHazeSoft.value = lattice.box.size.y * 0.35;
@@ -151,6 +153,7 @@ export async function startArc({ mount, display, settingsMount, getSelection, on
         const halfWidth = Math.tan(THREE.MathUtils.degToRad(33)) * aspect;
         rig.position.copy(aim).lerp(start, halfWidthLimit / halfWidth);
       }
+      if (glass) rig.position.x = cameraTarget.x = 0;
     }
     rig.lookAt(cameraTarget);
     camera.fov = rig.fov;

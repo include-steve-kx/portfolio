@@ -29,7 +29,14 @@ function surfaceFolders(gui, floor, gallery) {
       ['uRearOpacity', 'Rear tint opacity', 0, 0.6, 0.001],
       ['uReflection', 'Glancing reflection', 0, 3],
       ['uRoughnessBias', 'Roughness', 0, 1],
-      ['uSeams', 'Seam visibility', 0, 3],
+      ['uPebbleScale', 'Pebble density', 0.2, 2.5],
+      ['uTextureDepth', 'Texture relief', 0, 1.2],
+      ['uRefraction', 'Refraction', 0, 18, 0.1],
+      ['uTransmissionBlur', 'Transmission blur', 0, 6],
+      ['uWireStrength', 'Wire mesh', 0, 1],
+      ['uWirePitch', 'Wire spacing', 0.08, 0.6],
+      ['uPanelGap', 'Panel gap (m)', 0, 0.18, 0.002],
+      ['uSeams', 'Joint highlight', 0, 3],
       ['uRailStrength', 'Light strip brightness', 0, 4],
       ['uRailWidth', 'Light strip width', 0.1, 4],
     ]);
@@ -61,20 +68,20 @@ function projectLightControls(gui, lighting) {
   range.innerHTML = `
     <legend>Light intensity (cd)</legend>
     <div class="project-light-labels">
-      <label for="side-light">Side <output></output></label>
-      <label for="center-light">Center <output></output></label>
+      <label for="side-light">Side light <span aria-hidden="true"></span></label>
+      <label for="center-light">Center light <span aria-hidden="true"></span></label>
     </div>
     <div class="project-light-track">
       <input id="side-light" type="range" min="0" max="140" step="1">
       <input id="center-light" type="range" min="0" max="140" step="1">
     </div>`;
   const [side, center] = range.querySelectorAll('input');
-  const [sideValue, centerValue] = range.querySelectorAll('output');
+  const [sideValue, centerValue] = range.querySelectorAll('label span');
   const track = range.querySelector('.project-light-track');
   const { intensity } = lighting;
   const refresh = () => {
-    side.value = sideValue.value = intensity.side;
-    center.value = centerValue.value = intensity.center;
+    side.value = sideValue.textContent = intensity.side;
+    center.value = centerValue.textContent = intensity.center;
     side.setAttribute('aria-valuetext', `${intensity.side} cd`);
     center.setAttribute('aria-valuetext', `${intensity.center} cd`);
     track.style.setProperty('--low', `${100 * intensity.side / Number(side.max)}%`);
@@ -82,6 +89,15 @@ function projectLightControls(gui, lighting) {
   };
   side.addEventListener('input', () => { intensity.side = Math.min(+side.value, intensity.center); refresh(); });
   center.addEventListener('input', () => { intensity.center = Math.max(+center.value, intensity.side); refresh(); });
+  track.addEventListener('pointerdown', event => {
+    if (event.target !== track || event.button !== 0) return;
+    const bounds = track.getBoundingClientRect();
+    const at = Math.round(THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width, 0, 1) * +side.max);
+    const handle = at <= (intensity.side + intensity.center) * 0.5 ? side : center;
+    handle.focus({ preventScroll: true });
+    handle.value = at;
+    handle.dispatchEvent(new Event('input'));
+  });
   refresh();
   folder.$children.append(range);
   folder.close();
