@@ -55,14 +55,11 @@ export function createCloth() {
     piece.dirty = true;
   }
 
-  piece.pointer = (uv, action) => {
-    if (action === 'move') {
-      hovered = Boolean(uv);
-      if (!uv || !motion) return;
-      hoverPosition.value.set(uv.x, uv.y);
-      if (time - lastRipple < 0.045) return;
-    }
-    if (uv) ripple(uv.x, uv.y);
+  piece.pointer = uv => {
+    hovered = Boolean(uv);
+    if (!uv || !motion) return;
+    hoverPosition.value.set(uv.x, uv.y);
+    if (time - lastRipple >= 0.045) ripple(uv.x, uv.y);
   };
   piece.control = () => ripple(0.5, 0.5);
   piece.advance = (dt, state) => {
@@ -74,7 +71,7 @@ export function createCloth() {
       hoverAmount.value = amount;
       piece.dirty = true;
     }
-    if (!state.centered || !motion) return;
+    if (!motion) return;
     time += dt;
     if (!hovered && time - lastRipple > 2.6) ripple(0.24 + 0.52 * ((count * 0.618) % 1), 0.52);
     for (const wave of ripples) {

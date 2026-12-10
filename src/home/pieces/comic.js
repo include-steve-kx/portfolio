@@ -67,11 +67,7 @@ export async function createComic(base) {
     direction = action === 'next' ? 1 : -1;
     goal = THREE.MathUtils.clamp(goal + direction * 10, 0, 100);
   };
-  piece.pointer = (uv, action) => {
-    if (uv && action === 'tap') piece.control(uv.x >= 0.5 ? 'next' : 'previous');
-  };
-  piece.advance = (dt, { centered, motion }) => {
-    if (!centered) return;
+  piece.advance = (dt, { motion }) => {
     if (automatic && motion) {
       goal += dt * 12 * direction;
       if (goal >= 100 || goal <= 0) {

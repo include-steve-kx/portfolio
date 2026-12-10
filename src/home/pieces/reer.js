@@ -217,8 +217,8 @@ export function createReer() {
       pose();
     }
   };
-  piece.advance = (dt, { centered, motion }) => {
-    if (!centered || !motion) return;
+  piece.advance = (dt, { motion }) => {
+    if (!motion) return;
     clock += dt;
     // Prepare one layer at a time after the point cloud is on screen.
     if (automatic && progress < draw_full_mesh_end_percentage) print.prepareLayer();

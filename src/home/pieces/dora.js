@@ -11,15 +11,12 @@ export async function createDora(base) {
   let angle = 0;
   let scale = 1;
 
-  piece.pointer = (uv, action) => {
-    if (action === 'tap' && piece.hit(uv)) enlarged = !enlarged;
-    if (action === 'move') hovered = Boolean(piece.hit(uv));
-  };
+  piece.pointer = uv => { hovered = Boolean(piece.hit(uv)); };
   piece.control = () => { enlarged = !enlarged; };
   piece.advance = (dt, { centered, motion }) => {
     const goal = centered && (hovered || enlarged) ? 1.10 : 1;
     const nextScale = motion ? scale + (goal - scale) * (1 - Math.exp(-dt * 9)) : goal;
-    const nextAngle = centered && motion ? angle + dt * 0.12 : angle;
+    const nextAngle = motion ? angle + dt * 0.12 : angle;
     if (Math.abs(nextScale - scale) > 0.0001 || nextAngle !== angle) {
       scale = nextScale;
       angle = nextAngle;

@@ -1,10 +1,43 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PerspectiveCamera } from 'three';
 import { projectDestination, projectReturn } from '../public/htmlElements/project-navigation.js';
+import { bindGalleryPointer } from '../src/home/gallery/pointer.js';
 
 const base = new URL('https://example.github.io/portfolio/');
 const detail = new URL('work/pond/', base);
 const backFrom = options => projectReturn({ page: detail, base, projectId: 'pond', ...options });
+
+test('tapping a live exhibit opens its project and dragging still reaches the interaction', () => {
+  const canvas = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 300 }),
+    classList: { toggle() {} },
+  });
+  const movements = [];
+  const slot = { layer: { pointer: uv => movements.push(uv) } };
+  const uv = { x: 0.5, y: 0.5 };
+  let opened = 0;
+  const pointer = bindGalleryPointer(canvas, new PerspectiveCamera(), { pick: () => ({ slot, uv }) },
+    { currentSlot: slot }, () => { opened++; });
+  function touch(name, x) {
+    canvas.dispatchEvent(Object.assign(new Event(name), {
+      clientX: x, clientY: 150, pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, buttons: 1,
+    }));
+  }
+  try {
+    touch('pointerdown', 150);
+    touch('pointerup', 150);
+    assert.equal(opened, 1);
+    touch('pointerdown', 150);
+    touch('pointermove', 180);
+    touch('pointermove', 150);
+    touch('pointerup', 150);
+    assert.equal(opened, 1, 'a drag that returns to the same point does not open the project');
+    assert.deepEqual(movements, [uv, uv, null]);
+  } finally {
+    pointer.dispose();
+  }
+});
 
 test('back restores the immediately previous project with its selected frame', () => {
   const previous = new URL('work/aer0lith/?timeline=flight&frame=scan#changing-the-scan', base);
