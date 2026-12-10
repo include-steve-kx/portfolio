@@ -110,25 +110,23 @@ export class Carousel {
   }
 
   _shouldPlay(slot) {
-    return !this.suspended && slot.entry === this.current && this.visible.has(slot)
-      && (slot.layer?.playVideo ?? this.motion);
+    return !this.suspended && this.visible.has(slot) && (slot.layer?.playVideo ?? this.motion);
   }
 
   _syncVideo(slot) {
-    const play = this._shouldPlay(slot);
-    const video = slot.layer?.video;
-    if (!play) slot.recording?.abort();
-    if (!video) return;
-    if (play && video.paused) video.play().catch(() => {});
-    else if (!play && !video.paused) video.pause();
+    const layer = slot.layer;
+    const video = layer?.video;
+    if (!this._shouldPlay(slot)) {
+      slot.recording?.abort();
+      if (video && !video.paused) video.pause();
+    } else if (video) {
+      if (video.paused) video.play().catch(() => {});
+    } else if (layer?.loadRecording && !slot.recording) {
+      this._loadRecording(slot, layer);
+    }
   }
 
-  _loadCenteredRecording() {
-    const slot = this.currentSlot;
-    const layer = slot?.layer;
-    if (!layer?.loadRecording || slot.recording || !this._shouldPlay(slot)) return;
-    // Browse on still frames until the destination is close enough to stay centered.
-    if (this.mode === 'drag' || !Number.isInteger(this.target) || Math.abs(this.pos - this.target) > 0.2) return;
+  _loadRecording(slot, layer) {
     const controller = slot.recording = new AbortController();
     layer.activateRecording(controller.signal).then(() => {
       if (slot.dead) return;
@@ -139,7 +137,10 @@ export class Carousel {
       if (controller.signal.aborted) return;
       layer.loadRecording = null;
       console.warn(`${slot.entry.title}: showing the poster after a recording error.`, error);
-    }).finally(() => { slot.recording = null; });
+    }).finally(() => {
+      slot.recording = null;
+      if (controller.signal.aborted && !slot.dead) this._syncVideo(slot);
+    });
   }
 
   /** Keep pos small (the mapping repeats every n projects, so this changes nothing on the display). */
@@ -209,7 +210,6 @@ export class Carousel {
       }
     }
     if (Math.round(this.pos) !== this.base) this._recentre();
-    this._loadCenteredRecording();
     let changed = this.pos !== this._lastPos;
     for (const slot of this.visible) {
       const layer = slot.layer;
