@@ -1,0 +1,206 @@
+import * as THREE from 'three';
+
+const wallVertex = /* glsl */`
+varying vec2 vUv;
+varying vec3 vPosition;
+varying vec3 vNormal;
+
+void main() {
+  vUv = uv;
+  vPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+  vNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * vec4(vPosition, 1.0);
+}`;
+
+const wallFragment = /* glsl */`
+uniform sampler2D uRoughness;
+uniform float uFront;
+varying vec2 vUv;
+varying vec3 vPosition;
+varying vec3 vNormal;
+
+void main() {
+  float facing = abs(dot(normalize(cameraPosition - vPosition), normalize(vNormal)));
+  float edgeReflection = pow(1.0 - facing, 2.8);
+  float stains = texture2D(uRoughness, vUv * vec2(0.90, 0.78) + vec2(0.04, 0.09)).g;
+  float streaks = texture2D(uRoughness, vec2(vUv.x * 0.97, vUv.y * 0.12 + 0.58)).g;
+  float patina = smoothstep(0.10, 0.32, stains * 0.72 + streaks * 0.28);
+
+  float seamDistance = abs(fract(vUv.x * 4.0 + uFront * 0.18) - 0.5);
+  float seamWidth = max(fwidth(seamDistance) * 1.6, mix(0.002, 0.004, uFront));
+  float seam = 1.0 - smoothstep(0.0, seamWidth, seamDistance);
+  float edge = min(min(vUv.y, 1.0 - vUv.y), min(vUv.x, 1.0 - vUv.x) * 4.0);
+  float rimWidth = max(fwidth(edge) * 1.6, mix(0.004, 0.010, uFront));
+  float rim = 1.0 - smoothstep(0.0, rimWidth, edge);
+  float reflected = clamp(0.2 * patina + 0.75 * edgeReflection + rim + seam * 0.37, 0.0, 1.0);
+  vec3 edgeColour = mix(vec3(0.24, 0.39, 0.49), vec3(0.50, 0.76, 0.73), uFront);
+  vec3 glass = mix(vec3(0.038, 0.085, 0.104), edgeColour, reflected);
+  float alpha = mix(0.10, 0.022, uFront) + patina * mix(0.09, 0.10, uFront);
+  alpha += edgeReflection * 0.18 + rim * mix(0.34, 0.64, uFront) + seam * mix(0.07, 0.19, uFront);
+  gl_FragColor = vec4(glass, min(alpha, 0.73));
+}`;
+
+function makeWall(radius, centreZ, thetaLimit, bottom, top, roughness, front) {
+  const geometry = new THREE.PlaneGeometry(1, 1, 144, 1);
+  const { position, normal, uv } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const theta = (uv.getX(i) * 2 - 1) * thetaLimit;
+    const y = THREE.MathUtils.lerp(bottom, top, uv.getY(i));
+    position.setXYZ(i, radius * Math.sin(theta), y, centreZ - radius * Math.cos(theta));
+    normal.setXYZ(i, -Math.sin(theta), 0, Math.cos(theta));
+  }
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uRoughness: { value: roughness }, uFront: { value: Number(front) } },
+    vertexShader: wallVertex,
+    fragmentShader: wallFragment,
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = front ? 'Front glass wall' : 'Rear glass wall';
+  mesh.renderOrder = front ? 3 : -1;
+  return mesh;
+}
+
+class GlassSlot {
+  constructor(gallery) {
+    this.gallery = gallery;
+    this.group = new THREE.Group();
+    this.group.visible = false;
+    this.size = gallery.size;
+    this.layers = [this];
+    this.enabled = true;
+    this.layerIndex = -1;
+    const { x, y, z } = this.size;
+    this.camera = new THREE.OrthographicCamera(-x / 2, x / 2, y / 2, -y / 2, 0.05, z + 4);
+    this.camera.position.z = z / 2 + 2;
+    this.group.add(this.camera);
+    this.gallery.scene.add(this.group);
+  }
+
+  add(layer) {
+    this.layer = layer;
+    if (layer.kind === 'live') {
+      layer.opts.offset.z = 0;
+      layer.object.traverse(object => {
+        if (!object.material) return;
+        for (const material of [].concat(object.material)) material.fog = false;
+      });
+      layer.fitToBox(this.size);
+      layer.updatePose(0);
+      this.group.add(layer.pivot);
+    } else {
+      const source = layer.texture.image;
+      const aspect = (source.videoWidth || source.naturalWidth || source.width) /
+        (source.videoHeight || source.naturalHeight || source.height);
+      const height = Math.min(this.size.y, this.size.x / aspect) * 0.96;
+      this.screen = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height),
+        new THREE.MeshBasicMaterial({ map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false }));
+      this.group.add(this.screen);
+    }
+    return layer;
+  }
+
+  position(theta, layerIndex) {
+    const { radius, centreY, centreZ } = this.gallery;
+    this.group.visible = true;
+    this.group.position.set(radius * Math.sin(theta), centreY, centreZ - radius * Math.cos(theta));
+    this.group.rotation.y = -theta;
+    if (this.layerIndex !== layerIndex) {
+      this.layerIndex = layerIndex;
+      this.group.traverse(object => {
+        object.layers.set(0);
+        object.layers.enable(layerIndex);
+      });
+      this.camera.layers.set(layerIndex);
+      this.camera.layers.enable(31);
+    }
+    this.group.updateMatrixWorld(true);
+  }
+
+  render(renderer, dt) {
+    this.updated = this.layer.needsUpdate();
+    if (this.updated && this.layer.kind === 'live') this.layer.updatePose(dt);
+    this.layer.dirty = false;
+  }
+
+  drawSource(renderer) {
+    renderer.render(this.gallery.scene, this.camera);
+  }
+
+  coordinates(ray) {
+    if (!this.group.visible) return null;
+    const localRay = ray.clone().applyMatrix4(new THREE.Matrix4().copy(this.group.matrixWorld).invert());
+    const point = localRay.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), new THREE.Vector3());
+    if (!point) return null;
+    if (this.screen) {
+      const { width, height } = this.screen.geometry.parameters;
+      if (Math.abs(point.x) > width / 2 || Math.abs(point.y) > height / 2) return null;
+    }
+    const x = 0.5 + point.x / this.size.x;
+    const y = 0.5 + point.y / this.size.y;
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y, ray } : null;
+  }
+
+  dispose() {
+    this.group.removeFromParent();
+    this.screen?.geometry.dispose();
+    this.screen?.material.dispose();
+    this.layer?.dispose();
+  }
+}
+
+export class GlassGallery {
+  constructor(lattice, floorRoughness) {
+    const { arc, flat } = lattice;
+    this.scene = new THREE.Scene();
+    this.scene.name = 'Glass exhibits';
+    this.size = flat.box.size.clone();
+    this.size.y *= 1.08;
+    this.centreY = flat.box.center.y + 0.25;
+    this.centreZ = -arc.cy;
+    this.radius = arc.r0 + this.size.z * 0.48;
+    this.anglePerProject = arc.period * arc.dTheta;
+    this.visible = new Set();
+    const span = arc.center * arc.dTheta * 1.15;
+    const bottom = this.centreY - this.size.y / 2 - 0.35;
+    const top = this.centreY + this.size.y / 2 + 0.35;
+    this.walls = [
+      makeWall(arc.r0 - 0.62, this.centreZ, span, bottom - 0.14, top + 0.24, floorRoughness, true),
+      makeWall(arc.r0 + this.size.z + 0.56, this.centreZ, span, bottom + 0.22, top - 0.35, floorRoughness, false),
+    ];
+    this.scene.add(...this.walls);
+
+    // Light the desk monitor's isolated view of the same meshes.
+    const monitorFill = new THREE.HemisphereLight(0xf1f4ff, 0x38445a, 1.65);
+    const monitorKey = new THREE.DirectionalLight(0xffead5, 1.25);
+    monitorKey.position.set(5, 12, 16);
+    monitorFill.layers.set(31);
+    monitorKey.layers.set(31);
+    this.scene.add(monitorFill, monitorKey);
+  }
+
+  createSlot() { return new GlassSlot(this); }
+
+  present(positions) {
+    const shown = new Set();
+    for (const { offset, slot } of positions) {
+      if (shown.has(slot.frame)) continue;
+      slot.frame.position(offset * this.anglePerProject, shown.size + 1);
+      shown.add(slot.frame);
+    }
+    for (const frame of this.visible) {
+      if (!shown.has(frame)) frame.group.visible = false;
+    }
+    this.visible = shown;
+  }
+
+  dispose() {
+    this.scene.removeFromParent();
+    for (const wall of this.walls) {
+      wall.geometry.dispose();
+      wall.material.dispose();
+    }
+  }
+}

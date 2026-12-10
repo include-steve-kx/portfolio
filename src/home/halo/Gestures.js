@@ -1,0 +1,114 @@
+/**
+ * ScrollGestures - continuous scrolling for the Carousel (the arc layout): the projects move with the gesture
+ * and come to rest on one project when it ends.
+ *
+ *   wheel down / right, swipe up / left   -> toward the next project       (the other way: previous)
+ *
+ * Wheel: trackpad deltas move the goal continuously (`wheelPx` px = one project) and the carousel glides after it.
+ * A mouse wheel (a gesture that starts with a big delta, or line / page deltas) moves one project per notch, at
+ * most one per `notchMs`. The gesture ends `idle` ms after the last event, or as soon as the deltas are clearly a
+ * trackpad's decaying inertia tail; the rest of that tail is ignored, and a new flick or notch inside it continues
+ * from where the carousel was heading. Every gesture moves at least one project. Ctrl + wheel (pinch) stays the browser's.
+ * Touch / pen: one finger drags the projects directly (vertical or horizontal, picked by the first 8 px); a flick
+ * carries on, a short slow drag (a peek at the neighbour) springs back, a tap lets a glide carry on. A second
+ * finger ends the drag where it is. Mouse drags never scroll.
+ */
+export class ScrollGestures {
+  constructor(dom, car, { wheelPx = 520, gap = 220, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
+    Object.assign(this, { dom, car, wheelPx, gap, idle, notchPx, notchMs });
+    this.w = { last: -1e9, engaged: false, peak: 0, prev: 0, falling: 0, anchor: 0, moved: 0, dir: 0, timer: 0,
+      notched: false, lastNotch: -1e9 };
+    this.touch = null;
+    this._listen();
+  }
+
+  _wheel(e) {
+    if (e.ctrlKey || this.car.n < 2) return;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k, a = Math.abs(d);
+    if (!a) return;
+    const w = this.w, now = performance.now();
+    const fresh = now - w.last > this.gap;
+    const flick = !w.engaged && (a >= Math.max(w.peak * 0.6, 4) || a > Math.max(w.prev * 1.5, w.prev + 15));
+    w.falling = a < w.prev ? w.falling + 1 : 0;
+    w.last = now; w.prev = a;
+    if (fresh) w.notched = e.deltaMode !== 0 || a >= this.notchPx;   // trackpads start small, mouse notches don't
+    if (fresh || flick) {                                         // a new gesture (or a new flick in a tail)
+      Object.assign(w, { engaged: true, peak: 0, falling: 0, anchor: this.car.heading, moved: 0, lastNotch: -1e9 });
+    }
+    if (!w.engaged) return;                                       // inertia tail of a gesture that has ended
+    w.peak = Math.max(w.peak, a);
+    w.dir = Math.sign(d);
+    if (!w.notched) w.moved += d / this.wheelPx;
+    else if (now - w.lastNotch >= this.notchMs) { w.moved += w.dir; w.lastNotch = now; }
+    this.car.follow(w.anchor + w.moved, w.notched ? 11 : 16);
+    clearTimeout(w.timer);
+    if (w.falling >= 4 && a < w.peak * 0.35) this._endWheel();     // decaying: the finger has left the trackpad
+    else w.timer = setTimeout(() => this._endWheel(), this.idle);
+  }
+
+  _endWheel() {
+    const w = this.w;
+    clearTimeout(w.timer);
+    if (!w.engaged) return;
+    w.engaged = false;
+    this.car.release({ anchor: w.anchor, goal: w.anchor + w.moved, dir: w.dir });
+  }
+
+  _listen() {
+    const el = this.dom;
+    el.addEventListener('wheel', (e) => this._wheel(e), { passive: false });
+    const down = new Set();
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      down.add(e.pointerId);
+      if (down.size === 1) {
+        this._endWheel();
+        this.touch = { id: e.pointerId, x: e.clientX, y: e.clientY, s0: this.car.pos, heading: this.car.heading, axis: null, hist: [] };
+        this.car.grab();
+      } else if (this.touch) {                                    // a second finger: let go where it is
+        this._release(this.touch, false);
+        this.touch = null;
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      const t = this.touch;
+      if (!t || t.id !== e.pointerId) return;
+      const dx = e.clientX - t.x, dy = e.clientY - t.y;
+      if (!t.axis && Math.hypot(dx, dy) > 8) t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+      if (!t.axis) return;
+      // vertical: 60 % of the screen height per project; horizontal: the centred project moves with the finger
+      const p = t.s0 + (t.axis === 'y' ? -dy / (0.6 * innerHeight) : -dx / (0.67 * innerWidth));
+      this.car.dragTo(p);
+      const now = performance.now();
+      t.hist.push({ t: now, p });
+      while (t.hist.length > 2 && now - t.hist[0].t > 100) t.hist.shift();
+    });
+    const end = (e, cancel) => {
+      down.delete(e.pointerId);
+      const t = this.touch;
+      if (!t || t.id !== e.pointerId) return;
+      this.touch = null;
+      this._release(t, !cancel);
+    };
+    el.addEventListener('pointerup', (e) => end(e, false));
+    el.addEventListener('pointercancel', (e) => end(e, true));
+  }
+
+  _release(t, allowFlick) {
+    const h = t.hist, now = performance.now();
+    let vel = 0;
+    if (allowFlick && h.length >= 2 && now - h[h.length - 1].t < 80) {
+      const a = h[0], b = h[h.length - 1];
+      vel = (b.p - a.p) / Math.max((b.t - a.t) / 1000, 1e-3);
+    }
+    const pos = this.car.pos, moved = pos - t.s0, flick = Math.abs(vel) > 0.5;
+    if (!t.axis) return this.car.settleTo(t.heading);              // a tap: carry on where it was going
+    if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(pos));   // a peek: springs back
+    const dir = flick ? Math.sign(vel) : Math.sign(moved);
+    // from the project the motion started at: a nudge forward from 0.6 goes to 1, not 2
+    const anchor = dir > 0 ? Math.floor(t.s0 + 1e-6) : Math.ceil(t.s0 - 1e-6);
+    this.car.release({ anchor, goal: pos + Math.max(-1, Math.min(1, vel * 0.12)), dir, vel });
+  }
+}
