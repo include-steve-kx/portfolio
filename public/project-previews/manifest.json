@@ -136,12 +136,12 @@
       "width": 1280,
       "height": 800,
       "fps": 30,
-      "rawFrames": 520,
-      "sourceSpanSeconds": 10.374389171600342,
-      "videoSha256": "872f78a6be84f91f21e42509fdc7e016b4cd389625f3dc42408f1ef313db6d00",
-      "posterSha256": "40866acde5f019c8cc9b835a57aae96fe19ab2acad7087beb81ef8ac301e00d8",
-      "videoBytes": 8876274,
-      "captureKind": "live-browser-screen-recording",
+      "rawFrames": 300,
+      "sourceSpanSeconds": 9.966666667,
+      "videoSha256": "3dd1aefbe59f01dc8c2b53b1e67cb60374ab82d4b1a3540111d1eb61ef8c2877",
+      "posterSha256": "77b0c68d191dbd94721e7afc56535238752f6fe5057421af97a68b7f18a545b9",
+      "videoBytes": 9254996,
+      "captureKind": "frame-stepped-browser-screen-recording",
       "probe": {
         "programs": [],
         "stream_groups": [],
@@ -164,10 +164,18 @@
         "includesExistingAuthoredDefaults": true,
         "versionScope": "original-flight-version-selected-by-user"
       },
-      "recordedOn": "2026-12-08",
+      "recordedOn": "2026-12-10",
       "caption": "The original flight experiment, in chase camera 2 with the current saved defaults. Autopilot flies through the cave as a terrain scan passes across the rock.",
       "posterTimeSeconds": 1,
-      "assembledOn": "2026-12-08"
+      "assembledOn": "2026-12-10",
+      "captureConditions": {
+        "seed": "portfolio-flight-2026",
+        "cameraMode": 2,
+        "flightMode": "autopilot",
+        "simulationHz": 120,
+        "startDistanceMeters": 1094.31,
+        "scanLeadSeconds": 0.1333
+      }
     },
     {
       "id": "fieldframe",

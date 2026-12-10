@@ -33,7 +33,7 @@
     "width": 1280,
     "height": 800,
     "caption": "The original flight experiment, in chase camera 2 with the current saved defaults. Autopilot flies through the cave as a terrain scan passes across the rock.",
-    "kind": "live-browser-screen-recording"
+    "kind": "frame-stepped-browser-screen-recording"
   },
   "fieldframe": {
     "video": "project-previews/fieldframe.mp4",
