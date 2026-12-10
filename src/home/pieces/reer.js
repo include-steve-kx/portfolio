@@ -148,7 +148,7 @@ export function createReer(display) {
   chair.add(cloud.mesh, print.mesh, explosion.mesh);
   chair.updateMatrixWorld(true);
   const bounds = cloud.mesh.geometry.boundingBox.clone().applyMatrix4(chair.matrixWorld);
-  const piece = new LiveScene(chair, { name: 'Reer', bounds, fill: 0.79, thickness: 1.6, gain: 1.2 });
+  const piece = new LiveScene(chair, { name: 'Reer', bounds, thickness: 1.6, gain: 1.2 });
   let progress = 0.04;
   let clock = 0;
   let automatic = true;

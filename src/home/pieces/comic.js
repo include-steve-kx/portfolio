@@ -41,8 +41,8 @@ export async function createComic(base, display) {
   // vertices only occupy one side, so fit against the whole open book.
   const bounds = new THREE.Box3(new THREE.Vector3(-1.05, -0.58, -0.46), new THREE.Vector3(1.05, 0.8, 1.03));
   const piece = new LiveScene(book, {
-    name: 'GLSL Comic Book', bounds, fill: display === 'glass' ? 0.85 : 0.95,
-    offset: new THREE.Vector3(0, display === 'glass' ? -0.35 : 0, 1.0), thickness: 2.35, gain: 0.9,
+    name: 'GLSL Comic Book', bounds,
+    offset: new THREE.Vector3(0, display === 'glass' ? -0.12 : 0, 1.0), thickness: 2.35, gain: 0.9,
   });
   let progress = 0;
   let goal = progress;

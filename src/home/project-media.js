@@ -3,7 +3,7 @@ import { MediaLayer } from './halo/voxel/MediaLayer.js';
 
 const base = import.meta.env.BASE_URL;
 const liveFactories = {
-  dora: async () => (await import('./pieces/dora.js')).createDora(base),
+  dora: async display => (await import('./pieces/dora.js')).createDora(base, display),
   clothSimulation: async display => (await import('./pieces/cloth.js')).createCloth(display),
   comicBook: async display => (await import('./pieces/comic.js')).createComic(base, display),
   reer: async display => (await import('./pieces/reer.js')).createReer(display),

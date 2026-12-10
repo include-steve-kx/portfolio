@@ -89,7 +89,7 @@ class GlassSlot {
         if (!object.material) return;
         for (const material of [].concat(object.material)) material.fog = false;
       });
-      layer.fitToBox(this.size);
+      layer.fitToBox(this.gallery.artworkSize, 1);
       layer.updatePose(0);
       const { x, y, z } = layer.modelSize;
       this.corners = makeProjectCorners();
@@ -100,7 +100,8 @@ class GlassSlot {
       const source = layer.texture.image;
       const aspect = (source.videoWidth || source.naturalWidth || source.width) /
         (source.videoHeight || source.naturalHeight || source.height);
-      const height = Math.min(this.size.y, this.size.x / aspect) * 0.96;
+      const { x, y } = this.gallery.artworkSize;
+      const height = Math.min(y, x / aspect);
       const keyed = layer.blackKey.value.x > 0;
       const material = new THREE.MeshBasicMaterial({
         map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false,
@@ -194,9 +195,13 @@ export class GlassGallery {
     const span = arc.center * arc.dTheta * 1.15;
     const bottom = this.centreY - this.size.y / 2 - 0.35;
     const top = this.centreY + this.size.y / 2 + 0.35;
+    const front = arc.r0 - 1.05;
+    const rear = arc.r0 + this.size.z + 1.35;
+    this.artworkSize = this.size.clone().multiplyScalar(0.96);
+    this.artworkSize.z = 2 * Math.min(this.radius - front, rear - this.radius) - 0.11 * this.artworkSize.y;
     this.walls = [
-      makeWall(arc.r0 - 0.62, this.centreZ, span, bottom - 0.14, top + 0.24, floorRoughness, true),
-      makeWall(arc.r0 + this.size.z + 0.56, this.centreZ, span, bottom + 0.22, top - 0.35, floorRoughness, false),
+      makeWall(front, this.centreZ, span, bottom - 0.14, top + 0.24, floorRoughness, true),
+      makeWall(rear, this.centreZ, span, bottom + 0.22, top - 0.35, floorRoughness, false),
     ];
     this.scene.add(...this.walls);
 

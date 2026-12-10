@@ -7,7 +7,7 @@ import { ModelLayer } from './ModelLayer.js';
  */
 export class LiveScene extends ModelLayer {
   constructor(object, options) {
-    super(object, [], { spin: 0, ...options });
+    super(object, [], { spin: 0, fill: 0.97, ...options });
     this.kind = 'live';
     this.ray = new THREE.Raycaster();
     this.point = new THREE.Vector2();

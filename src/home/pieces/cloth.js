@@ -27,7 +27,7 @@ export function createCloth(display) {
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9, 100, 100), material);
   const piece = new LiveScene(mesh, {
-    name: 'Interactive Cloth', fill: 0.84, offset: new THREE.Vector3(0, 0, 1.0), thickness: 2.4, gain: 0.9,
+    name: 'Interactive Cloth', offset: new THREE.Vector3(0, 0, 1.0), thickness: 2.4, gain: 0.9,
   });
   piece.faceScreen = true;
   let time = 0;

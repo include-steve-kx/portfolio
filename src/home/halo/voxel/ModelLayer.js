@@ -100,7 +100,7 @@ export class ModelLayer extends Layer {
     this.spinAngle = 0;
   }
 
-  fitToBox(size) {
+  fitToBox(size, fill = this.opts.fill) {
     this.size = size.clone();
     // fit: centre the model and scale its bounding box into the volume
     this.object.updateMatrixWorld(true);
@@ -108,8 +108,8 @@ export class ModelLayer extends Layer {
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     this.modelSize = sz;
     this.inner.position.copy(c).negate();
-    this.fitScale = Math.min(size.x / Math.max(sz.x, 1e-6), size.y / Math.max(sz.y, 1e-6), size.z / Math.max(sz.z, 1e-6)) * this.opts.fill;
-    this.fitScaleSpin = Math.min(size.y / Math.max(sz.y, 1e-6), Math.min(size.x, size.z) / Math.max(Math.hypot(sz.x, sz.z), 1e-6)) * this.opts.fill;
+    this.fitScale = Math.min(size.x / Math.max(sz.x, 1e-6), size.y / Math.max(sz.y, 1e-6), size.z / Math.max(sz.z, 1e-6)) * fill;
+    this.fitScaleSpin = Math.min(size.y / Math.max(sz.y, 1e-6), Math.min(size.x, size.z) / Math.max(Math.hypot(sz.x, sz.z), 1e-6)) * fill;
   }
 
   attach(frame) {
