@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Steve's experiments in computational art, spatial interfaces, and moving pixels. Three ways to wander through the same collection.">
+    <meta name="robots" content="noindex">
+    <title>Moving pixels — Steve's layout experiments</title>
+    <link rel="stylesheet" href="/src/lab/style.css">
+    <script type="module" src="/src/lab/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#collection">Skip to projects</a>
+    <header class="masthead">
+      <div>
+        <a class="hello" href="../">Hello there👋 I'm Steve</a>
+        <p>I have a thing for moving pixels, as you can probably see.</p>
+      </div>
+      <nav aria-label="Main navigation"><a href="../evolution/">Interface histories</a><a href="../">Portfolio home</a><a href="../about/index.html">About Me <span aria-hidden="true">↗</span></a></nav>
+    </header>
+    <main>
+      <div class="collection-heading">
+        <h1>Pick a way to wander.</h1>
+        <div class="view-controls" role="group" aria-label="Project layout">
+          <button data-view="grid" aria-pressed="true">Grid</button>
+          <button data-view="carousel" aria-pressed="false">Carousel</button>
+          <button data-view="sphere" aria-pressed="false">Sphere</button>
+        </div>
+      </div>
+      <div class="collection-toolbar">
+        <nav id="filters" aria-label="Filter projects"></nav>
+        <button id="motion-toggle" aria-pressed="false">Play previews</button>
+      </div>
+      <div id="collection" class="collection" data-view="grid" tabindex="-1" aria-label="Project collection">
+        <div id="sphere-canvas" aria-hidden="true"></div>
+        <div id="projects" class="projects"></div>
+        <p id="empty" hidden>No projects in this collection. <button id="reset-filter">Show everything</button></p>
+      </div>
+      <div class="collection-footer">
+        <p id="layout-help">A few things I've been making. Open one to see how it works.</p>
+        <div id="spatial-controls" hidden>
+          <button id="previous" aria-label="Previous project">←</button>
+          <span id="position" aria-live="polite"></span>
+          <button id="next" aria-label="Next project">→</button>
+          <button id="rotate" aria-pressed="false" hidden>Rotate sphere</button>
+        </div>
+        <span id="project-count" role="status"></span>
+      </div>
+      <section class="candidates" aria-labelledby="candidate-title">
+        <div class="candidate-heading">
+          <div><h2 id="candidate-title">What else belongs here?</h2><p>A working list of newer projects and smaller experiments. Check the ones you want to include.</p></div>
+          <button id="download-selection">Save project choices</button>
+        </div>
+        <p class="selection-note">The nine projects you chose are included above. The other entries are research notes for review. Choices stay in this browser.</p>
+        <label class="search-label" for="candidate-search">Find a project</label>
+        <input id="candidate-search" type="search" placeholder="Try “pond”, “shader”, or “camera”…">
+        <div id="candidate-list"></div>
+        <p id="candidate-empty" hidden>No matching projects. Try another name.</p>
+        <p id="selection-status" role="status"></p>
+      </section>
+    </main>
+    <footer class="site-footer"><p>Same projects. Different ways to look at them.</p><a href="../">Back to the LED arc ↗</a></footer>
+  </body>
+</html>

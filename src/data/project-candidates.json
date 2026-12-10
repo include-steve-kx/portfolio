@@ -1,0 +1,899 @@
+[
+  {
+    "id": "elevator",
+    "title": "Vertical Transit — Elevator Simulator",
+    "description": "A six-car, fifteen-floor traffic simulation with live dispatch, passengers, routes, and a wireframe view.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "buffer-new",
+    "title": "buffer.js — new experiments",
+    "description": "A programmable character desktop with creative apps, a virtual disk and recoverable Trash, and switchable HTML/WebGL2 renderers.",
+    "group": "Recent projects",
+    "url": "https://github.com/include-steve-kx/buffer.js",
+    "note": "Current WebGL branch; the original buffer.js write-up and demos remain available."
+  },
+  {
+    "id": "pond",
+    "title": "Pond",
+    "description": "A living freshwater world with fish, plants, ripples, rain, and device tilt.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "aer0lith",
+    "title": "Aer0lith",
+    "description": "An endless flight experiment through a procedural alien world; geometry, effects, and audio generated at runtime.",
+    "group": "Recent projects",
+    "url": "https://github.com/include-steve-kx/aer0lith"
+  },
+  {
+    "id": "fieldframe",
+    "title": "Fieldframe",
+    "description": "An iPhone camera that keeps photos and videos together with capture position, bearing, tilt, weather, and time.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "retarget",
+    "title": "Retarget Lab — realtime cropping",
+    "description": "A browser-local WebGPU workbench comparing content-aware cropping, warping, seam carving, and learned video retargeting.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "cyberia",
+    "title": "Cyberia",
+    "description": "A WebGPU club with multiple rooms, synthetic crowds, music-driven light, haze, a WGSL studio, and optional head tracking.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "synapsis",
+    "title": "Synapsis",
+    "description": "A creative camera instrument for iPhone and the web, with a flat rack of 47 stackable visual effects.",
+    "group": "Recent projects",
+    "url": "https://github.com/include-steve-kx/synapsis"
+  },
+  {
+    "id": "ascii-lab",
+    "title": "ASCII / Signal Lab",
+    "description": "A programmable GPU character field with text authoring, CRT display controls, and shader-driven glyphs.",
+    "group": "Recent projects"
+  },
+  {
+    "id": "lita",
+    "title": "LITA",
+    "description": "An iPhone snow globe for photo memories, album selection, shaking, and a map of where a photo was taken.",
+    "group": "Recent projects",
+    "url": "https://github.com/include-steve-kx/LITA",
+    "note": "Description inferred from the current SwiftUI screens."
+  },
+  {
+    "id": "cyberia-film",
+    "title": "CYBERIA / NACHTSTROM — architectural studies",
+    "description": "Procedural Blender club interiors, lighting and fog studies for a film in development.",
+    "group": "Recent projects",
+    "note": "Studies exist; the completed film has not been established."
+  },
+  {
+    "id": "organomech",
+    "title": "Organomech characters",
+    "description": "A collection of nine procedural biomechanical characters, with stills, animation, and an inspection viewer.",
+    "group": "Recent projects",
+    "note": "Treat as work in progress; creative approval is not assumed."
+  },
+  {
+    "id": "world-models",
+    "title": "Interactive world models / front-view learning",
+    "description": "A research catalogue, local model runners and benchmarks, panorama inspection, and front-view learning experiments.",
+    "group": "Recent projects",
+    "note": "Describe original experiments separately from upstream models and datasets."
+  },
+  {
+    "id": "sdf-editor",
+    "title": "SDF Editor",
+    "description": "A browser editor for signed distance field shapes; full and minified versions belong to one project.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/SDF-Editor"
+  },
+  {
+    "id": "perspective-aquarium",
+    "title": "Perspective Aquarium",
+    "description": "An aquarium experiment exploring perspective and the relationship between the screen and the 3D scene.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/perspective-aquarium",
+    "note": "Scope inferred from source; refine the description before publication."
+  },
+  {
+    "id": "console-shooter",
+    "title": "Console Shooter",
+    "description": "A text-rendered shooting game, also documented within the existing buffer.js project.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/console-shooter"
+  },
+  {
+    "id": "sketcher",
+    "title": "Sketcher 3D",
+    "description": "A 3D sketching prototype built with React, three.js, and mesh lines.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/sketcher-3d",
+    "note": "README is a starter; the original purpose and your contribution need a short review."
+  },
+  {
+    "id": "self-portrait",
+    "title": "Self-portrait",
+    "description": "A standalone three.js self-portrait experiment.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/self-portrait",
+    "note": "Source exists; choose the intended finished version."
+  },
+  {
+    "id": "tangible-midi",
+    "title": "TangibleMIDI",
+    "description": "A hand-landmark instrument for controlling volume, pitch, and echo.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Collaborative repository; credit the team and identify your contribution."
+  },
+  {
+    "id": "reer-modeler",
+    "title": "Reer — browser modeling for 3D printing",
+    "description": "A web modeling tool organized around additive manufacturing, distinct from the client homepage animation.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Collaborative work; confirm your role and the version to show."
+  },
+  {
+    "id": "shadersteps",
+    "title": "ShaderSteps",
+    "description": "A ShaderToy parsing and shader-learning project, with local source and repository analysis.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/ShaderSteps",
+    "note": "The README is incomplete; confirm what is implemented before writing a case study."
+  },
+  {
+    "id": "not-calculator",
+    "title": "Not a calculator",
+    "description": "A local calculator/interface experiment.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Source-folder candidate; project scope and intended output need review."
+  },
+  {
+    "id": "mars-calculator",
+    "title": "Mars Calculator",
+    "description": "A three.js graphing and spatial-calculation prototype.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Description inferred from source modules; confirm the final scope."
+  },
+  {
+    "id": "chessboard",
+    "title": "Interactive chessboard",
+    "description": "A small interface study with cell highlighting and color inversion.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/ChessBoard_20240405"
+  },
+  {
+    "id": "activity-visualization",
+    "title": "GitHub commit / activity visualization",
+    "description": "A local project for visualizing repository activity.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Source-folder candidate; authorship and finished output need review."
+  },
+  {
+    "id": "ai-architecture",
+    "title": "AI + Architecture",
+    "description": "Architecture and image-generation experiments collected in local projects.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Multiple folders; select individual studies and identify your contribution."
+  },
+  {
+    "id": "vr-video",
+    "title": "VR video viewer",
+    "description": "A browser/VR video-viewing experiment.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/three-js-vr-video-viewer"
+  },
+  {
+    "id": "sound-pillars",
+    "title": "Sound Pillars",
+    "description": "An older interactive sound/course project.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Coursework folder present; verify authorship, team credits, and media."
+  },
+  {
+    "id": "pokemon-ae",
+    "title": "Pokémon autoencoder — browser inference",
+    "description": "A WebGPU/ONNX test for encoding images, decoding latent samples, and inspecting outputs.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/Pokemon-AE",
+    "note": "Attribute the original model/tutorial and distinguish browser work from model authorship."
+  },
+  {
+    "id": "virus",
+    "title": "Project VirUS",
+    "description": "A 2D game about doctors saving patients, made for UCLA PIC 10C.",
+    "group": "Tools, interfaces & other projects",
+    "url": "https://github.com/include-steve-kx/Project-VirUS"
+  },
+  {
+    "id": "travel-planner",
+    "title": "Travel Planner",
+    "description": "An older frontend/backend travel-planning project.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Private repositories found; review the original contribution and whether to show it."
+  },
+  {
+    "id": "music-player",
+    "title": "React Music Player",
+    "description": "An older music-player interface project.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Private repository found; confirm the finished scope."
+  },
+  {
+    "id": "qolq",
+    "title": "qolq",
+    "description": "A local React Native / three.js interface prototype.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Starter README; title, purpose, and authorship need confirmation."
+  },
+  {
+    "id": "spatialviewer",
+    "title": "SpatialViewer / Worlding",
+    "description": "Spatial capture and viewing work collected in collaborative web and iOS repositories.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Collaborative/professional material; select your contribution and shareable media."
+  },
+  {
+    "id": "lookout",
+    "title": "LOOKOUT — selected contributions",
+    "description": "Possible case studies in spatial interfaces, Digital Twin, mapping/routing, and device-facing tools.",
+    "group": "Tools, interfaces & other projects",
+    "note": "Optional professional-work umbrella. Scope, individual contribution, and publishable evidence need selection."
+  },
+  {
+    "id": "study-19aca6dce2",
+    "title": "3D-AI-depth-viewer (from transformers.js)",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-7675a8bcd6",
+    "title": "3d curve experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-09f015c3ee",
+    "title": "3d poem experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-50a4d30e22",
+    "title": "4d cube",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-2e8b443109",
+    "title": "4d cube rendered with html 3d renderer",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-7d6d4525de",
+    "title": "ASCII reveal shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-624ba85290",
+    "title": "Escher infinite",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-891311b904",
+    "title": "Escher infinite 2",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-436e8c5c5c",
+    "title": "Multiple render passes with mesh scene and sdf scene",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-25b469bb08",
+    "title": "WebGL 2",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-d71b8b23e0",
+    "title": "adjustable-sidebar-camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-903ad5caad",
+    "title": "affine texture mapping",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-f2b1123427",
+    "title": "ai answer regex replace",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-acaadf1ac8",
+    "title": "avarage-color-finder-master",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-faba2906a6",
+    "title": "azure-openai-chat-test",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-c2675cbcb2",
+    "title": "canvas resize",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-21cf2aff66",
+    "title": "canvas-2d-quadtree-image-viewer",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-c3774b62b8",
+    "title": "cellular automata canvas",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-8f49de70e6",
+    "title": "chat app",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-1f153c7518",
+    "title": "clip path experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-230b24e658",
+    "title": "custom state machine",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-eb71e43682",
+    "title": "david hockney split camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-cc6c54e484",
+    "title": "david hockney split camera new shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-813b426974",
+    "title": "david hockney split camera, with theatre js",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-fde863938e",
+    "title": "face-blob",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-3bb458da3b",
+    "title": "gaussian-splatting-web",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-c7299e49e9",
+    "title": "gs-user-guide",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-af8e0cdbc7",
+    "title": "js set css style",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-2d00430c28",
+    "title": "json stringify outerHTML",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-37745ed7a0",
+    "title": "map",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-943a816df9",
+    "title": "measure-tool-grid-on-irregular-shape",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-a0390102b1",
+    "title": "measure-tool-sample-on-irregular-shape",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-74073d5b45",
+    "title": "moon website prototype",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-d4d477ab18",
+    "title": "node browser using canvas (in progress with resize function latest buggy change)",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-31771afb81",
+    "title": "node browser using canvas (in progress with resize function)",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-40da635e45",
+    "title": "node browser using html elements",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-6c2bb9b7c2",
+    "title": "reader progressive loading",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-a30ea64dfe",
+    "title": "reer new homepage",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-0b62208a60",
+    "title": "search bar experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-c911f281af",
+    "title": "severance",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-8f87d38929",
+    "title": "shader-node-graph",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-4f0cdc8577",
+    "title": "spatial cursor measurement mode",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-5d1bc7bef6",
+    "title": "splaTV",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-5f84630e19",
+    "title": "codepen cloth simulation code",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-30a1d3d0d3",
+    "title": "free rotate camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-e206e42996",
+    "title": "JSON objects and Object3D",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-b1582dd2ca",
+    "title": "blender colorramp gradient",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-e9b6b98be1",
+    "title": "c4d controls",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-48008b5493",
+    "title": "camera 3d shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-97ece9f952",
+    "title": "camera project function",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-54a294c42a",
+    "title": "canvas 2d texts",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-3f7613e671",
+    "title": "canvas console log",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-89760c882e",
+    "title": "cloth simulation experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-f0cda3ad31",
+    "title": "cloth simulation experiment from buffergeometry",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-c5ecdfb288",
+    "title": "edges geometry",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-306c69c4e1",
+    "title": "fake 4d cube",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-0aeb120c1e",
+    "title": "fresnel shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-58296f8d8a",
+    "title": "gouraud blinn phong shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-d59c8f9c85",
+    "title": "grass shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-973f9c2a96",
+    "title": "inject custom shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-f2df1c9ef3",
+    "title": "inverse perspective camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-0e12bca1fd",
+    "title": "lava lamp",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-4b706a6ab9",
+    "title": "line art shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-688891280e",
+    "title": "line2",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-88cf68ef60",
+    "title": "matrix interpolation",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-6ca36ce331",
+    "title": "meshline error",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-0a1ab012d3",
+    "title": "noise landscape",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-eb7e559192",
+    "title": "noise terrain shadow",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-0630e414c1",
+    "title": "outline shader again",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-b1c0f61cdd",
+    "title": "pathfinding experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-44f1f1882d",
+    "title": "quadtree shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-7592aa0060",
+    "title": "random flying type",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-49d0965661",
+    "title": "raycaster test",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-85a7b36c75",
+    "title": "raycaster test 2",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-9e91245e7d",
+    "title": "screen space shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-f3fca87f5e",
+    "title": "skewspective camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-34b1fa80fe",
+    "title": "spatial hashgrid",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-1f612f2ba9",
+    "title": "spherical camera",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-8a0b939041",
+    "title": "typographic animation vanilla",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-ed28a9d0e0",
+    "title": "typography animation",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-07c6e05a38",
+    "title": "viewMatrix projectionMatrix external pass in experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-76a2b2989c",
+    "title": "voronoi delaunay",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-b18ef1db07",
+    "title": "webxr cursor",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-4ae9ddafd9",
+    "title": "webxr vision pro test",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-1e178cc02e",
+    "title": "world screen space transition shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-29807b2d26",
+    "title": "viewport transform matrix visualization",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-f8b87875ee",
+    "title": "visualize chair curves",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-7f262e0b25",
+    "title": "vst user interface frustum shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-2e69ad87b4",
+    "title": "wave generator",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-a80baf823a",
+    "title": "web worker vs async await",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-9d8b7360d8",
+    "title": "webgl texture debug",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-7b1626157b",
+    "title": "webgpu-fullscreen-shader",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  },
+  {
+    "id": "study-104f1dd6d8",
+    "title": "x-state-experiment",
+    "description": "Small experiment found in the local web projects collection. Review its output and your contribution before inclusion.",
+    "group": "Smaller web & shader studies",
+    "note": "Folder-level evidence only; some entries may be tutorials, forks, or alternate versions."
+  }
+]

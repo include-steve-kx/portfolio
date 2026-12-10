@@ -9,6 +9,7 @@ export default defineConfig({
         rolldownOptions: {
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
+                lab: fileURLToPath(new URL('./lab/index.html', import.meta.url)),
                 work: fileURLToPath(new URL('./work/index.html', import.meta.url)),
                 evolution: fileURLToPath(new URL('./evolution/index.html', import.meta.url)),
             },
