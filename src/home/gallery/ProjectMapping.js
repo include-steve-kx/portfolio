@@ -1,3 +1,5 @@
+import { projectMappingDefaults } from './project-mapping-defaults.js';
+
 const storagePrefix = 'portfolio-gallery-mapping-v1';
 
 export const mediaControls = [
@@ -43,17 +45,19 @@ function validValues(source, controls) {
   return values;
 }
 
-export function createMediaView(saved) {
+export function createMediaView(saved, defaults) {
   return {
     fit: 'contain', orientation: 'front', offset: 0, scale: 1, flipX: false, gamma: 1, intensity: 1,
+    ...validValues(defaults, mediaControls),
     ...validValues(saved, mediaControls),
   };
 }
 
-export function applyModelMapping(layer, saved) {
-  Object.assign(layer.opts, validValues(saved, modelOptions));
-  Object.assign(layer.opts.offset, validValues(saved?.offset, offsetControls));
-  if (typeof saved?.faceScreen === 'boolean') layer.faceScreen = saved.faceScreen;
+export function applyModelMapping(layer, saved, defaults) {
+  Object.assign(layer.opts, validValues(defaults, modelOptions), validValues(saved, modelOptions));
+  Object.assign(layer.opts.offset, validValues(defaults?.offset, offsetControls), validValues(saved?.offset, offsetControls));
+  const faceScreen = typeof saved?.faceScreen === 'boolean' ? saved.faceScreen : defaults?.faceScreen;
+  if (typeof faceScreen === 'boolean') layer.faceScreen = faceScreen;
 }
 
 export function mappingValues(frame) {
@@ -98,6 +102,7 @@ export function createProjectMappings(storage = () => globalThis.localStorage) {
       previews.set(file, draft);
     }
     return {
+      defaults: file ? undefined : projectMappingDefaults[projectId],
       read(kind) {
         const key = keyFor(kind);
         if (draft) return draft.get(key);

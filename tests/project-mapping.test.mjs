@@ -12,6 +12,21 @@ function memoryStorage() {
   };
 }
 
+test('tuned project defaults work in a fresh browser and allow local overrides', () => {
+  const mappings = createProjectMappings(() => memoryStorage());
+  const pond = mappings.forExhibit('pond');
+  assert.equal(createMediaView(pond.read('media'), pond.defaults.media).gamma, 0.8);
+  assert.equal(createMediaView({ gamma: 1.3 }, pond.defaults.media).gamma, 1.3);
+  assert.equal(createMediaView({ gamma: 'invalid' }, pond.defaults.media).gamma, 0.8);
+  const dora = mappings.forExhibit('dora');
+  const layer = { opts: { offset: new Vector3(), yaw: -0.12 } };
+  applyModelMapping(layer, dora.read('model'), dora.defaults.model);
+  assert.equal(layer.opts.lightIntensity, 0.3);
+  assert.equal(layer.opts.yaw, -0.12);
+  const draft = mappings.forExhibit('pond', { name: 'draft.png' });
+  assert.equal(createMediaView(draft.read('media'), draft.defaults?.media).gamma, 1);
+});
+
 test('edits follow project IDs through exhibit recreation and page reload', () => {
   const storage = memoryStorage();
   const mappings = createProjectMappings(() => storage);

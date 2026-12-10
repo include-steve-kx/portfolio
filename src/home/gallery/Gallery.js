@@ -29,7 +29,7 @@ class GallerySlot {
   add(layer) {
     this.layer = layer;
     if (layer.object) {
-      applyModelMapping(layer, this.mapping.read('model'));
+      applyModelMapping(layer, this.mapping.read('model'), this.mapping.defaults?.model);
       this.refitModel();
       layer.updatePose(0);
       const { x, y, z } = layer.modelSize;
@@ -39,7 +39,7 @@ class GallerySlot {
       this.group.add(layer.pivot);
     } else {
       const keyed = layer.blackKey.value.x > 0;
-      this.mediaView = createMediaView(this.mapping.read('media'));
+      this.mediaView = createMediaView(this.mapping.read('media'), this.mapping.defaults?.media);
       this.mediaAppearance = { value: new THREE.Vector2(1, 1) };
       this.panelSize = { value: new THREE.Vector2() };
       const material = new THREE.MeshBasicMaterial({

@@ -1,0 +1,20 @@
+// Project-specific values from the gallery's saved Mapping controls.
+export const projectMappingDefaults = {
+  'vertical-transit': { media: { gamma: 0.7 } },
+  'buffer-experiments': { media: { gamma: 0.6, intensity: 0.9 } },
+  pond: { media: { gamma: 0.8, intensity: 1.1 } },
+  aer0lith: { media: { gamma: 0.4, intensity: 0.8 } },
+  cyberia: { media: { intensity: 1.5 } },
+  'lookout-aerial': { media: { gamma: 0.7 } },
+  warpedReality: { media: { gamma: 0.4 } },
+  bufferJS: { media: { gamma: 0.4 } },
+  clothSimulation: { model: { faceScreen: false, lightIntensity: 1 } },
+  arboretum: { media: { intensity: 0.8 } },
+  spatialCursor: { media: { intensity: 0.8 } },
+  dora: { model: { lightIntensity: 0.3 } },
+  spatialMeasure: { media: { intensity: 0.8 } },
+  gsViewer: { media: { gamma: 0.7, intensity: 0.7 } },
+  comicBook: { model: { lightIntensity: 0.8 } },
+  spatialAI: { media: { intensity: 0.8 } },
+  reer: { model: { scale: 1.1, lightIntensity: 0.5 } },
+};
