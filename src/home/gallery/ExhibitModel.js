@@ -5,7 +5,9 @@ export class ExhibitModel {
   constructor(object, options = {}, animations = []) {
     this.kind = 'live';
     this.object = object;
-    this.opts = { scale: 1, spin: 0, yaw: 0, tilt: 0, offset: new THREE.Vector3(), animSpeed: 1, fill: 1, ...options };
+    this.opts = { scale: 1, spin: 0, yaw: 0, tilt: 0, offset: new THREE.Vector3(), animSpeed: 1, fill: 1, lightIntensity: 1, ...options };
+    this.lightIntensity = { value: 1 };
+    this.unlitColors = new Map();
     this.pivot = new THREE.Group();
     this.pivot.name = options.name || 'Exhibit';
     this.inner = new THREE.Group();
@@ -17,6 +19,8 @@ export class ExhibitModel {
       for (const material of [].concat(mesh.material)) {
         material.side = THREE.DoubleSide;
         material.fog = false;
+        if (material.uniforms?.uExhibitLight) material.uniforms.uExhibitLight = this.lightIntensity;
+        if (material.isMeshBasicMaterial && !this.unlitColors.has(material)) this.unlitColors.set(material, material.color.clone());
       }
     });
     if (animations.length) {
@@ -53,7 +57,11 @@ export class ExhibitModel {
   }
 
   updatePose(dt) {
-    const { animSpeed, spin, yaw, tilt, offset } = this.opts;
+    const { animSpeed, spin, yaw, tilt, offset, lightIntensity } = this.opts;
+    if (this.lightIntensity.value !== lightIntensity) {
+      this.lightIntensity.value = lightIntensity;
+      for (const [material, color] of this.unlitColors) material.color.copy(color).multiplyScalar(lightIntensity);
+    }
     if (this.motion) {
       this.mixer?.update(dt * animSpeed);
       this.spinAngle += dt * spin;

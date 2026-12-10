@@ -66,7 +66,8 @@ export class ProjectLighting {
       }
       const { light } = fixture;
       light.position.set(0, -1.6, 2.2).applyMatrix4(slot.frame.group.matrixWorld);
-      light.intensity = projectLightIntensity(offset, this.intensity.side, this.intensity.center);
+      const gain = slot.layer?.opts?.lightIntensity ?? 1;
+      light.intensity = projectLightIntensity(offset, this.intensity.side, this.intensity.center) * gain;
     }
   }
 

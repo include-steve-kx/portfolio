@@ -155,7 +155,7 @@ export class Carousel {
   _slot(entry) {
     let s = this.slots.get(entry);
     if (s) return s;
-    s = { entry, frame: this.createSlotFrame(), layer: null, error: null, dead: false, abort: new AbortController() };
+    s = { entry, frame: this.createSlotFrame(entry), layer: null, error: null, dead: false, abort: new AbortController() };
     this.slots.set(entry, s);
     this.create(entry, s.abort.signal).then((layer) => {
       if (s.dead) { layer.dispose?.(); return; }

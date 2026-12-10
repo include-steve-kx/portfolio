@@ -31,6 +31,8 @@ const galleryChairVertex = vsReerChairSource
     vec3 p = mix(position, aPrintedPosition, clamp(vec3(uMorphTime) - aMorphDelay, 0.0, 1.0));
     p += randomPosition(index, uTime) * 1.5;
   `);
+const galleryChairFragment = 'uniform float uExhibitLight;\n' + fsReerChairSource
+  .replace('vec4( vColor, vAlpha * uAlpha )', 'vec4( vColor * uExhibitLight, vAlpha * uAlpha )');
 
 function pointCloud(original) {
   const wide = coordinates(points_fat.map(path => samples(toCurve(path))));
@@ -56,10 +58,11 @@ function pointCloud(original) {
     uAnimDirection: { value: 2 },
     uAnimDone: { value: false },
     uAlpha: { value: 0 },
+    uExhibitLight: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader: galleryChairVertex,
-    fragmentShader: fsReerChairSource,
+    fragmentShader: galleryChairFragment,
     transparent: true,
     depthTest: false,
     depthWrite: false,

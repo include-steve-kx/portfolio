@@ -25,6 +25,10 @@ test('only three light objects are reused across carousel changes', () => {
   const [released] = lighting.fixtures;
   const center = lighting.fixtures.find(fixture => fixture.slot === slots[1]);
   assert.ok(center.light.position.distanceTo(new Vector3(3, 2.4, 2.2)) < 1e-8);
+  slots[1].layer = { opts: { lightIntensity: 0.37 } };
+  lighting.placeFixtures(slots.slice(0, 3).map((slot, i) => ({ slot, offset: i - 1 })));
+  assert.equal(center.light.intensity, 37);
+  assert.equal(released.light.intensity, lighting.intensity.side);
   lighting.placeFixtures(slots.slice(1).map((slot, i) => ({ slot, offset: i - 1 })));
   assert.equal(released.slot, slots[3]);
   assert.equal(released.light.color.getHexString(), 'b4d278');

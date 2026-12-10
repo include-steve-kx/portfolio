@@ -16,6 +16,8 @@ const galleryClothVertex = vsClothSource
     pos.z -= wave + 0.1 * lift;
     pos.y += (0.54 * wave + 0.115 * lift) * edge;
   `);
+const galleryClothFragment = 'uniform float uExhibitLight;\n' + fsClothSource
+  .replace('vec4(color, alpha)', 'vec4(color * uExhibitLight, alpha)');
 
 export function createCloth() {
   const ripples = Array.from({ length: RIPPLE_COUNT }, () => ({
@@ -24,11 +26,12 @@ export function createCloth() {
   const hoverPosition = { value: new THREE.Vector2(0.5, 0.5) };
   const hoverAmount = { value: 0 };
   const material = new THREE.ShaderMaterial({
-    vertexShader: galleryClothVertex, fragmentShader: fsClothSource, side: THREE.DoubleSide, transparent: true,
+    vertexShader: galleryClothVertex, fragmentShader: galleryClothFragment, side: THREE.DoubleSide, transparent: true,
     uniforms: {
       uBigGrid: { value: 15 }, uLineThickness: { value: 0.05 }, uPointRadius: { value: 0.2 },
       uTime: { value: 0 }, ripples: { value: ripples },
       uHoverPosition: hoverPosition, uHoverAmount: hoverAmount,
+      uExhibitLight: { value: 1 },
     },
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9, 100, 100), material);

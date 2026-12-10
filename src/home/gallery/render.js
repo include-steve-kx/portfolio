@@ -11,6 +11,7 @@ import { HAZE, hazeMaterial, installHaze } from './Haze.js';
 import { MonitorView } from './Monitor.js';
 import { ParallaxInput } from './Parallax.js';
 import { ProjectLighting } from './ProjectLighting.js';
+import { createProjectMappings } from './ProjectMapping.js';
 import { loadVenue } from './Venue.js';
 import { bindGalleryPointer } from './pointer.js';
 import { createProjectExhibit } from '../project-media.js';
@@ -111,11 +112,12 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
   const { list, selected, motion } = getSelection();
   const localFiles = new Map();
+  const mappings = createProjectMappings();
   const carousel = new Carousel(list, (entry, signal) => {
     const file = localFiles.get(entry);
     return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
   }, {
-    createSlotFrame: () => gallery.createSlot(),
+    createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
     onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion,
   });
   const gestures = new ScrollGestures(renderer.domElement, carousel);
@@ -186,7 +188,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   let lastDebug = 0;
   let monitorDraws = 0;
   const controls = settingsModule?.createGallerySettings(settingsMount, {
-    floor, gallery, scene, renderer, carousel, lighting, localFiles,
+    floor, gallery, scene, renderer, carousel, lighting, localFiles, mappings,
     view, cameraPresets, parallax, rig, cameraTarget, quality, autoExposure, bloom,
     resize,
     resolution() {

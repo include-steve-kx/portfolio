@@ -2,6 +2,7 @@ import GUI from 'lil-gui';
 import * as THREE from 'three';
 import { fileKind, mediaTypes } from './LocalPreview.js';
 import { GalleryBackground } from './GalleryBackground.js';
+import { fitControl, mappingValues, mediaControls, modelControls, offsetControls } from './ProjectMapping.js';
 
 export { createFileExhibit } from './LocalPreview.js';
 
@@ -105,32 +106,20 @@ function projectLightControls(gui, lighting) {
 function modelMapping(folder, { layer, frame }) {
   const o = layer.opts;
   const redraw = () => { layer.dirty = true; };
-  folder.add(o, 'fill', 0.1, 1.2, 0.01).name('Fit to exhibit').onChange(() => frame.refitModel());
-  addControls(folder, o, [
-    ['scale', 'Scale', 0.1, 3, 0.01],
-    ['spin', 'Spin (rad/s)', -1.5, 1.5, 0.01], ['yaw', 'Yaw', -Math.PI, Math.PI, 0.01],
-    ['tilt', 'Tilt', -1, 1, 0.01], ['animSpeed', 'Animation speed', 0, 3, 0.01],
-  ], redraw);
-  addControls(folder, o.offset, [
-    ['x', 'Offset X', -10, 10, 0.05], ['y', 'Offset Y', -4, 4, 0.05], ['z', 'Offset Z', -4, 4, 0.05],
-  ], redraw);
+  addControls(folder, o, [fitControl], () => frame.refitModel());
+  addControls(folder, o, modelControls, redraw);
+  addControls(folder, o.offset, offsetControls, redraw);
   folder.add(layer, 'faceScreen').name('Face the screen').onChange(redraw);
-  return o;
 }
 
 function mediaMapping(folder, { layer, frame }, carousel) {
-  addControls(folder, frame.mediaView, [
-    ['orientation', 'Orientation', ['front', 'floor']], ['fit', 'Fit', ['contain', 'cover', 'stretch']],
-    ['gamma', 'Gamma', 0.4, 3, 0.01], ['flipX', 'Flip horizontally'], ['intensity', 'Intensity', 0, 4, 0.01],
-    ['offset', 'Plane offset', -3, 3, 0.02], ['scale', 'Scale', 0.25, 1.5, 0.01],
-  ], () => frame.applyMediaView());
+  addControls(folder, frame.mediaView, mediaControls, () => frame.applyMediaView());
   if (layer.video || layer.loadRecording) {
     folder.add({ toggle() {
       layer.playVideo = layer.video ? layer.video.paused : !(layer.playVideo ?? carousel.motion);
       carousel.setMotion(carousel.motion);
     } }, 'toggle').name('Play / pause video');
   }
-  return frame.mediaView;
 }
 
 function rendererFolders(gui, galleryState, copy) {
@@ -177,7 +166,7 @@ function download(url, filename) {
 }
 
 export function createGallerySettings(mount, galleryState) {
-  const { carousel, renderer, gallery, floor, scene, lighting, localFiles } = galleryState;
+  const { carousel, renderer, gallery, floor, scene, lighting, localFiles, mappings } = galleryState;
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const background = new GalleryBackground(scene, gallery);
@@ -251,6 +240,13 @@ export function createGallerySettings(mount, galleryState) {
   } }, 'restore').name('Restore original exhibit').disable();
   source.close();
   const mapping = gui.addFolder('Mapping');
+  const mappingProject = document.createElement('p');
+  mappingProject.className = 'settings-status';
+  mapping.$children.prepend(mappingProject);
+  mapping.onFinishChange(() => {
+    if (!mappings.flush()) report.textContent = 'Mapping will be kept for this visit.';
+  });
+  addEventListener('pagehide', mappings.flush, options);
   mapping.close();
   rendererFolders(gui, galleryState, copy);
 
@@ -281,14 +277,20 @@ export function createGallerySettings(mount, galleryState) {
       for (const controller of [...mapping.controllers]) controller.destroy();
       if (!layer) { mapping.hide(); return; }
       mapping.show();
-      const values = layer.object ? modelMapping(mapping, slot) : mediaMapping(mapping, slot, carousel);
+      const kind = layer.object ? 'model' : 'media';
+      mappingProject.textContent = slot.entry.title;
+      if (layer.object) modelMapping(mapping, slot);
+      else mediaMapping(mapping, slot, carousel);
+      mapping.onChange(({ value }) => {
+        if (typeof value !== 'function') slot.frame.mapping.write(kind, mappingValues(slot.frame));
+      });
       mapping.add({ copyMapping() {
-        const { bounds, ...data } = values;
-        copy({ project: carousel.current.id, ...data, ...(layer.object ? { faceScreen: layer.faceScreen } : {}) }, 'Mapping values copied.');
+        copy({ project: slot.entry.id, ...mappingValues(slot.frame) }, 'Mapping values copied.');
       } }, 'copyMapping').name('Copy mapping JSON');
     },
     dispose() {
       listeners.abort();
+      mappings.flush();
       background.dispose();
       gui.destroy();
       mount.replaceChildren();

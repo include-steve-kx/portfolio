@@ -3,11 +3,13 @@ import { blackKeyShader } from './media-key.js';
 import { GalleryLayout } from './GalleryLayout.js';
 import { PaneSurface, PaneTransmission } from './Panes.js';
 import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
+import { applyModelMapping, createMediaView } from './ProjectMapping.js';
 import { loadScreenPixels, screenPixelShader } from './ScreenPixels.js';
 
 class GallerySlot {
-  constructor(gallery) {
+  constructor(gallery, mapping) {
     this.gallery = gallery;
+    this.mapping = mapping;
     this.group = new THREE.Group();
     this.group.visible = false;
     this.size = gallery.size;
@@ -27,6 +29,7 @@ class GallerySlot {
   add(layer) {
     this.layer = layer;
     if (layer.object) {
+      applyModelMapping(layer, this.mapping.read('model'));
       this.refitModel();
       layer.updatePose(0);
       const { x, y, z } = layer.modelSize;
@@ -36,7 +39,7 @@ class GallerySlot {
       this.group.add(layer.pivot);
     } else {
       const keyed = layer.blackKey.value.x > 0;
-      this.mediaView = { fit: 'contain', orientation: 'front', offset: 0, scale: 1, flipX: false, gamma: 1, intensity: 1 };
+      this.mediaView = createMediaView(this.mapping.read('media'));
       this.mediaAppearance = { value: new THREE.Vector2(1, 1) };
       this.panelSize = { value: new THREE.Vector2() };
       const material = new THREE.MeshBasicMaterial({
@@ -155,6 +158,8 @@ class GallerySlot {
   }
 
   drawSource(renderer) {
+    const gain = this.layer.opts?.lightIntensity ?? 1;
+    for (const { light, intensity } of this.gallery.monitorLights) light.intensity = intensity * gain;
     renderer.render(this.gallery.scene, this.camera);
   }
 
@@ -235,10 +240,11 @@ export class Gallery {
     monitorKey.position.set(5, 12, 16);
     monitorFill.layers.set(31);
     monitorKey.layers.set(31);
+    this.monitorLights = [monitorFill, monitorKey].map(light => ({ light, intensity: light.intensity }));
     this.scene.add(monitorFill, monitorKey);
   }
 
-  createSlot() { return new GallerySlot(this); }
+  createSlot(mapping) { return new GallerySlot(this, mapping); }
 
   refreshScreens() {
     for (const frame of this.visible) if (frame.mediaView) frame.layer.dirty = true;

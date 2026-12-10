@@ -4,6 +4,8 @@ import { remapCurveEaseOut2 } from '../../mathUtils.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
 const PAGE_COUNT = 10;
+const galleryComicFragment = 'uniform float uExhibitLight;\n' + fsComicBookSource
+  .replace('vec4(col, 1.)', 'vec4(col * uExhibitLight, 1.)');
 
 export async function createComic(base) {
   const loader = new THREE.TextureLoader();
@@ -32,9 +34,10 @@ export async function createComic(base) {
       xOffset: { value: 0.00625 }, uDirection: { value: 0 },
       comicTextureFront: { value: images[2 * i] },
       comicTextureBack: { value: images[2 * i + 1] },
+      uExhibitLight: { value: 1 },
     };
     pages.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-      vertexShader: vsComicBookSource, fragmentShader: fsComicBookSource, uniforms, side: THREE.DoubleSide,
+      vertexShader: vsComicBookSource, fragmentShader: galleryComicFragment, uniforms, side: THREE.DoubleSide,
     })));
   }
   // Shader bending can put pages on either side of the spine. The undeformed
