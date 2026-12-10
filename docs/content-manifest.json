@@ -1,0 +1,1145 @@
+{
+  "sourceCommit": "b3b5c7fcea7c81803cc927940c7fb3beb460f741",
+  "files": [
+    {
+      "path": "public/about/Splatting.js",
+      "bytes": 12861,
+      "sha256": "6c1758801560b1ee781dab70ef3d01d4ec6baba30a54dce66852570ee229e702"
+    },
+    {
+      "path": "public/about/constants.js",
+      "bytes": 574,
+      "sha256": "1712388a0ad992582bfeb95d2f0f91bacf044758a6836105a514534293d79efa"
+    },
+    {
+      "path": "public/about/gsMath.js",
+      "bytes": 7180,
+      "sha256": "0ef77fca33829f31cbf955428b1ccdff7ec0bdf0ad302cdf3299938ad681652b"
+    },
+    {
+      "path": "public/about/index.html",
+      "bytes": 3329,
+      "sha256": "b0603329a8af7620f7d48e43ed16aeee04983235d6c17ba4b42b9c49714843ea"
+    },
+    {
+      "path": "public/about/index.js",
+      "bytes": 7242,
+      "sha256": "fe18e62d5355f29f6d289311e87b8c9258b340bb2a7010e8bf0b944a400cc3d0"
+    },
+    {
+      "path": "public/about/mathUtils.js",
+      "bytes": 4456,
+      "sha256": "1200af232f9a5e0b0487687fad3f47c3a1d7eb04d9cc89d7590a03a1bc1ecdb1"
+    },
+    {
+      "path": "public/about/shader.js",
+      "bytes": 6213,
+      "sha256": "2062931b270131571fedd48d0bc8c994dddebd8df1736f5d1565554853d5f858"
+    },
+    {
+      "path": "public/about/worker.js",
+      "bytes": 11405,
+      "sha256": "f3f911f8cb1ad626d11a0ba7bb6e7ed793d459d0db40a2cd93384a8eddbbe5fa"
+    },
+    {
+      "path": "public/arboretum/arboretum.mp4",
+      "bytes": 4630755,
+      "sha256": "704fa0cc2c3d398b29dc8e58eac446e347b33c482b550dc1c2005c2647da7c0f"
+    },
+    {
+      "path": "public/arboretum/arboretum_1.png",
+      "bytes": 888842,
+      "sha256": "c91a8706fd2e339d82f1f373b8fb0a060a2207ed74b297bbc63fdf7299ebbc2f"
+    },
+    {
+      "path": "public/arboretum/arboretum_2.png",
+      "bytes": 876045,
+      "sha256": "476f00e4869b13c52b1e56d495d3e67e52863b4d003394f151aed3ce443d0e88"
+    },
+    {
+      "path": "public/arboretum/arboretum_3.png",
+      "bytes": 580492,
+      "sha256": "5c30d6ea41c66fff57ec43c7ea1b8fec758a6c30a84a43e3b94eb5fb19f5398c"
+    },
+    {
+      "path": "public/arboretum/arboretum_4.png",
+      "bytes": 823168,
+      "sha256": "b58935602b1ce29d4130b4ef9e8265381c60f5c66389e72b29d5dfa9065a9535"
+    },
+    {
+      "path": "public/arboretum/arboretum_5.png",
+      "bytes": 1136430,
+      "sha256": "983d2d4dc63febba420713daa7a3c3a20743cd5aef6795e8a6a2a40076f8ed56"
+    },
+    {
+      "path": "public/arboretum/arboretum_6.png",
+      "bytes": 571610,
+      "sha256": "08cdcdc8e61360944e23dc4c4dcbeeeffb69d9c95a243fb25a5bf5a6bd1b3ea0"
+    },
+    {
+      "path": "public/arboretum/index.html",
+      "bytes": 594,
+      "sha256": "a0058bfdcb90d0ec8026dab2887491061d1c077d8f95f403fee24f14981b9b31"
+    },
+    {
+      "path": "public/arboretum/index.js",
+      "bytes": 2033,
+      "sha256": "a3abc37505dfa61e61297786592febfabb1013ebc1891173a48bd1ce7149cfa0"
+    },
+    {
+      "path": "public/arboretum/trailer.mp4",
+      "bytes": 705236,
+      "sha256": "ce918f58299c67b4f8a50e697f50ca9041f14d2a196197449d33fff832538321"
+    },
+    {
+      "path": "public/bufferJS/3d_cube.mp4",
+      "bytes": 1042400,
+      "sha256": "7f0369e60ff9da1dad3483e344249fd206f59140e1f02c2e0dcc85ea7f881650"
+    },
+    {
+      "path": "public/bufferJS/4d_cube.mp4",
+      "bytes": 1929924,
+      "sha256": "c1b9092d6204fdf18a9dd69b7cac22821e1d4c8f0b5996d8e5486fab72f560dd"
+    },
+    {
+      "path": "public/bufferJS/4d_cube_2.mp4",
+      "bytes": 956405,
+      "sha256": "105ba25cba128da241c2005a5c5b7f81628daf195c68758ede6d2661eaee485b"
+    },
+    {
+      "path": "public/bufferJS/console_shooter_console.mp4",
+      "bytes": 2082735,
+      "sha256": "979dce3f97df3e6b48fc08c88b9a4ca89b3f63e17fd60c46b759a937f39a6515"
+    },
+    {
+      "path": "public/bufferJS/console_shooter_window.mp4",
+      "bytes": 3296560,
+      "sha256": "508b4a21a9c04dabd6bbacbd7a29a88c04d274025276c263b8f5a4596c005d6d"
+    },
+    {
+      "path": "public/bufferJS/index.html",
+      "bytes": 594,
+      "sha256": "aa0f4f200566a5e32f8578fcd5d4612790c54c489234fd00284eb041e1dff66b"
+    },
+    {
+      "path": "public/bufferJS/index.js",
+      "bytes": 3712,
+      "sha256": "09d2dfd9fc784b72879287744f8defcf407bb19653780a95905428477c712c1c"
+    },
+    {
+      "path": "public/clothSimulation/cloth.mp4",
+      "bytes": 1864307,
+      "sha256": "53a681da09ffe588867bc359a2e7a26fce17288b81f021261b1cab7c0d82b59a"
+    },
+    {
+      "path": "public/clothSimulation/cloth_gpu.mp4",
+      "bytes": 1128298,
+      "sha256": "e25af49d20d2d6cf4fa2c76272f204c7abfbecea0637909cb3c8a73210c0f0e2"
+    },
+    {
+      "path": "public/clothSimulation/cloth_gpu_fragment_shader.png",
+      "bytes": 217806,
+      "sha256": "8edd04cfb599078a13337e3e360ff45e008a34f133047509f62b2aab1fc949a9"
+    },
+    {
+      "path": "public/clothSimulation/cloth_gpu_vertex_shader.png",
+      "bytes": 258064,
+      "sha256": "8cadf1a5cff27e70da341afc3adb3b3f16f7bcba8fba83de02e89c5ae8746ae5"
+    },
+    {
+      "path": "public/clothSimulation/cloth_hand.mp4",
+      "bytes": 1864307,
+      "sha256": "53a681da09ffe588867bc359a2e7a26fce17288b81f021261b1cab7c0d82b59a"
+    },
+    {
+      "path": "public/clothSimulation/cloth_hand.png",
+      "bytes": 3826457,
+      "sha256": "9f17c80ce461ffb4b92b26d558d7b14e0e7b52488ec99878b87aa0fd80a18af8"
+    },
+    {
+      "path": "public/clothSimulation/cloth_simulation_compute_volume.png",
+      "bytes": 28242,
+      "sha256": "779dc147ec37490bb5559149aed9f8bcc08a31fbac3e2edad95f09880f4d639b"
+    },
+    {
+      "path": "public/clothSimulation/cloth_simulation_particle.png",
+      "bytes": 181842,
+      "sha256": "35c5272c7e93dc6bf841b89bb4cc2c983719cf896424d0ee87e3b80eb58f7508"
+    },
+    {
+      "path": "public/clothSimulation/cloth_simulation_particle_methods.png",
+      "bytes": 247635,
+      "sha256": "5413493db1b80b96368cdef0227050baa4d32bd10a2695dca0e82a86b7b410cc"
+    },
+    {
+      "path": "public/clothSimulation/cloth_simulation_simulate_pass.png",
+      "bytes": 426854,
+      "sha256": "ab648307631d8af5ee74dfb72cefaf59a11bd7f99b94e32176bfbe339ba63261"
+    },
+    {
+      "path": "public/clothSimulation/cube_volume.mp4",
+      "bytes": 751083,
+      "sha256": "1356077a49b6cb750f9fb7164ca3c4fe74186f05bd3d1570d78a90d5f53e5cb8"
+    },
+    {
+      "path": "public/clothSimulation/duck_volume.mp4",
+      "bytes": 1450795,
+      "sha256": "10f2d5c4ed95337799ce7cc55535a3cf4c1c5c60d3d054f629e2c938dd3d338f"
+    },
+    {
+      "path": "public/clothSimulation/gpu_cloth.mp4",
+      "bytes": 1128298,
+      "sha256": "e25af49d20d2d6cf4fa2c76272f204c7abfbecea0637909cb3c8a73210c0f0e2"
+    },
+    {
+      "path": "public/clothSimulation/helmet_volume.mp4",
+      "bytes": 1330828,
+      "sha256": "0e7fdc8b08c78b4aada4eac7cfa59eb5b7b5754f4780b668ad05548647ab34d5"
+    },
+    {
+      "path": "public/clothSimulation/index.html",
+      "bytes": 602,
+      "sha256": "ae264648d39985caf81e4144d6459768572b51533e2f4be9b5cba4a9b550a34b"
+    },
+    {
+      "path": "public/clothSimulation/index.js",
+      "bytes": 8689,
+      "sha256": "fb53bb2236cc46dde7cf59e671cdd1b6e31e62a26c07fa1897a823506b1047ed"
+    },
+    {
+      "path": "public/clothSimulation/sphere_volume.mp4",
+      "bytes": 998848,
+      "sha256": "775fa1570dac56ab2765b85a2bfd851028895c1775b87a55a569302a50b74602"
+    },
+    {
+      "path": "public/comicBook/1.jpg",
+      "bytes": 273326,
+      "sha256": "e01422ea346b4c9da569cd70943e5218796cd012472ecbd42b5a9f3e64840a5a"
+    },
+    {
+      "path": "public/comicBook/10.jpg",
+      "bytes": 250757,
+      "sha256": "247ceab237c018284eed4e0a44130ebb8b0ffdd79d5ecb08e9d43966972edaef"
+    },
+    {
+      "path": "public/comicBook/11.jpg",
+      "bytes": 227408,
+      "sha256": "b7fd8378632aed12c39ef6a5f3069010697bcae61ba1161c668182957880fffa"
+    },
+    {
+      "path": "public/comicBook/12.jpg",
+      "bytes": 239546,
+      "sha256": "930f4ba1de5083d758b482f8293cfe9689bf0dbe47424278d336f134b4c2fdbe"
+    },
+    {
+      "path": "public/comicBook/13.jpg",
+      "bytes": 204894,
+      "sha256": "db21ec2e2e232cc4de0f45434a6b05e4b0570f08aef46e651312102f3b5b936e"
+    },
+    {
+      "path": "public/comicBook/14.jpg",
+      "bytes": 262594,
+      "sha256": "b21490b0f5e2bc7ff40ea640b947b8a85fc19ee88496e4ed169c51d9d815da1b"
+    },
+    {
+      "path": "public/comicBook/15.jpg",
+      "bytes": 296475,
+      "sha256": "0e3a17b11492ff227ae4e1a5aa0f63a2a34a11eb5ade525b91586916ed384a19"
+    },
+    {
+      "path": "public/comicBook/16.jpg",
+      "bytes": 245763,
+      "sha256": "af9ceac32c72c07cb741383e544dc214a773923a8baeaf79f6f434a5085b5cf1"
+    },
+    {
+      "path": "public/comicBook/17.jpg",
+      "bytes": 280968,
+      "sha256": "bd7f93218bfd503b5db8430edbac5e1662bfc2d944d8e115800255cb50baf714"
+    },
+    {
+      "path": "public/comicBook/18.jpg",
+      "bytes": 282593,
+      "sha256": "b565e190b1d586ed4d28645c6f07e8224c39e52a562d56cedea07f0b84def2d4"
+    },
+    {
+      "path": "public/comicBook/19.jpg",
+      "bytes": 295079,
+      "sha256": "87bd8d293735c8d9fbb2105725e7eaf5ec1b1ffcb360e0678281b80010402c09"
+    },
+    {
+      "path": "public/comicBook/2.jpg",
+      "bytes": 223578,
+      "sha256": "ee2060137aaa9fae0c9f87d4e619a41eb7463a4d2d209d81d1f30f1bf7b33731"
+    },
+    {
+      "path": "public/comicBook/20.jpg",
+      "bytes": 297517,
+      "sha256": "046c1f219c7efbd1f4443a105b45354b7a818adac2779b4cc76d7029a4694efa"
+    },
+    {
+      "path": "public/comicBook/21.jpg",
+      "bytes": 280067,
+      "sha256": "bce550edb73ffd8953638a1855ce8c698b164af9a3408344524411457d55d977"
+    },
+    {
+      "path": "public/comicBook/22.jpg",
+      "bytes": 271115,
+      "sha256": "6686abaf477e3eb468b9f4c57a163a464843927279ab92ad858a28713d5edb56"
+    },
+    {
+      "path": "public/comicBook/23.jpg",
+      "bytes": 280444,
+      "sha256": "3e302a8ca87b03a0cf3729d09d418482e492ae3bb5930daab9222cf9363d00ba"
+    },
+    {
+      "path": "public/comicBook/24.jpg",
+      "bytes": 272382,
+      "sha256": "97ceb4fd9e9aff4aa2235501c2729b006872e7f41e176c6ae9c58925747cf1a3"
+    },
+    {
+      "path": "public/comicBook/25.jpg",
+      "bytes": 270738,
+      "sha256": "c5ba5cb5edd9d0184e5ccb95a3d3c4b09a900ddf83bfe79098dbce6a3cdb0468"
+    },
+    {
+      "path": "public/comicBook/26.jpg",
+      "bytes": 242311,
+      "sha256": "1f4efacc5728e0857a04aeb098c1506185b21c2b345e469417860c2952b6c2fe"
+    },
+    {
+      "path": "public/comicBook/3.jpg",
+      "bytes": 255439,
+      "sha256": "1fa0a64e68f4258b50b611203663e7e90c07020d49d83e2795481f5c331193a1"
+    },
+    {
+      "path": "public/comicBook/4.jpg",
+      "bytes": 287691,
+      "sha256": "4dc51463cc03ee0da4b2969bed21b6ad0d89c898dca8324fa518802a91bee499"
+    },
+    {
+      "path": "public/comicBook/5.jpg",
+      "bytes": 251396,
+      "sha256": "a2522a05ce0cda9552e1a87c0525327fb62c70ffd65fba71872574db7fedfeb5"
+    },
+    {
+      "path": "public/comicBook/6.jpg",
+      "bytes": 274699,
+      "sha256": "53d0760dc633c9caa4caf6a08c95dd3ad5b01063cd12ec663c6566b39b4e4f51"
+    },
+    {
+      "path": "public/comicBook/7.jpg",
+      "bytes": 269405,
+      "sha256": "af47e31d0711266203e35952f39f0b0153a35d1995105b5d59b0dfabdac0bd22"
+    },
+    {
+      "path": "public/comicBook/8.jpg",
+      "bytes": 221918,
+      "sha256": "de695c85fea7c30ddb9c534354a8248e093fb62c70f5bc1fec156813459c1088"
+    },
+    {
+      "path": "public/comicBook/9.jpg",
+      "bytes": 266441,
+      "sha256": "da9e0ffc84447bbd0a7f9c64f684d6be87c4e57eeff4cae69c9525802d2b6144"
+    },
+    {
+      "path": "public/dora/dora.mp4",
+      "bytes": 4961145,
+      "sha256": "a3fcc6e29c9d4841d243cd2eb82111a45304c8c75f4fdc3b862a496a3b1b04d8"
+    },
+    {
+      "path": "public/dora/doras_firefly_1.PNG",
+      "bytes": 90075,
+      "sha256": "834f94b9fd4283f15e837cfe8f2dde404ae3f3787edeef0eee31f2d1ad25a1c5"
+    },
+    {
+      "path": "public/dora/doras_firefly_10.PNG",
+      "bytes": 333020,
+      "sha256": "4baf4b1e5061798d302db046de4d4b7a58f6394a697db78464257fca5e8b311c"
+    },
+    {
+      "path": "public/dora/doras_firefly_11.PNG",
+      "bytes": 347768,
+      "sha256": "fe787e24ddd35836d7454073a7bb334b26d55443739b2d1fa00b521f455e1640"
+    },
+    {
+      "path": "public/dora/doras_firefly_2.PNG",
+      "bytes": 934748,
+      "sha256": "bf55eb09024d00767fa3ef9694e154bebfaad37295b54441b09c4816dc3f4a2b"
+    },
+    {
+      "path": "public/dora/doras_firefly_3.PNG",
+      "bytes": 946603,
+      "sha256": "a043bc61e4b49ae05f701587ce6ca51ed9ec57fa79b904fa33865f31f7b35142"
+    },
+    {
+      "path": "public/dora/doras_firefly_4.PNG",
+      "bytes": 851520,
+      "sha256": "84f626a8fdb977c195951e7e1d1340fd3ce43a4b4823eb48884ae4da8b0b8932"
+    },
+    {
+      "path": "public/dora/doras_firefly_5.PNG",
+      "bytes": 885201,
+      "sha256": "6288e9b3c50ad8a19dfd2129209a2200abfa6af9ad74f883e8fdc07b49c97737"
+    },
+    {
+      "path": "public/dora/doras_firefly_6.PNG",
+      "bytes": 865435,
+      "sha256": "56f17dc909cea04ac40b0c1290d4be72b286b3499e4047d869a089cb42b362e9"
+    },
+    {
+      "path": "public/dora/doras_firefly_7.PNG",
+      "bytes": 782806,
+      "sha256": "f1db4f82e18f54020f5ddf78f38417f202ab2c2e8290fb7edf6b687a5ad4e1a8"
+    },
+    {
+      "path": "public/dora/doras_firefly_8.PNG",
+      "bytes": 567912,
+      "sha256": "863fedd4ffbffcb4818c584c1ded83445822b17201c3682a4994efdc3a6fd0bb"
+    },
+    {
+      "path": "public/dora/doras_firefly_9.PNG",
+      "bytes": 409189,
+      "sha256": "b71c968269aa2244c25a9d1d1501896353e944e40bcbc11b8f1af4943e2ddc1f"
+    },
+    {
+      "path": "public/dora/index.html",
+      "bytes": 599,
+      "sha256": "37cac9c746951a538147ecf7f6405f49fdc1bc5d75f14a332a6812f808f14738"
+    },
+    {
+      "path": "public/dora/index.js",
+      "bytes": 2390,
+      "sha256": "3bdd435dab3857941e535d17270c46d06d81ee8214b50a35c16fe21c71aaf57c"
+    },
+    {
+      "path": "public/gsViewer/gs_accurate_camera_note_1.jpg",
+      "bytes": 793825,
+      "sha256": "743920ee3f3b7de468568ea14ce13b41c02b923070e501da5290a4263b06b833"
+    },
+    {
+      "path": "public/gsViewer/gs_accurate_camera_note_2.jpg",
+      "bytes": 752668,
+      "sha256": "d48a9965907b62949f71854d147f751e881d866562e3a9ed0365971b3340bee4"
+    },
+    {
+      "path": "public/gsViewer/gs_accurate_camera_note_3.jpg",
+      "bytes": 843852,
+      "sha256": "d8a8624f31bf45a2770b02f3108e5a7837a7bfd2369cb25abc2f156411b8e7c2"
+    },
+    {
+      "path": "public/gsViewer/gs_accurate_collision_note.jpg",
+      "bytes": 706207,
+      "sha256": "2f807e8d8697692f0c716cfaf8b41b8e99ea92e204f473720a4c4cc2d4c54266"
+    },
+    {
+      "path": "public/gsViewer/gs_accurate_raycast.mp4",
+      "bytes": 1234259,
+      "sha256": "fdc44606fa36711c75e1b44c855034f2af7a6ceaef838e87f1c38fc6765c29ec"
+    },
+    {
+      "path": "public/gsViewer/gs_custom_labels.mp4",
+      "bytes": 1219983,
+      "sha256": "166219c44b9f0f1e43ec519fe25889edf0770e124d60894b0523310b7c2c2330"
+    },
+    {
+      "path": "public/gsViewer/gs_different_row_length_note.jpg",
+      "bytes": 738235,
+      "sha256": "0311c4e30be71988e417d073394bf5aa05e40d215f3099a5aadee6c561a610cc"
+    },
+    {
+      "path": "public/gsViewer/gs_manager_note.jpg",
+      "bytes": 702281,
+      "sha256": "53a1fe7902c2ed2b7f5b370eb338c0eb264b606d8cb191d43729d3c30dd032c4"
+    },
+    {
+      "path": "public/gsViewer/gs_saga.mp4",
+      "bytes": 967321,
+      "sha256": "2f7381579c5c162dc07d8c617ba332f876ff1c066ae8fea4d09f16f144cfc585"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_bug_1.png",
+      "bytes": 49321,
+      "sha256": "e7d543bc77991571581fcd87a67f22158929dc9956fd740e67a4873848eb0349"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_bug_2.png",
+      "bytes": 64974,
+      "sha256": "15eec4080fb2f02c2020b5f630aceb3818af69dacf62f02d4a9f1db9955f1a6d"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_info.mp4",
+      "bytes": 750174,
+      "sha256": "86053193c7a9d435470cdba44e2d246b153c0589f5a35b6b48a48db60f0f69e9"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_info_drawing.mp4",
+      "bytes": 977061,
+      "sha256": "e298b9e86de2843e8a90481d03428546df483c9981cc2e5687329dd4b8c04b79"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_info_render.png",
+      "bytes": 338359,
+      "sha256": "d0d5c6394ad1663725657842c2301ef76c554a82fd8dc9d9a993c36ef57bf5fa"
+    },
+    {
+      "path": "public/gsViewer/gs_shader_info_shader.png",
+      "bytes": 377482,
+      "sha256": "fc35af75816be455744e6575d0e6c0ae81177007d24ecee30a498bdb14d935be"
+    },
+    {
+      "path": "public/gsViewer/gs_skip_frames.mp4",
+      "bytes": 888854,
+      "sha256": "680c2943867e7d8efbd58ec1c6ced13f4e79386158a8e3a97131b4333aa70c73"
+    },
+    {
+      "path": "public/gsViewer/gs_transform_feedback.mp4",
+      "bytes": 924364,
+      "sha256": "04fcf853a9e15e963e2425c695e9f4ca99841502c257934300ed631148655a25"
+    },
+    {
+      "path": "public/gsViewer/gs_user_logic.mp4",
+      "bytes": 1504086,
+      "sha256": "2fbe539896074634c174595c20420f8f4e515bf178a006a7dcf7491638defea6"
+    },
+    {
+      "path": "public/gsViewer/gs_viewer_editing.mp4",
+      "bytes": 2935705,
+      "sha256": "674e9fece42d304d080808bf18436daebf388c8afb50ce3e3071256e242d7669"
+    },
+    {
+      "path": "public/gsViewer/gs_viewer_final.mp4",
+      "bytes": 2742116,
+      "sha256": "68dfb00db708e4a91d8fb2cc1d3069d8ff9c60e36e01f8e6055660f7ab1aa6c8"
+    },
+    {
+      "path": "public/gsViewer/index.html",
+      "bytes": 624,
+      "sha256": "46a46b51a65640bf42615da72859b4e307b2f6f960384510a017ccfa1f2257d0"
+    },
+    {
+      "path": "public/gsViewer/index.js",
+      "bytes": 13592,
+      "sha256": "27c0ada84baff38d05d8ac275232c85e3d0c07eda2e966de015eba999dd836b9"
+    },
+    {
+      "path": "public/gsViewer/transform_feedback_1.png",
+      "bytes": 55959,
+      "sha256": "f538fef217f90c3fbf949ac8a62b19ee20fbe94a8afb7f02ac977fee944261ff"
+    },
+    {
+      "path": "public/gsViewer/transform_feedback_2.png",
+      "bytes": 350989,
+      "sha256": "e334ee1d18b57b028e1feeb02ceb451e1fc8e05dc8b83baf7033eb48d2aeccc8"
+    },
+    {
+      "path": "public/htmlElements/abstract.js",
+      "bytes": 962,
+      "sha256": "9128dfcc9635a4599ca7f793b15559c523988a4206f9af7a1912bf72cc50cf46"
+    },
+    {
+      "path": "public/htmlElements/backButton.js",
+      "bytes": 1165,
+      "sha256": "3144646914640358b008622dcc14f56ad454702d648898ad7fcd68c6a668daab"
+    },
+    {
+      "path": "public/htmlElements/clickableImage.js",
+      "bytes": 1502,
+      "sha256": "977ab71af9d4499d3b5d6745a78e7d4d3cb6fd1923a83cf91baed1e1e05c0a4a"
+    },
+    {
+      "path": "public/htmlElements/galleryGrid.js",
+      "bytes": 1805,
+      "sha256": "b84c11f2c1739da59534f51b96d36e94ea3ce549da6afbac102e0bcfc9ad326e"
+    },
+    {
+      "path": "public/htmlElements/link.js",
+      "bytes": 518,
+      "sha256": "d1621fcec917a847dacca3ed49452880fdee8423200153137d30f7602d466c7d"
+    },
+    {
+      "path": "public/htmlElements/pageTitle.js",
+      "bytes": 435,
+      "sha256": "ea9f6bc9da12dde32491c92e65ead1397410bda5665a41dcdbc3d925854b1e47"
+    },
+    {
+      "path": "public/htmlElements/paragraph.js",
+      "bytes": 515,
+      "sha256": "f8bd054f4752958e9c73c9b2a66feecf46f73431fb5708a278fe53ba11a31b9b"
+    },
+    {
+      "path": "public/htmlElements/popup.js",
+      "bytes": 689,
+      "sha256": "f76c69a290a2252e07a0cc52af2d529261738e34dde62f88533b791fca6f0a0c"
+    },
+    {
+      "path": "public/htmlElements/quote.js",
+      "bytes": 431,
+      "sha256": "d1a764e13ef182937c35febfc13b4bff9df29e960561096d2b6bca8173319247"
+    },
+    {
+      "path": "public/htmlElements/sectionTitle.js",
+      "bytes": 438,
+      "sha256": "010f0e3d10bb9c83eeca6ccffb98870ac7876c549229d0a99bf4b21294a00935"
+    },
+    {
+      "path": "public/htmlElements/style.css",
+      "bytes": 5137,
+      "sha256": "b365e418e445c25d4a24d44439438427d8e0ec920cad41de9acd15aebd0d2446"
+    },
+    {
+      "path": "public/htmlElements/subSectionTitle.js",
+      "bytes": 445,
+      "sha256": "cba54e5dbe07972c8006ac58c6739a87288c7bd520c345d544ddd7fd004289c4"
+    },
+    {
+      "path": "public/htmlElements/video.js",
+      "bytes": 560,
+      "sha256": "c9f66f77568532e56f3dbeee74e584cce83858ecf062ec50370cb67c9e651050"
+    },
+    {
+      "path": "public/imgs/rgb.jpg",
+      "bytes": 62929,
+      "sha256": "6fc039de4fde5fec709d3235c1a0079dc1c1efae019a5b5d75723700e7188f42"
+    },
+    {
+      "path": "public/imgs/rgb_old.png",
+      "bytes": 20178,
+      "sha256": "95d17f3b7ba2118996439fc031ee07caabb38d25a08bc788e03c3b7895ad8046"
+    },
+    {
+      "path": "public/models/dora.glb",
+      "bytes": 706580,
+      "sha256": "d2533564a221baa8d22e1e446af957b54b05d9df25039f36afa4772f214dfd67"
+    },
+    {
+      "path": "public/models/folder.blend",
+      "bytes": 1194060,
+      "sha256": "449a3a12050353707576d34ad5111441a4931d68adea71c624a035cb00a7a2b9"
+    },
+    {
+      "path": "public/models/folder.blend1",
+      "bytes": 1194060,
+      "sha256": "cfefa4f39108e06bccd3ae9b2d8f077d777e732486b602b7eb752bfa93ede979"
+    },
+    {
+      "path": "public/models/folder.glb",
+      "bytes": 204324,
+      "sha256": "94623315752f0a1283769f306f9abc1b63280c3c2022e7e706d0d216285e60ad"
+    },
+    {
+      "path": "public/models/me.ply",
+      "bytes": 76945267,
+      "sha256": "d858b0dfb4cf91414d62402884bfb25543eb98a2165e05b627080c7771797648"
+    },
+    {
+      "path": "public/models/me.splat",
+      "bytes": 9928224,
+      "sha256": "86b4986938b3a4c765b3b9d99989f707320faab88b2dbe8908055cd134717195"
+    },
+    {
+      "path": "public/spatialAI/A4 - 18.jpg",
+      "bytes": 1956605,
+      "sha256": "c81a04245d97136b729b468d72200631ac88612f6957f240d37e3f8798829203"
+    },
+    {
+      "path": "public/spatialAI/A4 - 19.jpg",
+      "bytes": 1429182,
+      "sha256": "825797dab09e6ab5d2e5474cf41ed6efc8b5bb34bbeb0461ac6a4dcfe5c36aa6"
+    },
+    {
+      "path": "public/spatialAI/A4 - 20.jpg",
+      "bytes": 1343777,
+      "sha256": "af87774fc25e352d1c9afd0889c661a4f39b83001c67e455f6b1e9f3e44c6786"
+    },
+    {
+      "path": "public/spatialAI/A4 - 21.jpg",
+      "bytes": 1163711,
+      "sha256": "61f235bd79d5d7cad1914994eb08031ba37fa89c654275e87567628c30fc1783"
+    },
+    {
+      "path": "public/spatialAI/A4 - 22.jpg",
+      "bytes": 1415374,
+      "sha256": "e43357411e74b9cef5268fa23c83fed130e900185407986da6fb77041acd6711"
+    },
+    {
+      "path": "public/spatialAI/A4 - 23.jpg",
+      "bytes": 601479,
+      "sha256": "8e2bec8e66161916167987316a6ebdc2dd4c1338397b8e94cc34670702583567"
+    },
+    {
+      "path": "public/spatialAI/gs_chatbot_1.mp4",
+      "bytes": 2766346,
+      "sha256": "aeeed7aaff3d0ba819578e60617cff1882bdf906a3aba4a57b397be48ed3ba62"
+    },
+    {
+      "path": "public/spatialAI/index.html",
+      "bytes": 595,
+      "sha256": "7ff46d1f663d1e2d230851c8aa8ae4f1ec0b44c51bc4cc13bcc5eeb7fed5d67c"
+    },
+    {
+      "path": "public/spatialAI/index.js",
+      "bytes": 1844,
+      "sha256": "16cf022169f1416bac2af000d70e07dc95d0c03c12d791b3cb58178820cb812f"
+    },
+    {
+      "path": "public/spatialCursor/ACM_CHI_2024.mp4",
+      "bytes": 1934315,
+      "sha256": "e5e02d4e66712886bdcb8cfac800dbe563caeb43136e60fdaac0e74ace54a86b"
+    },
+    {
+      "path": "public/spatialCursor/cursor_out_of_range.mp4",
+      "bytes": 1303494,
+      "sha256": "823eeaaea84bafb567dc9a622838c7f76a71cf0a8b0e9643dd0e71514e4c51a9"
+    },
+    {
+      "path": "public/spatialCursor/cursor_smooth.mp4",
+      "bytes": 832613,
+      "sha256": "98bb8f84298c3db67702f2e558c42d356608797c2e5bc70c2383d6f23f73fc53"
+    },
+    {
+      "path": "public/spatialCursor/figma_reference.png",
+      "bytes": 55853,
+      "sha256": "cb55c08a31a33bcbf3b3aeebcccdb7e4bfe68e869cac583b54237e5a7ccd9ab0"
+    },
+    {
+      "path": "public/spatialCursor/final.mp4",
+      "bytes": 1319833,
+      "sha256": "f77c9c263aae3f56bb67cc3766d1accc775ae06cc567a30f7ee97847e27af12a"
+    },
+    {
+      "path": "public/spatialCursor/index.html",
+      "bytes": 599,
+      "sha256": "99fe684a9a5ee33b654185193490331b661319de04d965d06be6ab474d144fe9"
+    },
+    {
+      "path": "public/spatialCursor/index.js",
+      "bytes": 11730,
+      "sha256": "1d0bc2f56419af2a53217b485c2a79313d24bde00cfb9aff7fd396d32c4c7a67"
+    },
+    {
+      "path": "public/spatialCursor/inspo_1.gif",
+      "bytes": 3202093,
+      "sha256": "66b04d9cccc6525a0b3e19a8130f3477e0fa4c33454539c57c443c01e3dc82ac"
+    },
+    {
+      "path": "public/spatialCursor/inspo_2.gif",
+      "bytes": 2734588,
+      "sha256": "346f6929c02f28a5627e016c139d5bfe37ac20396ab0d370afd33751ab5a4e1a"
+    },
+    {
+      "path": "public/spatialCursor/inspo_3.mp4",
+      "bytes": 1022529,
+      "sha256": "5403a685458cf70c9501d094b835f3bf39e49511ac655f1bc1994dbc9900e3cf"
+    },
+    {
+      "path": "public/spatialCursor/inspo_4.png",
+      "bytes": 10390,
+      "sha256": "c66115c5f224ea45afd392f2793bff9a3b38b5059f881c128e58935aa5103d3f"
+    },
+    {
+      "path": "public/spatialCursor/measure_circle.mp4",
+      "bytes": 1895958,
+      "sha256": "5780e4bb08a29f978286c5fe9da05a710147fca3d9583c8e5b0b9a9979213c70"
+    },
+    {
+      "path": "public/spatialCursor/measure_cross.mp4",
+      "bytes": 1148039,
+      "sha256": "d43681216421c7ac294bc084d71ca028e19043192a9ac8f4d077ea674e4bd654"
+    },
+    {
+      "path": "public/spatialCursor/miro_reference.webp",
+      "bytes": 56432,
+      "sha256": "62ceb29ef486cf08accd4233528c0adbc6e54b7fb7863dd84fe8863dfed02fe2"
+    },
+    {
+      "path": "public/spatialCursor/multiple_avatar_pointers.mp4",
+      "bytes": 800427,
+      "sha256": "9049940da2b19171da7af337ca0a165da5290e6f2bca9dd9b36c8f61d9f278af"
+    },
+    {
+      "path": "public/spatialCursor/phone_1.mp4",
+      "bytes": 936265,
+      "sha256": "6f3633738b5f40100ff85de9f8b2f3b53786875d8c631adf28cc5fb60e84c0f2"
+    },
+    {
+      "path": "public/spatialCursor/phone_2.mp4",
+      "bytes": 1066556,
+      "sha256": "c91b63c79e2d23e1870e483a44d9ccd9286a587eadf77a82aebb8b3d5655d560"
+    },
+    {
+      "path": "public/spatialCursor/phone_3.mp4",
+      "bytes": 1967147,
+      "sha256": "de577b80801c9d9089b80da121134a300a2c36f63b5dd8e1be35e6095c4224cc"
+    },
+    {
+      "path": "public/spatialCursor/pulse_click.mp4",
+      "bytes": 573814,
+      "sha256": "e8eb621da44dfbfa99fac40a65cfff38cc0bf54cf17f68e062cb58e179938ace"
+    },
+    {
+      "path": "public/spatialCursor/shader_circle.mov",
+      "bytes": 773992,
+      "sha256": "bbfbb21a12f8872b3e22274431e97c0b4bcd609229ad90f84ed577478189ccda"
+    },
+    {
+      "path": "public/spatialCursor/shader_cross.mov",
+      "bytes": 1313117,
+      "sha256": "565cd860646fa91d009a09421273ca1f42e615037a5ce95cb00eeef32a494089"
+    },
+    {
+      "path": "public/spatialCursor/smooth_code_1.png",
+      "bytes": 136943,
+      "sha256": "d8912c1939ee8e260825a32b10e9108a5fc78d3bbdd7c12d44ea5525ef240e05"
+    },
+    {
+      "path": "public/spatialCursor/smooth_code_2.png",
+      "bytes": 219383,
+      "sha256": "801dfab90428058400765c650c55e44bbbdfb3d53ce03eb98f1c523c6810d765"
+    },
+    {
+      "path": "public/spatialCursor/spatial_cursor_design.mp4",
+      "bytes": 2549611,
+      "sha256": "9200cbc7541be939217fcd01d348458286258dfabb3a00d59f6122c24f0cdccd"
+    },
+    {
+      "path": "public/spatialCursor/sync_cursor.mp4",
+      "bytes": 950527,
+      "sha256": "15996ed1f7c8a99ede296af57dfe3fdbba8cc05c848faf548de272994de92b24"
+    },
+    {
+      "path": "public/spatialCursor/togetherness.png",
+      "bytes": 2201913,
+      "sha256": "c853f92660c8917678b3c8c98b720a7d7e367c4ca677c8132c09548d551322b4"
+    },
+    {
+      "path": "public/spatialCursor/user_colors.mp4",
+      "bytes": 1886834,
+      "sha256": "bc7c26ff377adab860108faae7de8b0318acb294123d5c8784ae670e0348415c"
+    },
+    {
+      "path": "public/spatialMeasure/dava_siggraph.jpg",
+      "bytes": 853392,
+      "sha256": "17e486007dd914a14f7442faa2588f818c709f60a7648f34987388badd32896b"
+    },
+    {
+      "path": "public/spatialMeasure/final_minimized.mp4",
+      "bytes": 4228159,
+      "sha256": "380c248bd03128d0c0b87e419b6d7e1ce0ce6ab037f9e0a20d1bb59225be231b"
+    },
+    {
+      "path": "public/spatialMeasure/fully_synced_computer.mp4",
+      "bytes": 3235499,
+      "sha256": "c887fdc300b88b8223b34370dfdfa8c31205bb155c69bad54d23b37d7247c0b9"
+    },
+    {
+      "path": "public/spatialMeasure/fully_synced_ipad.mp4",
+      "bytes": 4870560,
+      "sha256": "12d5625b3384198ec99684c9bbb4535738c936c899652787977ca977ed2d3473"
+    },
+    {
+      "path": "public/spatialMeasure/index.html",
+      "bytes": 605,
+      "sha256": "163e7344076a22b538968f4e418de285255d091209923f6b87c21ca17acd58ee"
+    },
+    {
+      "path": "public/spatialMeasure/index.js",
+      "bytes": 11520,
+      "sha256": "a4fe4d49fd824156d99429d97ca6abb0ffac630f38a6495ea0b3da3f1306c6ad"
+    },
+    {
+      "path": "public/spatialMeasure/inspo_1.gif",
+      "bytes": 6723616,
+      "sha256": "b84cdeb1dc7811d01e474b027b1fb86e58facd376b83cd0af8334af62d9fa4e9"
+    },
+    {
+      "path": "public/spatialMeasure/ipad.mp4",
+      "bytes": 729647,
+      "sha256": "f1c1d21ac294bb3bd5b1757b76802d1991c828d99b9f9d3bad9a5ad466974940"
+    },
+    {
+      "path": "public/spatialMeasure/map_color.png",
+      "bytes": 2571005,
+      "sha256": "cf460ea06aaa73f84da5b019fe255e48124cd3f330573d5e020a5be8c06d7ad9"
+    },
+    {
+      "path": "public/spatialMeasure/map_gradient_shader.png",
+      "bytes": 370648,
+      "sha256": "8daba861b154ba7ba9a649f5b6d1af8293ff826161e979e1fe86be5d0bdf8c74"
+    },
+    {
+      "path": "public/spatialMeasure/map_height.png",
+      "bytes": 1809549,
+      "sha256": "73a8bb82f0492e6efa3e0e02a16b4a8d1aad07e784fc023c7bce7edc9dbd785c"
+    },
+    {
+      "path": "public/spatialMeasure/map_height_shader.png",
+      "bytes": 323226,
+      "sha256": "503649c4c6959f978f2c7b469b2243f5945155e5ff796c7926930a00e5537373"
+    },
+    {
+      "path": "public/spatialMeasure/map_steepness_1.png",
+      "bytes": 2428876,
+      "sha256": "a428866c3651c84ba3bf7d49fb251a86fdc144b5de9ffd98d8aa868d128fb05c"
+    },
+    {
+      "path": "public/spatialMeasure/map_steepness_2.png",
+      "bytes": 2527968,
+      "sha256": "d79dc573ac6b501faea0316a64d2aa89e4eaa7b6f42b5fbeb8ec4e002d38718c"
+    },
+    {
+      "path": "public/spatialMeasure/map_visualization.mp4",
+      "bytes": 2967722,
+      "sha256": "059c19cda8707e7b83ef47c259d68349e65be8991f2d22abbec83358f71c93f6"
+    },
+    {
+      "path": "public/spatialMeasure/map_visualization_color.mp4",
+      "bytes": 590591,
+      "sha256": "c0609c15a2043aa77badeaa241b73770273b8300fe354947ae96c9c2e5c66ff6"
+    },
+    {
+      "path": "public/spatialMeasure/map_visualization_height.mp4",
+      "bytes": 1764618,
+      "sha256": "074876b2b751768b716fcebd6832459cc7962cea4f42a7509c2f1343cc158e9e"
+    },
+    {
+      "path": "public/spatialMeasure/map_visualization_steepness.mp4",
+      "bytes": 1794295,
+      "sha256": "f5a07321fa868fd0bd36b81922d52b86d1bed56e3665ab0157b62a9bfc1e58ee"
+    },
+    {
+      "path": "public/spatialMeasure/map_visualization_walkable.mp4",
+      "bytes": 1278735,
+      "sha256": "891e62ccb97dc31a4a883daa0b202b5782b7b48707e915f787407fabc3525471"
+    },
+    {
+      "path": "public/spatialMeasure/map_walkable.png",
+      "bytes": 2774392,
+      "sha256": "9a4635d13c9c42553b848c4a9a1c0beca24b39f91195d55bac7cbf0e9eb540b8"
+    },
+    {
+      "path": "public/spatialMeasure/me.jpg",
+      "bytes": 155909,
+      "sha256": "03907391064b8a20484c9ead46f58cec0385c02a62a9e3be2da1508b11fa56f2"
+    },
+    {
+      "path": "public/spatialMeasure/measure.png",
+      "bytes": 2409992,
+      "sha256": "8d135cb89e8f8ecdb392447aca239dc8ef399b5e706155b0bc8ba8a88c323ca4"
+    },
+    {
+      "path": "public/spatialMeasure/moon.mp4",
+      "bytes": 3372681,
+      "sha256": "8aeb53e8b010b4f2451e4d4d250813df72e424d63c3b1a4574170d9aabe72f99"
+    },
+    {
+      "path": "public/spatialMeasure/moon_height_map.png",
+      "bytes": 7005276,
+      "sha256": "35c57fb9b410a31ea8b7beda931afde1b9e2b89699f5b654db9c845fd4878046"
+    },
+    {
+      "path": "public/spatialMeasure/moon_steepness_map.png",
+      "bytes": 3689686,
+      "sha256": "6812eb9bf567a6ce7d518857482842d3a2a0b9ba1a4702e0639e70d62aab2aee"
+    },
+    {
+      "path": "public/spatialMeasure/path_finding.mp4",
+      "bytes": 2140169,
+      "sha256": "624eab7ac96c8f18a202721955822caeee11df557f870065e963c4a0d840a830"
+    },
+    {
+      "path": "public/spatialMeasure/path_finding_demo.mp4",
+      "bytes": 2000782,
+      "sha256": "9bc2673a80bcf4a933ba004ce90acdfb67517d0b46785f86cf0a9bc1a67f698b"
+    },
+    {
+      "path": "public/spatialMeasure/poster.png",
+      "bytes": 2574347,
+      "sha256": "10f92290b4644590b2a141c5031907d3e43cb8e206fb7fe2f004c0f5988ee302"
+    },
+    {
+      "path": "public/spatialMeasure/volume.mp4",
+      "bytes": 1827805,
+      "sha256": "639ff0c68d6952baa2168181d225f981fafdc666d1f85e0ad44f4685af09e463"
+    },
+    {
+      "path": "public/spatialMeasure/volume_2.mp4",
+      "bytes": 1198297,
+      "sha256": "40f8c36a814c2a932a528a0073a152726dfe6a8b0e9aafed3ff9f332b74ff9af"
+    },
+    {
+      "path": "public/spatialMeasure/volume_prototype.mp4",
+      "bytes": 1173286,
+      "sha256": "d0d20403f5f7c2ee743dc5b581e1ddd8719d9a099327de7a47266bf7d8f4d57b"
+    },
+    {
+      "path": "public/warpedReality/0.01_100_30_1_rays.png",
+      "bytes": 130979,
+      "sha256": "e51e4ca15fccaa449a6eed97dfa9ed62d59e79b1f043365fe36c8933ba48c911"
+    },
+    {
+      "path": "public/warpedReality/0.01_100_30_1_render.png",
+      "bytes": 236673,
+      "sha256": "258b11289dd6f176f65baae5a67c344d1b6bf05265058458526ca9051e13c8d0"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_30_0_rays.png",
+      "bytes": 125290,
+      "sha256": "73825c535f49aacf78e3de340b1d82a4741b697aa88e3d311f8baeadd31103fe"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_30_0_render.png",
+      "bytes": 154502,
+      "sha256": "d67f30bf77db8679870507d7fce8d52b4b0a019ae0a7e755a581308e23ae7452"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_30_1_rays.png",
+      "bytes": 128636,
+      "sha256": "904367514d1ccaab4eeb0e260f11ec53e693eef57de48edf18541f6c098d9436"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_30_1_render.png",
+      "bytes": 313465,
+      "sha256": "ec430f83faa926c9907c4cd7841251f48756295aa0f88fdf83f7520950dd82da"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_60_1_rays.png",
+      "bytes": 133768,
+      "sha256": "62e0ddaf901afe48fe1360d84c2094473c0fe28c9670197afac98add360e1d02"
+    },
+    {
+      "path": "public/warpedReality/0.01_5_60_1_render.png",
+      "bytes": 525197,
+      "sha256": "ba2a4227fd43b5a1c0e09c4d62c108e839fd2b11a0422106c32070a48c31a2a6"
+    },
+    {
+      "path": "public/warpedReality/0.02_5_30_1_rays.png",
+      "bytes": 127724,
+      "sha256": "fe9e0eb0f17b03b27b037d2e5f21ce4d9d842808d9448feda354ca38dbd9f69e"
+    },
+    {
+      "path": "public/warpedReality/0.02_5_30_1_render.png",
+      "bytes": 983156,
+      "sha256": "7e98df8fd470f0e15a6c0e841cdecc31a5640f285933c8b6dae7522ac9373a4a"
+    },
+    {
+      "path": "public/warpedReality/IMG_0079.jpg",
+      "bytes": 1112278,
+      "sha256": "6dddc0fff506cf5eab392ec2aea5a5e98eb34b14c85627b6fcb7a2b87bc96c00"
+    },
+    {
+      "path": "public/warpedReality/IMG_0081.jpg",
+      "bytes": 1999582,
+      "sha256": "01607a26ee4227fb665fe81d426fc27093fccc56fe6ad69ee85af71466a33f67"
+    },
+    {
+      "path": "public/warpedReality/IMG_0082.jpg",
+      "bytes": 1526661,
+      "sha256": "a07ebc9400bfcf68892b4dbc07f430490fbc3998e58d16014db752ba29635c56"
+    },
+    {
+      "path": "public/warpedReality/IMG_0083.jpg",
+      "bytes": 1392618,
+      "sha256": "804a019f3395110c587e53b98d8367f101aced7a998ef9d0df119c7a7fad61d5"
+    },
+    {
+      "path": "public/warpedReality/IMG_0084.jpg",
+      "bytes": 1552495,
+      "sha256": "0a7d2deabbc62aeb10920cc4508d12604477a32b6a24d2cfccb7a94e7a59044c"
+    },
+    {
+      "path": "public/warpedReality/IMG_0085.jpg",
+      "bytes": 1597559,
+      "sha256": "59b10d16f9c4a406008ef1ca92d29745ada88ce21b34793e73a0c8e798aa2e45"
+    },
+    {
+      "path": "public/warpedReality/IMG_0086.jpg",
+      "bytes": 1109674,
+      "sha256": "f7512210c3e15de97b3ce6c244af41205b56648ff15b42d16e88e85f383c3602"
+    },
+    {
+      "path": "public/warpedReality/IMG_0087.jpg",
+      "bytes": 1212985,
+      "sha256": "70ef810bcd4225338d092a583878a46b6a7dbf133762d495b45a731d1b8a859a"
+    },
+    {
+      "path": "public/warpedReality/IMG_0088.jpg",
+      "bytes": 1081488,
+      "sha256": "a9b87887a3c6e2c30d221767da06624c405c847c281a94ab63267dd369d58c3e"
+    },
+    {
+      "path": "public/warpedReality/IMG_0089.jpg",
+      "bytes": 1298766,
+      "sha256": "32dcf0911997124a6185acc37df101a73a0f8b4d33e5bd0dc20fe7c5ae291ee3"
+    },
+    {
+      "path": "public/warpedReality/car_warp.mp4",
+      "bytes": 1188672,
+      "sha256": "f458c0591f2a70c4bb90f9beb7357f1983ebca33eb0ec8c7cd2237b5a3da054d"
+    },
+    {
+      "path": "public/warpedReality/cube_warp.mp4",
+      "bytes": 1564206,
+      "sha256": "d2c45a8b806d6c2eef401fe22e7f86beab53be21bae7c982b3573a1480267252"
+    },
+    {
+      "path": "public/warpedReality/david_hockney.png",
+      "bytes": 1040658,
+      "sha256": "7149e33c26ef0bb25db7f4c663e50b6d5b65c8b066963838e979edbe18358ab3"
+    },
+    {
+      "path": "public/warpedReality/david_hockney_2.jpeg",
+      "bytes": 39015,
+      "sha256": "e29023b4e063742de061bb34741dea31f891cf87a1c190e54a6134c8c378845f"
+    },
+    {
+      "path": "public/warpedReality/final.mp4",
+      "bytes": 1869725,
+      "sha256": "15fd52c9728ca2b20818734708e48f1196a4ba16210088b19d573842d39a1561"
+    },
+    {
+      "path": "public/warpedReality/index.html",
+      "bytes": 599,
+      "sha256": "a68dba16f1f175cb1a89c2a08bc957386b419c8f5dc96965314264cd6e8a4cb3"
+    },
+    {
+      "path": "public/warpedReality/index.js",
+      "bytes": 13268,
+      "sha256": "ca5218c92b1394aa608bdcf49ad7dc45d2497e03f6db2f0150c725662e2a03f4"
+    },
+    {
+      "path": "public/warpedReality/interval_loop.png",
+      "bytes": 468598,
+      "sha256": "e9e3ad78f1c733237d9a675bc0234626bd1dff03fb72aa1aa133218cb917f43d"
+    },
+    {
+      "path": "public/warpedReality/non_uniform_ray.MP4",
+      "bytes": 916900,
+      "sha256": "29e62711ba31a1cf53c8dfe4f17f18b00d875abe08c25b40e9e8e31f927a3de0"
+    },
+    {
+      "path": "public/warpedReality/orbit_function.png",
+      "bytes": 149891,
+      "sha256": "2433adf422632aa75eaaf9afd264989d6704ccfbcd6333c0ee986c6dc9c0d21b"
+    },
+    {
+      "path": "public/warpedReality/ray_tracing.mp4",
+      "bytes": 1426586,
+      "sha256": "f275a0e2714338807af153bfbad2c696810e29b080823f9ad28a3c4e8b128b21"
+    },
+    {
+      "path": "public/warpedReality/sin_wave_ray.MP4",
+      "bytes": 959546,
+      "sha256": "dac3564bf2d895018f7c6c581d46f693c363c8838234bd9df29d2beb4b11b424"
+    },
+    {
+      "path": "public/warpedReality/slit_scan_1.gif",
+      "bytes": 1086810,
+      "sha256": "8aabd179dcbf97491fa13a7a840eb43733ba8fc77b463590bc4b0386ae8806aa"
+    },
+    {
+      "path": "public/warpedReality/slit_scan_2.gif",
+      "bytes": 1018645,
+      "sha256": "d0f9801e460ed2bc602e6cbeafbde9aed9b02838cc5b7455619f0e294740bd29"
+    }
+  ]
+}

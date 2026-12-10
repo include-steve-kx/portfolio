@@ -9,7 +9,11 @@
   "scripts": {
     "build": "vite build",
     "preview": "vite preview --port 8081",
-    "dev": "vite --port 8080"
+    "dev": "vite --port 8080",
+    "test": "node --test tests/*.test.mjs",
+    "verify:content": "node scripts/verify-content.mjs",
+    "verify:work": "node scripts/verify-work.mjs",
+    "verify:previews": "node scripts/verify-previews.mjs"
   },
   "keywords": [],
   "author": "",
