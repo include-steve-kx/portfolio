@@ -26,7 +26,7 @@ const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch
 const startFov = 39.76;
 const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
 
-export async function startArc({ mount, display, getSelection, onCurrent, onLoad, onError, onFatal, onPieceState, onOpenProject, debug }) {
+export async function startArc({ mount, display, settingsMount, getSelection, onCurrent, onLoad, onError, onFatal, onPieceState, onOpenProject, debug }) {
   installHaze();
   const glass = display === 'glass';
   const lattice = await loadLattice(venuePath, !glass);
@@ -73,6 +73,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
   const fog = venue.reflector.material.uniforms;
   const lighting = glass ? new ProjectLighting() : null;
   const gallery = glass ? new GlassGallery(lattice, fog.tRough.value, lighting) : null;
+  const controls = settingsMount ? (await import('./RoomSettings.js')).createRoomSettings(settingsMount, fog, gallery) : null;
   const frame = glass ? null : new VoxelFrame(lattice);
   const ledCorners = glass ? null : new LedProjectCorners(lattice, scene);
   let lights;
@@ -163,6 +164,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
     carousel.dispose();
     frame?.dispose();
     gallery?.dispose();
+    controls?.destroy();
     lighting?.dispose();
     ledCorners?.dispose();
     monitor.target.dispose();

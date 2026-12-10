@@ -30,6 +30,7 @@
           <a href="./lab/?view=grid">Browse grid</a>
           <a href="./evolution/">Histories</a>
           <a href="./about/index.html">About Me</a>
+          <a id="settings-link" href="./?debug">Settings</a>
         </nav>
       </header>
 
@@ -78,7 +79,11 @@
         <h2 id="flat-title" tabindex="-1">Browse the projects</h2>
         <div id="flat-list"></div>
       </section>
-      <output id="arc-debug" hidden></output>
+      <aside id="room-settings" aria-label="Room settings" hidden></aside>
+      <details id="room-diagnostics" hidden>
+        <summary>Room diagnostics</summary>
+        <output id="arc-debug" aria-live="off"></output>
+      </details>
     </main>
     <noscript>
       <section class="static-projects">

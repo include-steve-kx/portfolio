@@ -14,6 +14,8 @@ const GlossyFloorShader = {
   uniforms: {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
     tRough: { value: null }, uStrength: { value: 1.0 }, uBlur: { value: 1.0 }, uMaxLod: { value: 7.0 },
+    uTextureScale: { value: 1.0 }, uStains: { value: 0.74 }, uSmudges: { value: 0.38 },
+    uGrain: { value: 0.18 }, uSmudgeSoftness: { value: 0.7 }, uRoughnessBias: { value: 0.0 },
     uFogDensity: { value: 0.0 },
   },
   vertexShader: /* glsl */`
@@ -29,9 +31,14 @@ const GlossyFloorShader = {
   fragmentShader: /* glsl */`
     uniform sampler2D tDiffuse; uniform sampler2D tRough;
     uniform float uStrength, uBlur, uMaxLod, uFogDensity;
+    uniform float uTextureScale, uStains, uSmudges, uGrain, uSmudgeSoftness, uRoughnessBias;
     varying vec4 vUvProj; varying vec2 vUv; varying vec3 vWorld;
     void main() {
-      float rough = texture(tRough, vUv).g;
+      vec2 sourceUv = (vUv - 0.5) * uTextureScale + 0.5;
+      vec4 surface = texture(tRough, sourceUv);
+      float smudge = texture(tRough, sourceUv, uSmudgeSoftness).b;
+      float rough = clamp(surface.g + uRoughnessBias + surface.r * uStains * 0.12
+        + smudge * uSmudges * 0.09 + (surface.a - 0.5) * uGrain * 0.10, 0.0, 0.9);
       vec3 V = cameraPosition - vWorld;
       float dist = length(V);
       V /= dist;
@@ -51,7 +58,7 @@ const GlossyFloorShader = {
     }`,
 };
 
-/** Smooth value-noise reflectivity map for the W x 32 m floor: features of ~1-6 m, nothing smaller. */
+/** Packed surface detail for the concrete and glass: patches, roughness, smudges, and grain. */
 function lowFrequencyRoughness(W = 24, size = 256, seed = 7) {
   const hash = (x, y) => {
     let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0;
@@ -71,12 +78,19 @@ function lowFrequencyRoughness(W = 24, size = 256, seed = 7) {
     let n = 0.6 * vnoise(x / 6.0, y / 6.0) + 0.28 * vnoise(x / 2.6 + 17, y / 2.6 + 3) + 0.12 * vnoise(x / 1.2 + 5, y / 1.2 + 11);
     n = Math.min(1, Math.max(0, (n - 0.25) / 0.55));
     const rough = 0.05 + 0.17 * n * n * (3 - 2 * n);
-    const v = Math.round(rough * 255);
+    const patch = 0.56 * vnoise(x / 1.8 + 43, y / 1.4) + 0.29 * vnoise(x / 0.64, y / 0.53 + 9) + 0.15 * vnoise(x / 0.27, y / 0.34);
+    const stain = Math.min(1, Math.max(0, (patch - 0.49) / 0.30));
+    const drag = vnoise((x + y * 0.35) / 0.22, y / 1.7 + 16);
+    const smear = Math.max(0, (drag - 0.33) / 0.67) * vnoise(x / 1.4 + 8, y / 1.05 + 91);
+    const grain = vnoise(x / 0.12 + 24, y / 0.14 + 7);
     const o = (j * sx + i) * 4;
-    data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = 255;
+    data[o] = Math.round(stain * stain * 255);
+    data[o + 1] = Math.round(rough * 255);
+    data[o + 2] = Math.round(smear * 255);
+    data[o + 3] = Math.round(grain * 255);
   }
   const t = new THREE.DataTexture(data, sx, size);
-  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;

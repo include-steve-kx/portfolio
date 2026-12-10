@@ -216,7 +216,42 @@ button:disabled { opacity: .55; cursor: default; }
 .flat-project img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: contain; background: var(--surface); }
 .flat-project h3 { font-size: 17px; font-weight: 400; margin: 10px 0 5px; }
 .flat-project p { color: var(--muted); font-size: 12px; }
-#arc-debug { position: fixed; right: 12px; top: 100px; margin-left: 20px; max-width: 640px; background: var(--ground); color: var(--ink); padding: 8px; overflow-wrap: anywhere; font-size: 12px; z-index: 3; }
+#room-settings {
+  position: fixed;
+  z-index: 4;
+  top: 88px;
+  right: var(--inline);
+  width: min(315px, calc(100vw - 2 * var(--inline)));
+  border: 1px solid var(--line);
+  color-scheme: dark;
+}
+#room-settings .lil-gui {
+  --font-family: 'Portfolio Mono', monospace;
+  --background-color: #161916;
+  --title-background-color: #20241e;
+  --text-color: var(--ink);
+  --number-color: var(--accent);
+  --widget-color: #2d322a;
+  --hover-color: #3c4237;
+  --name-width: 56%;
+  --widget-height: 22px;
+  width: 100%;
+}
+#room-settings .lil-gui.root > .children { max-height: 64svh; overflow-y: auto; }
+#room-settings .lil-gui button { min-height: 28px; }
+#room-diagnostics {
+  position: fixed;
+  z-index: 4;
+  top: 148px;
+  left: var(--inline);
+  max-width: min(440px, 82vw);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+#arc-debug { display: block; }
 
 @media (max-width: 1000px) {
   .home-header { padding-top: 20px; }
@@ -229,6 +264,8 @@ button:disabled { opacity: .55; cursor: default; }
   #home-filters { margin-top: 6px; gap: 0 9px; }
   .site-links { justify-content: flex-start; gap: 0 12px; }
   .room-views { gap: 8px; }
+  #room-settings { top: 156px; }
+  #room-diagnostics { top: auto; bottom: 12px; }
   .venue { grid-row: 2; position: relative; inset: auto; z-index: auto; }
   .stage-space { grid-row: 2; grid-column: 1; z-index: 1; }
   .venue { grid-column: 1; }

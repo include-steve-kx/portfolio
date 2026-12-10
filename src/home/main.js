@@ -57,6 +57,9 @@ function updateUrl() {
     else href.searchParams.delete('display');
     link.href = href.href;
   }
+  if (debug) url.searchParams.delete('debug');
+  else url.searchParams.set('debug', '');
+  el('settings-link').href = url.href;
 }
 
 function readUrl() {
@@ -281,7 +284,9 @@ addEventListener('hashchange', () => { if (location.hash !== '#project-intro') a
 applyUrl();
 setMotion(motion);
 const debugOutput = el('arc-debug');
-debugOutput.hidden = !debug;
+const settingsMount = el('room-settings');
+settingsMount.hidden = el('room-diagnostics').hidden = !debug;
+el('settings-link').textContent = debug ? 'Exit settings' : 'Settings';
 
 async function boot() {
   try {
@@ -289,6 +294,7 @@ async function boot() {
     arc = await startArc({
       mount: venue,
       display,
+      settingsMount: debug ? settingsMount : null,
       getSelection: () => ({ list, selected: current, motion }),
       onCurrent: showProject,
       onLoad: (project, slot) => { if (project === current) setLayer(slot.layer); },
