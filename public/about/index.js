@@ -35,7 +35,11 @@ function init() {
 
     // start splat viewer
     SplatViewer.startSplatViewer().catch((err) => {
-        console.log(err);
+        console.error(err);
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        status.textContent = `The 3D portrait couldn't load. ${err.message}`;
+        document.querySelector('#page-about-me-drawer').appendChild(status);
     });
 }
 

@@ -1,5 +1,6 @@
 import { vertexShaderSource, fragmentShaderSource } from "./shader.js";
 import { getProjectionMatrix, getViewMatrix, multiply4, invert4, rotate4, translate4, projectionMatrixFrom } from "./gsMath.js";
+import { readSplatResponse } from "./readSplatResponse.js";
 
 let camera = {
     id: 0,
@@ -50,12 +51,8 @@ async function startSplatViewer() {
         credentials: "omit", // include, *same-origin, omit
     });
     // console.log(req);
-    if (req.status != 200)
-        throw new Error(req.status + " Unable to load " + req.url);
-
     const rowLength = 3 * 4 + 3 * 4 + 4 + 4;
-    const reader = req.body.getReader();
-    let splatData = new Uint8Array(req.headers.get("content-length"));
+    let splatData = await readSplatResponse(req);
 
     const downsample =
         splatData.length / rowLength > 500000 ? 1 : 1 / devicePixelRatio;
@@ -74,6 +71,10 @@ async function startSplatViewer() {
     gl = canvas.getContext("webgl2", {
         antialias: false,
     });
+    if (!gl) {
+        worker.terminate();
+        throw new Error("This browser could not start WebGL 2. Try another browser to view the 3D portrait.");
+    }
 
     const vertexShader = gl.createShader(gl.VERTEX_SHADER);
     gl.shaderSource(vertexShader, vertexShaderSource);
@@ -300,7 +301,6 @@ async function startSplatViewer() {
             };
             fr.readAsText(file);
         } else {
-            stopLoading = true;
             fr.onload = () => {
                 splatData = new Uint8Array(fr.result);
                 console.log("Loaded", Math.floor(splatData.length / rowLength));
@@ -337,30 +337,10 @@ async function startSplatViewer() {
         // selectFile(e.dataTransfer.files[0]);
     });
 
-    let bytesRead = 0;
-    let lastVertexCount = -1;
-    let stopLoading = false;
-
-    while (true) {
-        const { done, value } = await reader.read();
-        if (done || stopLoading) break;
-
-        splatData.set(value, bytesRead);
-        bytesRead += value.length;
-
-        if (vertexCount > lastVertexCount) {
-            worker.postMessage({
-                buffer: splatData.buffer,
-                vertexCount: Math.floor(bytesRead / rowLength),
-            });
-            lastVertexCount = vertexCount;
-        }
-    }
-    if (!stopLoading)
-        worker.postMessage({
-            buffer: splatData.buffer,
-            vertexCount: Math.floor(bytesRead / rowLength),
-        });
+    worker.postMessage({
+        buffer: splatData.buffer,
+        vertexCount: splatData.length / rowLength,
+    });
 }
 
 export default {
