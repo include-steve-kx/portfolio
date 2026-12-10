@@ -124,9 +124,9 @@ function mediaMapping(folder, { layer, frame }, carousel) {
     ['gamma', 'Gamma', 0.4, 3, 0.01], ['flipX', 'Flip horizontally'], ['intensity', 'Intensity', 0, 4, 0.01],
     ['offset', 'Plane offset', -3, 3, 0.02], ['scale', 'Scale', 0.25, 1.5, 0.01],
   ], () => frame.applyMediaView());
-  if (layer.video) {
+  if (layer.video || layer.loadRecording) {
     folder.add({ toggle() {
-      layer.playVideo = layer.video.paused;
+      layer.playVideo = layer.video ? layer.video.paused : !(layer.playVideo ?? carousel.motion);
       carousel.setMotion(carousel.motion);
     } }, 'toggle').name('Play / pause video');
   }

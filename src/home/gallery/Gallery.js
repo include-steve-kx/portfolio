@@ -89,6 +89,14 @@ class GallerySlot {
   applyMediaView() {
     const view = this.mediaView;
     const texture = this.layer.texture;
+    const material = this.screen.material;
+    if (material.map !== texture) {
+      const keyed = this.layer.blackKey.value.x > 0;
+      material.map = texture;
+      material.transparent = keyed;
+      material.depthWrite = !keyed;
+      material.needsUpdate = true;
+    }
     const source = texture.image;
     const aspect = (source.videoWidth || source.naturalWidth || source.width) /
       (source.videoHeight || source.naturalHeight || source.height);

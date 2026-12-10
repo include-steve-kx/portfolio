@@ -109,12 +109,37 @@ export class Carousel {
     }
   }
 
+  _shouldPlay(slot) {
+    return !this.suspended && slot.entry === this.current && this.visible.has(slot)
+      && (slot.layer?.playVideo ?? this.motion);
+  }
+
   _syncVideo(slot) {
+    const play = this._shouldPlay(slot);
     const video = slot.layer?.video;
+    if (!play) slot.recording?.abort();
     if (!video) return;
-    if ((slot.layer.playVideo ?? this.motion) && !this.suspended && this.visible.has(slot)) {
-      if (video.paused) video.play().catch(() => {});
-    } else if (!video.paused) video.pause();
+    if (play && video.paused) video.play().catch(() => {});
+    else if (!play && !video.paused) video.pause();
+  }
+
+  _loadCenteredRecording() {
+    const slot = this.currentSlot;
+    const layer = slot?.layer;
+    if (!layer?.loadRecording || slot.recording || !this._shouldPlay(slot)) return;
+    // Browse on still frames until the destination is close enough to stay centered.
+    if (this.mode === 'drag' || !Number.isInteger(this.target) || Math.abs(this.pos - this.target) > 0.2) return;
+    const controller = slot.recording = new AbortController();
+    layer.activateRecording(controller.signal).then(() => {
+      if (slot.dead) return;
+      slot.frame.applyMediaView();
+      this._syncVideo(slot);
+      this.onLoad(slot.entry, slot);
+    }).catch(error => {
+      if (controller.signal.aborted) return;
+      layer.loadRecording = null;
+      console.warn(`${slot.entry.title}: showing the poster after a recording error.`, error);
+    }).finally(() => { slot.recording = null; });
   }
 
   /** Keep pos small (the mapping repeats every n projects, so this changes nothing on the display). */
@@ -146,6 +171,7 @@ export class Carousel {
   _dispose(s) {
     s.dead = true;
     s.abort.abort();
+    s.recording?.abort();
     s.frame.dispose();
     this.slots.delete(s.entry);
   }
@@ -183,6 +209,7 @@ export class Carousel {
       }
     }
     if (Math.round(this.pos) !== this.base) this._recentre();
+    this._loadCenteredRecording();
     let changed = this.pos !== this._lastPos;
     for (const slot of this.visible) {
       const layer = slot.layer;

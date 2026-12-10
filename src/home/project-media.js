@@ -57,14 +57,14 @@ export async function createProjectExhibit(entry, signal) {
       console.warn(entry.title + ': live scene could not load.', error);
     }
   }
-  let texture;
-  if (!entry.interactive && entry.video) {
-    try {
-      texture = await openVideo(base + entry.video, signal);
-    } catch {
-      signal.throwIfAborted();
-    }
+  const keyThreshold = keyedRecordings.has(entry.id) ? 0.029 : 0;
+  const loadRecording = !entry.interactive && entry.video ? signal => openVideo(base + entry.video, signal) : null;
+  try {
+    const poster = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
+    return new ExhibitMedia(poster, { keyThreshold, loadRecording });
+  } catch (error) {
+    if (!loadRecording) throw error;
+    signal.throwIfAborted();
+    return new ExhibitMedia(await loadRecording(signal), { keyThreshold });
   }
-  if (!texture) texture = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
-  return new ExhibitMedia(texture, keyedRecordings.has(entry.id) ? 0.029 : 0);
 }
