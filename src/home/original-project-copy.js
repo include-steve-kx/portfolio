@@ -9,7 +9,7 @@ export const originalProjectCopy = {
     title: "Buffer.js",
     subtitle: "A retro-inspired ASCII render engine, in pure JavaScript.",
     lead: "Feeling Nostalgic......",
-    description: "Use simple code to create motion graphics, as if they're rendered on an 80s monitor.\n\nComputer terminals and game consoles. How cool. I didn't know how exactly they work, but at least I made one that looks like 'em. Users can draw or use simple code to control motion graphics, as if they're rendered on an 80s monitor.",
+    description: "Use simple code to create motion graphics, as if they're rendered on an 80s monitor.",
   },
   clothSimulation: {
     title: "Interactive Cloth",

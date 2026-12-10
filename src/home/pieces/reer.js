@@ -8,14 +8,14 @@ import {
 import { points, points_fat } from '../../pages/reer/points.js';
 import { vsReerChairSource, fsReerChairSource } from '../../pages/reer/shaders.js';
 import { parabola, remap, remap01, remapCurveEaseIn1, remapCurveEaseOut2 } from '../../pages/reer/mathUtils.js';
-import { LiveScene } from '../halo/voxel/LiveScene.js';
+import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
 const LAYER_DELAY = 1 / 50;
 const toCurve = path => new THREE.CatmullRomCurve3(path.map(point => new THREE.Vector3().fromArray(point)), true);
 const samples = curve => curve.getSpacedPoints(divisionCount_init);
 const coordinates = paths => Float32Array.from(paths.flatMap(path => path.flatMap(point => point.toArray())));
 
-function pointCloud(original, glass) {
+function pointCloud(original) {
   const wide = coordinates(points_fat.map(path => samples(toCurve(path))));
   const narrow = coordinates(original);
   const geometry = new THREE.BufferGeometry();
@@ -40,8 +40,8 @@ function pointCloud(original, glass) {
     vertexShader: vsReerChairSource,
     fragmentShader: fsReerChairSource,
     transparent: true,
-    depthTest: !glass,
-    depthWrite: !glass,
+    depthTest: false,
+    depthWrite: false,
     uniforms,
   });
   const mesh = new THREE.Points(geometry, material);
@@ -136,10 +136,10 @@ function fragments(paths) {
   };
 }
 
-export function createReer(display) {
+export function createReer() {
   const curves = points.map(toCurve);
   const paths = curves.map(samples);
-  const cloud = pointCloud(paths, display === 'glass');
+  const cloud = pointCloud(paths);
   const print = printedLayers(curves);
   const explosion = fragments(paths);
   const chair = new THREE.Group();
@@ -148,7 +148,7 @@ export function createReer(display) {
   chair.add(cloud.mesh, print.mesh, explosion.mesh);
   chair.updateMatrixWorld(true);
   const bounds = cloud.mesh.geometry.boundingBox.clone().applyMatrix4(chair.matrixWorld);
-  const piece = new LiveScene(chair, { name: 'Reer', bounds, thickness: 1.6, gain: 1.2 });
+  const piece = new ExhibitModel(chair, { name: 'Reer', bounds });
   let progress = 0.04;
   let clock = 0;
   let automatic = true;
@@ -161,7 +161,11 @@ export function createReer(display) {
     piece.dirty = true;
   }
   piece.control = (action, value) => {
-    if (action === 'auto') automatic = !automatic;
+    if (action === 'nextPhase') {
+      const phases = [0.04, draw_full_mesh_start_percentage + 0.1, draw_explosion_start_percentage + 0.06];
+      const next = phases.find(phase => phase > progress + 0.001) ?? phases[0];
+      piece.control('phase', next * 100);
+    }
     if (action === 'phase') {
       automatic = false;
       progress = THREE.MathUtils.clamp(value / 100, 0, 1);

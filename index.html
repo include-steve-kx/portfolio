@@ -6,83 +6,47 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="Steve’s experiments in computational art, spatial interfaces, and games, in a room with curved glass and LED displays.">
+    <meta name="description" content="Steve’s experiments in computational art, spatial interfaces, and games.">
     <title>Welcome to Steve's World</title>
     <link rel="stylesheet" href="/src/home/style.css">
     <script type="module" src="/src/home/main.js"></script>
-    <noscript><style>.led-home, .skip-link { display: none; }</style></noscript>
+    <noscript><style>.gallery-home, .skip-link { display: none; }</style></noscript>
   </head>
   <body>
     <a class="skip-link" href="#project-intro">Skip to the project</a>
-    <main id="led-home" class="led-home" data-state="loading">
-      <div id="venue" class="venue" aria-hidden="true"></div>
-      <header class="home-header">
-        <div class="home-identity">
-          <h1>Hello there👋 I'm Steve</h1>
-          <p>I have a thing for moving pixels, as you can probably see.</p>
-          <nav id="home-filters" aria-label="Filter projects"></nav>
-        </div>
-        <nav class="site-links" aria-label="Portfolio navigation">
-          <div class="room-views" role="group" aria-label="Room display">
-            <a href="./" data-room-view="glass" aria-current="page">Glass</a>
-            <a href="./?display=led" data-room-view="led">LED</a>
-          </div>
+    <header class="home-header">
+      <h1 class="visually-hidden">Hello there👋 I'm Steve</h1>
+      <nav class="site-links" aria-label="Portfolio navigation">
+        <span id="debug-links" hidden>
           <a href="./lab/?view=grid">Browse grid</a>
           <a href="./evolution/">Histories</a>
-          <a href="./about/index.html">About Me</a>
-          <a id="settings-link" href="./?debug">Settings</a>
-        </nav>
-      </header>
-
-      <div class="stage-space">
-        <p id="room-status" role="status">Loading the room…</p>
-      </div>
-
+          <button type="button" id="motion-toggle" aria-pressed="true">Pause motion</button>
+          <a id="exit-settings" href="./">Exit settings</a>
+        </span>
+        <a href="./about/index.html">About Me</a>
+      </nav>
+    </header>
+    <main id="gallery-home" class="gallery-home" data-state="loading">
+      <div id="venue" class="venue"></div>
+      <p id="gallery-keys" class="visually-hidden">Scroll, swipe, or use the arrow keys to browse. Press Space to interact with the current exhibit or Enter to open its project page.</p>
       <div class="project-dock">
         <article class="project-intro" id="project-intro" tabindex="-1" aria-labelledby="project-title">
-          <h2 id="project-title">Vertical Transit — Elevator Simulator</h2>
+          <h2 id="project-title"><a id="project-link" href="./work/?project=vertical-transit">Vertical Transit — Elevator Simulator</a></h2>
           <p id="project-summary">Six elevators, fifteen floors, and a traffic model you can watch from inside the system.</p>
-          <details id="project-more" hidden>
-            <summary>About this project</summary>
-            <p id="project-lead" hidden></p>
-            <p id="project-description" hidden></p>
-            <p id="project-credit" hidden></p>
-          </details>
-          <div id="piece-controls" hidden>
-            <p id="piece-hint"></p>
-            <div id="piece-actions" role="group" aria-label="Interact with the project"></div>
-          </div>
-          <div class="project-links">
-            <a id="project-link" class="project-link" href="./work/?project=vertical-transit">View project <span aria-hidden="true">→</span></a>
-            <p id="project-state" role="status"></p>
-          </div>
+          <p id="project-lead" hidden></p>
+          <p id="project-description" hidden></p>
         </article>
-
-        <div class="project-browser" aria-label="Browse the room">
-          <div class="choose-project">
-            <label class="visually-hidden" for="project-select">Choose a project</label>
-            <select id="project-select" aria-label="Choose a project"></select>
-            <button type="button" id="motion-toggle" aria-pressed="true">Pause motion</button>
-          </div>
-          <div class="project-nav">
-            <div class="project-nav-buttons">
-              <button type="button" id="prev-project" aria-label="Previous project"><span class="project-arrow project-arrow--previous" aria-hidden="true"></span></button>
-              <span id="project-position" aria-live="polite">1 / 20</span>
-              <button type="button" id="next-project" aria-label="Next project"><span class="project-arrow" aria-hidden="true"></span></button>
-            </div>
-            <p id="browse-hint">Scroll or use the arrow keys.</p>
-          </div>
-        </div>
+        <output id="project-position" aria-label="Project position" aria-live="polite"></output>
       </div>
-
+      <p id="gallery-status" class="visually-hidden" role="status">Loading the gallery…</p>
       <section id="flat-projects" class="flat-projects" hidden aria-labelledby="flat-title">
         <h2 id="flat-title" tabindex="-1">Browse the projects</h2>
         <div id="flat-list"></div>
       </section>
-      <aside id="room-settings" aria-label="Room settings" hidden></aside>
-      <details id="room-diagnostics" hidden>
-        <summary>Room diagnostics</summary>
-        <output id="arc-debug" aria-live="off"></output>
+      <aside id="gallery-settings" aria-label="Gallery settings" hidden></aside>
+      <details id="gallery-diagnostics" hidden>
+        <summary>Gallery diagnostics</summary>
+        <output id="gallery-debug" aria-live="off"></output>
       </details>
     </main>
     <noscript>

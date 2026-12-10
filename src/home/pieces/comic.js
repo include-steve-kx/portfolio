@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { bendComicPages, vsComicBookSource, fsComicBookSource } from '../../pages/comicBook/shader.js';
 import { remapCurveEaseOut2 } from '../../mathUtils.js';
-import { LiveScene } from '../halo/voxel/LiveScene.js';
+import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
 const PAGE_COUNT = 10;
 
-export async function createComic(base, display) {
+export async function createComic(base) {
   const loader = new THREE.TextureLoader();
   const loaded = await Promise.allSettled(Array.from({ length: PAGE_COUNT * 2 }, (_, i) =>
     loader.loadAsync(base + 'comicBook/' + (i + 1) + '.jpg')));
@@ -40,9 +40,9 @@ export async function createComic(base, display) {
   // Shader bending can put pages on either side of the spine. The undeformed
   // vertices only occupy one side, so fit against the whole open book.
   const bounds = new THREE.Box3(new THREE.Vector3(-1.05, -0.58, -0.46), new THREE.Vector3(1.05, 0.8, 1.03));
-  const piece = new LiveScene(book, {
+  const piece = new ExhibitModel(book, {
     name: 'GLSL Comic Book', bounds,
-    offset: new THREE.Vector3(0, display === 'glass' ? -0.12 : 0, 1.0), thickness: 2.35, gain: 0.9,
+    offset: new THREE.Vector3(0, -0.12, 0),
   });
   let progress = 0;
   let goal = progress;

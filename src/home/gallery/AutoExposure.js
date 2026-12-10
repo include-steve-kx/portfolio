@@ -5,18 +5,15 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
  * AutoExposure - camera-style eye adaptation, as a composer pass right after the scene render.
  *
  * Metering: the linear HDR frame (before bloom and tone mapping, so the exposure itself never feeds back) is box-
- * averaged in two exact 8 x 8 stages (every pixel counts, so 1-px LED beads do not flicker in and out of the
- * samples) down to blocks of 64 x 64 px; those are stored as log2 luminance in 16 bits of an RGBA8 texel and read
+ * averaged in two exact 8 x 8 stages down to blocks of 64 x 64 px; those are stored as log2 luminance in 16 bits of an RGBA8 texel and read
  * back asynchronously, so the GPU never stalls. The blocks become one metering value in stops: a centre-weighted
- * average (the lattice sits in the middle of the frame) blended with the bright 95th percentile, so a large
+ * average (the exhibit sits in the middle of the frame) blended with the bright 95th percentile, so a large
  * blown-out area pulls the exposure down.
  *
- * Adaptation: compared with `ref` (-4.4 stops: the Halo content in the Start view, which looks right at the default
+ * Adaptation: compared with `ref` (-4.4 stops: the content in the Start view, which looks right at the default
  * exposure), the exposure is compensated by `strength` x the difference, within -maxDown .. +maxUp stops, and
  * glides there like a camera: quickly when the frame gets brighter (`fall` s), slowly when it gets darker (`rise`
  * s). Differences under `deadband` stops are ignored, so flickering video does not make the picture breathe.
- * Measured: the darkest catalog models meter about -8 (+3 EV, the limit), LEDs at brightness 150 about -1.9 (-2 EV,
- * the limit).
  * Exposure is renderer.toneMappingExposure = base * 2^ev, so `base` is what the exposure slider sets.
  */
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';

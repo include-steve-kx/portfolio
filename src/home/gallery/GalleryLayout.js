@@ -6,7 +6,7 @@ export function projectPitch(originalPitch, firstHalfWidth, secondHalfWidth) {
 }
 
 /** Five angular stops cover the three exhibited projects and the rail colors on both sides. */
-export class GlassLayout {
+export class GalleryLayout {
   constructor(originalPitch, estimateHalfWidth) {
     this.originalPitch = originalPitch;
     this.estimateHalfWidth = estimateHalfWidth;

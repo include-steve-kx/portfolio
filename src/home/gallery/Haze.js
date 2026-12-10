@@ -1,15 +1,14 @@
 import * as THREE from 'three';
 
 /**
- * Haze lit by the display.
+ * Haze lit by the exhibits.
  *
  * Every built-in material gets (through the fog chunks, so one global switch):
  *   colour = surface * T + fogColor * (1 - T) + inscatter
  *   T          = exp(-density * distance)                       (extinction, FogExp2.density used as sigma)
  *   inscatter  = sum over 4 light columns of the analytic single-scattering integral of a point light along the
  *                view ray: I / h * (atan((L - t0) / h) - atan(-t0 / h))   (h = ray-to-light distance, softened)
- * The 4 columns take their colour from the live LED frame (ContentLights' GPU reduction), so the haze glows
- * cyan when the halo is cyan, red when the content is red ... at 4 atan pairs per pixel, no ray marching.
+ * The four columns follow the interpolated project color using four analytic integrals per pixel.
  */
 export const HAZE = {
   uHazePos: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },

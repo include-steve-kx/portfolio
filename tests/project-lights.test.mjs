@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Scene, Vector3 } from 'three';
-import { ProjectLighting, projectLightIntensity } from '../src/home/halo/ProjectLighting.js';
+import { ProjectLighting, projectLightIntensity } from '../src/home/gallery/ProjectLighting.js';
 
 test('exhibit lights reach the configured endpoints and fade out at handoff', () => {
   assert.equal(projectLightIntensity(0, 9, 58), 58);

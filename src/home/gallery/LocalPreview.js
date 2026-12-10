@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { openVideo } from '../project-media.js';
-import { ModelLayer } from './voxel/ModelLayer.js';
-import { MediaLayer } from './voxel/MediaLayer.js';
+import { ExhibitModel } from './ExhibitModel.js';
+import { ExhibitMedia } from './ExhibitMedia.js';
 
 export const mediaTypes = 'image/*,video/*,.glb,.gltf';
 
@@ -13,7 +13,7 @@ export function fileKind(file) {
   return '';
 }
 
-export async function createFileLayer(file, signal) {
+export async function createFileExhibit(file, signal) {
   const kind = fileKind(file);
   signal.throwIfAborted();
   if (kind === 'model') {
@@ -23,7 +23,7 @@ export async function createFileLayer(file, signal) {
       throw new Error('Choose a self-contained GLB or glTF file.');
     });
     const gltf = await new GLTFLoader(manager).parseAsync(await file.arrayBuffer(), '');
-    const layer = new ModelLayer(gltf.scene, gltf.animations, { name: file.name, spin: 0.15 });
+    const layer = new ExhibitModel(gltf.scene, { name: file.name, spin: 0.15 }, gltf.animations);
     layer.kind = kind;
     return layer;
   }
@@ -31,30 +31,11 @@ export async function createFileLayer(file, signal) {
   const url = URL.createObjectURL(file);
   try {
     const texture = kind === 'video' ? await openVideo(url, signal) : await new THREE.TextureLoader().loadAsync(url);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const layer = new MediaLayer(texture, { name: file.name, mode: 'plane', depth: 0.12 });
-    layer.kind = kind;
+    const layer = new ExhibitMedia(texture);
     texture.addEventListener('dispose', () => URL.revokeObjectURL(url), { once: true });
     return layer;
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
-  }
-}
-
-export async function setDepthImage(file, layer) {
-  const url = URL.createObjectURL(file);
-  try {
-    const texture = await new THREE.TextureLoader().loadAsync(url);
-    if (layer._disposed) {
-      texture.dispose();
-      return;
-    }
-    layer.localDepthMap?.dispose();
-    layer.localDepthMap = layer.opts.depthMap = texture;
-    layer.opts.depthSource = 'map';
-    layer.apply();
-  } finally {
-    URL.revokeObjectURL(url);
   }
 }

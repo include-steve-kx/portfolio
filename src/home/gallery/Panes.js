@@ -180,7 +180,7 @@ function arcGeometry(radius, centreZ, span, bottom, top) {
 }
 
 /** Composite transmission from the existing color and depth buffers with two draws. */
-export class GlassTransmission extends Pass {
+export class PaneTransmission extends Pass {
   constructor(pane, camera) {
     super();
     this.camera = camera;
@@ -211,7 +211,7 @@ export class GlassTransmission extends Pass {
   dispose() { this.copy.material.dispose(); this.copy.dispose(); }
 }
 
-export class GlassSurface {
+export class PaneSurface {
   constructor(roughness, layout, lighting, span) {
     this.span = span;
     this.uniforms = {

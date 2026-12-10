@@ -1,19 +1,22 @@
 import * as THREE from 'three';
 import { blackKeyShader } from './media-key.js';
-import { GlassLayout } from './GlassLayout.js';
-import { GlassSurface, GlassTransmission } from './GlassSurface.js';
+import { GalleryLayout } from './GalleryLayout.js';
+import { PaneSurface, PaneTransmission } from './Panes.js';
 import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
 import { loadScreenPixels, screenPixelShader } from './ScreenPixels.js';
 
-class GlassSlot {
+class GallerySlot {
   constructor(gallery) {
     this.gallery = gallery;
     this.group = new THREE.Group();
     this.group.visible = false;
     this.size = gallery.size;
-    this.layers = [this];
-    this.enabled = true;
     this.layerIndex = -1;
+    this.inverse = new THREE.Matrix4();
+    this.localRay = new THREE.Ray();
+    this.point = new THREE.Vector3();
+    this.plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    this.box = new THREE.Box3();
     const { x, y, z } = this.size;
     this.camera = new THREE.OrthographicCamera(-x / 2, x / 2, y / 2, -y / 2, 0.05, z + 4);
     this.camera.position.z = z / 2 + 2;
@@ -24,12 +27,6 @@ class GlassSlot {
   add(layer) {
     this.layer = layer;
     if (layer.object) {
-      layer.opts.offset.z = 0;
-      layer.object.traverse(object => {
-        if (!object.material) return;
-        for (const material of [].concat(object.material)) material.fog = false;
-      });
-      layer.opts.fill = 1;
       this.refitModel();
       layer.updatePose(0);
       const { x, y, z } = layer.modelSize;
@@ -75,7 +72,6 @@ class GlassSlot {
 
   refitModel() {
     this.layer.fitToBox(this.gallery.artworkSize);
-    this.layer.dirty = true;
   }
 
   halfAngle() {
@@ -83,7 +79,7 @@ class GlassSlot {
     const { x, y, z } = this.corners.userData.halfSize;
     const layer = this.layer;
     if (layer.object) {
-      const scale = (Math.abs(layer.opts.spin) > 1e-4 ? layer.fitScaleSpin : layer.fitScale) * layer.opts.scale;
+      const scale = layer.baseScale;
       return Math.atan2(x * scale + Math.abs(layer.opts.offset.x), this.gallery.radius - z * scale - layer.opts.offset.z);
     }
     const depth = this.mediaView.orientation === 'floor' ? y : z + this.mediaView.offset;
@@ -144,7 +140,7 @@ class GlassSlot {
     this.group.updateMatrixWorld(true);
   }
 
-  render(renderer, dt) {
+  update(dt) {
     this.updated = this.layer.needsUpdate();
     if (this.updated && this.layer.object) this.layer.updatePose(dt);
     this.layer.dirty = false;
@@ -156,17 +152,26 @@ class GlassSlot {
 
   coordinates(ray) {
     if (!this.group.visible) return null;
-    const pose = this.mediaPivot || this.group;
-    const localRay = ray.clone().applyMatrix4(new THREE.Matrix4().copy(pose.matrixWorld).invert());
-    const point = localRay.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), new THREE.Vector3());
-    if (!point) return null;
-    if (this.screen) {
-      const { x, y } = this.screen.scale;
-      if (Math.abs(point.x) > x / 2 || Math.abs(point.y) > y / 2) return null;
+    const pose = this.mediaPivot || this.layer.pivot;
+    this.localRay.copy(ray).applyMatrix4(this.inverse.copy(pose.matrixWorld).invert());
+    let width, height, point;
+    if (this.screen || this.layer.faceScreen) {
+      ({ x: width, y: height } = this.screen ? this.screen.scale : this.layer.modelSize);
+      point = this.localRay.intersectPlane(this.plane, this.point);
+      if (!point || Math.abs(point.x) > width / 2 || Math.abs(point.y) > height / 2) return null;
+    } else {
+      const half = this.corners.userData.halfSize;
+      this.box.min.copy(half).negate();
+      this.box.max.copy(half);
+      point = this.localRay.intersectBox(this.box, this.point);
+      if (!point) return null;
+      width = 2 * half.x;
+      height = 2 * half.y;
     }
-    const x = 0.5 + point.x / this.size.x;
-    const y = 0.5 + point.y / this.size.y;
-    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y, ray } : null;
+    const x = 0.5 + point.x / width;
+    const y = 0.5 + point.y / height;
+    const distance = point.applyMatrix4(pose.matrixWorld).distanceTo(ray.origin);
+    return { x, y, distance, ray };
   }
 
   dispose() {
@@ -179,41 +184,41 @@ class GlassSlot {
   }
 }
 
-export class GlassGallery {
-  constructor(lattice, floorRoughness, lighting, camera) {
-    const { arc, flat } = lattice;
+export class Gallery {
+  constructor(floorRoughness, lighting, camera) {
     this.scene = new THREE.Scene();
-    this.scene.name = 'Glass exhibits';
+    this.scene.name = 'Exhibits';
     this.screenPixels = loadScreenPixels(import.meta.env.BASE_URL, () => this.refreshScreens());
-    this.size = flat.box.size.clone();
-    this.size.y *= 1.08;
-    this.centreY = flat.box.center.y + 0.25;
-    this.centreZ = -arc.cy;
-    this.radius = arc.r0 + this.size.z * 0.48;
+    this.size = new THREE.Vector3(19.35, 7.938, 7.35);
+    this.centreY = 4.55;
+    this.centreZ = 23.6;
+    this.radius = 29.528;
+    this.rearRadius = 34.7;
     this.visible = new Set();
     this.presented = [];
-    const span = arc.center * arc.dTheta * 1.15;
+    this.screenSpan = 1.2980769231;
+    const span = 0.7430769231;
+    this.exhibitSpan = span;
     const bottom = this.centreY - this.size.y / 2 - 0.35;
     const top = this.centreY + this.size.y / 2 + 0.35;
-    const front = arc.r0 - 1.05;
-    const rear = arc.r0 + this.size.z + 1.35;
+    const front = 24.95, rear = this.rearRadius;
     this.artworkSize = this.size.clone().multiplyScalar(0.96);
     this.artworkSize.z = 2 * Math.min(this.radius - front, rear - this.radius) - 0.11 * this.artworkSize.y;
-    const originalPitch = (arc.slotCols + arc.slotGap) * arc.dTheta;
-    this.layout = new GlassLayout(originalPitch, entry => {
+    const originalPitch = 0.7788461538;
+    this.layout = new GalleryLayout(originalPitch, entry => {
       const aspect = entry.interactive ? 1.1 : (entry.preview?.width / entry.preview?.height || 16 / 9);
       const width = Math.min(this.artworkSize.y * aspect, this.artworkSize.x);
       return Math.atan2(width * 0.55, this.radius - this.artworkSize.y * 0.13);
     });
-    this.glass = new GlassSurface(floorRoughness, this.layout, lighting, span);
-    this.surface = this.glass.uniforms;
+    this.panes = new PaneSurface(floorRoughness, this.layout, lighting, span);
+    this.surface = this.panes.uniforms;
     const frontBottom = bottom - 0.14, frontTop = top + 0.24;
     const rearBottom = bottom + 0.22, rearTop = top - 0.35;
-    this.transmission = new GlassTransmission(this.glass.pane(front, this.centreZ, frontBottom, frontTop, true), camera);
+    this.transmission = new PaneTransmission(this.panes.pane(front, this.centreZ, frontBottom, frontTop, true), camera);
     this.scene.add(
-      this.glass.pane(rear, this.centreZ, rearBottom, rearTop, false),
-      this.glass.rails(front - 0.018, this.centreZ, frontBottom, frontTop, true),
-      this.glass.rails(rear - 0.018, this.centreZ, rearBottom, rearTop, false),
+      this.panes.pane(rear, this.centreZ, rearBottom, rearTop, false),
+      this.panes.rails(front - 0.018, this.centreZ, frontBottom, frontTop, true),
+      this.panes.rails(rear - 0.018, this.centreZ, rearBottom, rearTop, false),
     );
 
     // Light the desk monitor's isolated view of the same meshes.
@@ -225,7 +230,7 @@ export class GlassGallery {
     this.scene.add(monitorFill, monitorKey);
   }
 
-  createSlot() { return new GlassSlot(this); }
+  createSlot() { return new GallerySlot(this); }
 
   refreshScreens() {
     for (const frame of this.visible) if (frame.mediaView) frame.layer.dirty = true;
@@ -251,19 +256,29 @@ export class GlassGallery {
     this.visible = shown;
   }
 
-  stripParts(lattice) {
-    const { arc, nx } = lattice;
-    const half = lattice.flat.nx / 2;
-    return this.presented.map(({ angle, slot }) => {
-      const centre = arc.center + angle / arc.dTheta + 0.5;
-      return { layers: slot.frame.layers, x0: (centre - half) / nx, x1: (centre + half) / nx };
-    });
+  stripParts() {
+    const span = this.screenSpan;
+    const exhibitHalfSpan = this.exhibitSpan / 2;
+    return this.presented.map(({ angle, slot }) => ({
+      frame: slot.frame,
+      x0: 0.5 + (angle - exhibitHalfSpan) / span,
+      x1: 0.5 + (angle + exhibitHalfSpan) / span,
+    }));
+  }
+
+  pick(ray) {
+    let nearest = null;
+    for (const { slot } of this.presented) {
+      const hit = slot.frame.coordinates(ray);
+      if (hit && (!nearest || hit.distance < nearest.uv.distance)) nearest = { slot, uv: hit };
+    }
+    return nearest;
   }
 
   dispose() {
     this.scene.removeFromParent();
     this.screenPixels.uRgbTexture.value.dispose();
     this.transmission.dispose();
-    this.glass.dispose();
+    this.panes.dispose();
   }
 }

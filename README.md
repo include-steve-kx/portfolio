@@ -2,9 +2,9 @@
 
 ## Run locally
 
-Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. It opens on Vertical Transit in the glass room. The Glass and LED links switch displays while keeping the current project. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer are live on both displays and the desk monitor.
+Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. The gallery opens on Vertical Transit. Scroll, swipe, or use the arrow keys to browse. Click an exhibit to open its project or interact with live work. The project title always opens its page. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer run live in the gallery and on the desk monitor.
 
-Open **Settings** in either room to tune the project mapping, camera, lighting, floor, and render quality. In Glass, use **Project lights** to set side and center intensity, **LED screen** to tune the original RGB tiles, and **Glass** to adjust refraction, texture, and the panel gaps. Switch to LED to adjust voxel depth, bead rendering, and export an RGB8 frame. Settings also accepts a dropped image, recording, or self-contained GLB or glTF as a local preview. **Restore original exhibit** returns to the project. The mapping and camera folders can copy their values as JSON.
+Add `?debug` or `?debug=` to open Gallery settings. Use **Project lights** to set side and center intensity, **RGB screen** to tune the original RGB tiles, and **Panes** to adjust refraction, texture, and panel gaps. Drop an image, recording, or self-contained GLB or glTF onto the page to preview it locally. **Restore original exhibit** returns to the project. The mapping and camera folders can copy their values as JSON.
 
 The layout lab at `/portfolio/lab/` compares the same 20 projects on a grid, carousel, and sphere. The nine additions are Vertical Transit, the new buffer.js experiments, Pond, Aer0lith, Fieldframe, Retarget Lab, Cyberia, Escher infinite 2, and LOOKOUT Aerial. Each has a case study with its own recording, screenshots, and diagram.
 

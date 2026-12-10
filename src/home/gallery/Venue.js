@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HAZE, hazeMaterial } from './Haze.js';
+import { hazeMaterial } from './Haze.js';
 
 /**
  * Polished-concrete reflection: the mirrored scene (rendered at reduced resolution, mipmapped), blurred by a
@@ -112,7 +112,7 @@ function cheapen(m) {
     emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, side: m.side });
 }
 
-export async function loadVenue(url, renderer, { roomWidth = 24 } = {}) {
+export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
   const gltf = await new GLTFLoader().loadAsync(url);
   const root = gltf.scene;
   root.updateMatrixWorld(true);
@@ -296,100 +296,4 @@ float ledLevel(vec2 l, float t) {
   mesh.onBeforeRender = (r) => { const t = r.getRenderTarget(); viewH.value = t ? t.height : r.getDrawingBufferSize(_v2).y; };
   mesh.material = hazeMaterial(m);
   return time;
-}
-
-/**
- * Lights that follow the content: the LED frame is reduced on the GPU to RX x RY regional averages, read back
- * asynchronously (no pipeline stall), and drives point lights placed inside the lattice. The hall, floor and the
- * figure's rim are lit by whatever the display shows. The same averages colour the haze (4 columns).
- */
-export class ContentLights {
-  constructor(scene, frame, { rx = 4, ry = 2, gain = 2500, beadGain = () => 1 } = {}) {
-    this.frame = frame;
-    this.rx = rx; this.ry = ry; this.gain = gain;
-    this.beadGain = beadGain;
-    this.hazeGlow = 3;
-    this.enabled = true;
-    const lat = frame.lat, box = lat.box;
-    // a point in the volume from fractions (across, up, front -> back): box, or along the arc
-    const at = (u, v, w, out) => (lat.arc
-      ? out.copy(lat.arc.point(u * (lat.nx - 1), w * (lat.ny - 1), v * (lat.nz - 1)))
-      : out.set(box.min.x + u * box.size.x, box.min.y + v * box.size.y, box.max.z - w * box.size.z));
-    this.lights = [];
-    for (let y = 0; y < ry; y++) for (let x = 0; x < rx; x++) {
-      const l = new THREE.PointLight(0xffffff, 0, 0, 2);
-      at((x + 0.5) / rx, (y + 0.5) / ry, 0.25, l.position);
-      scene.add(l);
-      this.lights.push(l);
-    }
-    for (let x = 0; x < 4; x++) {                // haze sources: 4 columns through the middle of the volume
-      at((x + 0.5) / 4, 0.5, 0.5, HAZE.uHazePos.value[x]);
-    }
-    HAZE.uHazeSoft.value = Math.max(box.size.y, box.size.z) * 0.35;
-    this.rt = new THREE.WebGLRenderTarget(rx * ry, 1, { depthBuffer: false });
-    this.mat = new THREE.ShaderMaterial({
-      uniforms: { uFrame: { value: frame.target.texture }, uGrid: frame.shared.uGrid, uCols: frame.shared.uCols,
-        uR: { value: new THREE.Vector2(rx, ry) } },
-      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: /* glsl */`
-        uniform sampler2D uFrame; uniform vec3 uGrid; uniform float uCols; uniform vec2 uR;
-        void main() {
-          int r = int(gl_FragCoord.x);
-          int rx = int(uR.x), ry = int(uR.y), nx = int(uGrid.x), ny = int(uGrid.y), nz = int(uGrid.z), cols = int(uCols);
-          int x0 = (r % rx) * nx / rx, x1 = ((r % rx) + 1) * nx / rx;
-          int k0 = (r / rx) * nz / ry, k1 = ((r / rx) + 1) * nz / ry;
-          vec3 acc = vec3(0.0); float n = 0.0;
-          for (int j = 0; j < 64; j += 2) { if (j >= ny) break;
-            for (int i = x0; i < x1; i += 2) for (int k = k0; k < k1; k += 2) {
-              acc += texelFetch(uFrame, ivec2((j % cols) * nx + i, (j / cols) * nz + k), 0).rgb; n += 1.0; } }
-          gl_FragColor = vec4(clamp(acc / max(n, 1.0) * 4.0, 0.0, 1.0), 1.0);   // x4 headroom for 8-bit readback
-        }`,
-    });
-    this.scene = new THREE.Scene();
-    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
-    this.quad.frustumCulled = false;
-    this.scene.add(this.quad);
-    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.buf = new Uint8Array(rx * ry * 4);
-    this.pending = false;
-    this.n = 0;
-    this.target = this.lights.map(() => new THREE.Color(0, 0, 0));
-    this.smooth = this.lights.map(() => new THREE.Color(0, 0, 0));
-  }
-
-  update(renderer) {
-    if (!this.enabled) { for (const l of this.lights) l.intensity = 0; HAZE.uHazeCol.value.forEach((v) => v.set(0, 0, 0)); return; }
-    this.n++;
-    if (!this.pending && this.n % 3 === 0) {
-      const prev = renderer.getRenderTarget();
-      renderer.setRenderTarget(this.rt);
-      renderer.render(this.scene, this.cam);
-      renderer.setRenderTarget(prev);
-      this.pending = true;
-      renderer.readRenderTargetPixelsAsync(this.rt, 0, 0, this.rx * this.ry, 1, this.buf).then(() => {
-        this.pending = false;
-        this.lights.forEach((l, i) => this.target[i].setRGB(this.buf[i * 4] / 1020, this.buf[i * 4 + 1] / 1020, this.buf[i * 4 + 2] / 1020));
-      }).catch(() => { this.pending = false; });
-    }
-    this.lights.forEach((l, i) => {
-      const t = this.target[i];
-      this.smooth[i].lerp(t, 0.25);
-      const s = this.smooth[i];
-      const lum = Math.max(s.r, s.g, s.b);
-      if (lum > 1e-5) l.color.setRGB(s.r / lum, s.g / lum, s.b / lum);
-      l.intensity = lum * this.gain;
-    });
-    // haze: column x = average of its regions, scaled like the beads (frame value x bead gain)
-    const k = 0.03 * this.hazeGlow * this.beadGain();
-    for (let x = 0; x < 4; x++) {
-      const v = HAZE.uHazeCol.value[x].set(0, 0, 0);
-      let n = 0;
-      for (let y = 0; y < this.ry; y++) for (let xx = 0; xx < this.rx; xx++) {
-        if (Math.floor(xx * 4 / this.rx) !== x) continue;
-        const s = this.smooth[y * this.rx + xx];
-        v.x += s.r; v.y += s.g; v.z += s.b; n++;
-      }
-      v.multiplyScalar(k / Math.max(n, 1));
-    }
-  }
 }

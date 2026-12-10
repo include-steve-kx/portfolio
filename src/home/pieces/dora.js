@@ -1,11 +1,10 @@
-import { Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { LiveScene } from '../halo/voxel/LiveScene.js';
+import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
-export async function createDora(base, display) {
+export async function createDora(base) {
   const { scene } = await new GLTFLoader().loadAsync(base + 'models/dora.glb');
-  const piece = new LiveScene(scene, {
-    name: "Dora's Firefly", yaw: -0.12, offset: new Vector3(0, 0, 0.35), thickness: 2.5, gain: 1.1,
+  const piece = new ExhibitModel(scene, {
+    name: "Dora's Firefly", yaw: -0.12,
   });
   let hovered = false;
   let enlarged = false;
@@ -18,7 +17,7 @@ export async function createDora(base, display) {
   };
   piece.control = () => { enlarged = !enlarged; };
   piece.advance = (dt, { centered, motion }) => {
-    const goal = centered && (hovered || enlarged) ? (display === 'glass' ? 1.10 : 1.06) : 1;
+    const goal = centered && (hovered || enlarged) ? 1.10 : 1;
     const nextScale = motion ? scale + (goal - scale) * (1 - Math.exp(-dt * 9)) : goal;
     const nextAngle = centered && motion ? angle + dt * 0.12 : angle;
     if (Math.abs(nextScale - scale) > 0.0001 || nextAngle !== angle) {

@@ -1,24 +1,15 @@
 import * as THREE from 'three';
-import { MediaLayer } from './halo/voxel/MediaLayer.js';
+import { ExhibitMedia } from './gallery/ExhibitMedia.js';
 
 const base = import.meta.env.BASE_URL;
 const liveFactories = {
-  dora: async display => (await import('./pieces/dora.js')).createDora(base, display),
-  clothSimulation: async display => (await import('./pieces/cloth.js')).createCloth(display),
-  comicBook: async display => (await import('./pieces/comic.js')).createComic(base, display),
-  reer: async display => (await import('./pieces/reer.js')).createReer(display),
+  dora: async () => (await import('./pieces/dora.js')).createDora(base),
+  clothSimulation: async () => (await import('./pieces/cloth.js')).createCloth(),
+  comicBook: async () => (await import('./pieces/comic.js')).createComic(base),
+  reer: async () => (await import('./pieces/reer.js')).createReer(),
 };
 
-const mapping = {
-  'vertical-transit': { mode: 'plane', depth: 0.045, thickness: 2.6, gamma: 1.08 },
-  'buffer-experiments': { mode: 'plane', depth: 0.16, thickness: 3 },
-  'fieldframe': { mode: 'plane', depth: 0.16, thickness: 3 },
-  'retarget-lab': { mode: 'plane', depth: 0.16, thickness: 3, intensity: 0.8 },
-  'lookout-aerial': { mode: 'plane', depth: 0.16, thickness: 3 },
-  aer0lith: { mode: 'extrude', falloff: 6, gamma: 0.84 },
-  bufferJS: { mode: 'extrude', falloff: 10, gamma: 0.66, keyThreshold: 0.029 },
-  warpedReality: { mode: 'relief', relief: 0.36, depth: 0.28, thickness: 2.4, keyThreshold: 0.029 },
-};
+const keyedRecordings = new Set(['bufferJS', 'warpedReality']);
 
 export function openVideo(url, signal) {
   return new Promise((resolve, reject) => {
@@ -57,15 +48,13 @@ export function openVideo(url, signal) {
   });
 }
 
-export async function createProjectLayer(entry, signal, display) {
-  let fallback = false;
+export async function createProjectExhibit(entry, signal) {
   if (entry.interactive) {
     try {
-      return await liveFactories[entry.id](display);
+      return await liveFactories[entry.id]();
     } catch (error) {
       signal.throwIfAborted();
       console.warn(entry.title + ': live scene could not load.', error);
-      fallback = true;
     }
   }
   let texture;
@@ -74,17 +63,8 @@ export async function createProjectLayer(entry, signal, display) {
       texture = await openVideo(base + entry.video, signal);
     } catch {
       signal.throwIfAborted();
-      fallback = true;
     }
   }
   if (!texture) texture = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const profile = mapping[entry.id];
-  const layer = new MediaLayer(texture, {
-    name: entry.title, fit: 'contain', falloff: 5, ...profile,
-    keyThreshold: texture.isVideoTexture ? profile?.keyThreshold || 0 : 0,
-  });
-  layer.kind = texture.isVideoTexture ? 'video' : 'image';
-  layer.fallback = fallback;
-  return layer;
+  return new ExhibitMedia(texture, keyedRecordings.has(entry.id) ? 0.029 : 0);
 }
