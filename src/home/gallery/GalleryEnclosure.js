@@ -11,7 +11,7 @@ export const galleryEnclosure = {
   rearRadius: radius + halfDepth,
   halfSpan: 1.24,
   bottom: 0.06,
-  top: 10.25,
+  top: 9.63,
 };
 
 // Dimensions of the baked Truss and Thread_Grid in venue.glb.

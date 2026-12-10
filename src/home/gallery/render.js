@@ -19,7 +19,7 @@ import { createProjectExhibit } from '../project-media.js';
 const venueUrl = import.meta.env.BASE_URL + 'gallery/venue.glb';
 const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
 const start = new THREE.Vector3(0.28, 7.808, 22.931);
-const pitch = THREE.MathUtils.degToRad(-10.84);
+const pitch = THREE.MathUtils.degToRad(-10);
 const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch), 0.968);
 const startFov = 39.76;
 const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
