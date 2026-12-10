@@ -31,7 +31,5 @@ export const categoryNames = {
   'computational-art': 'Computational Art',
   'spatial-interface': 'Spatial Interface',
   game: 'Game',
-  client: 'Client Work',
-  simulation: 'Simulation',
   'creative-tool': 'Creative Tool',
 };

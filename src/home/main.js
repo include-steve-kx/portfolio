@@ -39,7 +39,10 @@ function useRoute() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const selected = new Set((hash.get('category') || '').split(',').filter(category => categories.includes(category)));
   const project = galleryProjects.find(entry => entry.id === hash.get('project'));
-  if (project && selected.size) selected.add(project.category);
+  if (project && selected.size) {
+    if (categories.includes(project.category)) selected.add(project.category);
+    else selected.clear();
+  }
   applyFilters(selected, project || first);
 }
 

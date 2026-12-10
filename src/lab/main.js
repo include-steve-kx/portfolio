@@ -104,10 +104,14 @@ function createCard(project) {
   const description = document.createElement('p');
   description.className = 'project-description';
   description.textContent = project.description;
-  const type = document.createElement('span');
-  type.className = 'project-category';
-  type.textContent = categoryNames[project.category];
-  copy.append(title, description, type);
+  copy.append(title, description);
+  const categoryLabel = categoryNames[project.category];
+  if (categoryLabel) {
+    const type = document.createElement('span');
+    type.className = 'project-category';
+    type.textContent = categoryLabel;
+    copy.append(type);
+  }
   if (project.preview) {
     const recording = document.createElement('span');
     recording.className = 'project-recording';
