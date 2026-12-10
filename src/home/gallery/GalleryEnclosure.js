@@ -14,8 +14,9 @@ export const galleryEnclosure = {
   top: 9.63,
 };
 
-// Dimensions of the baked Truss and Thread_Grid in venue.glb.
+// Dimensions of the baked Truss, Thread_Grid and hoist housings in venue.glb.
 const originalRig = { front: 25.75, rear: 33.45, halfSpan: 17.05 / 26, bottom: 8.06 };
+const originalHousing = { bottom: 8.542, top: 8.902 };
 
 function reshape(object, remap) {
   object?.traverse(mesh => {
@@ -41,7 +42,6 @@ export function fitGalleryRig(root, roomWidth) {
   const { centreZ, frontRadius, rearRadius, halfSpan, top } = galleryEnclosure;
   const front = frontRadius + 0.24;
   const rear = rearRadius - 0.24;
-  const spine = (front + rear) / 2;
   const lift = top + 0.08 - originalRig.bottom;
   const halfRoom = roomWidth / 2 - 0.35;
 
@@ -73,9 +73,8 @@ export function fitGalleryRig(root, roomWidth) {
     });
   }
 
-  const mounts = [
-    [-1, rear, -6], [-1, front, 6], [0, spine, centreZ - spine], [1, front, 6], [1, rear, -6],
-  ];
+  // The center hoist hangs from Beam_0, close enough to read above the front truss.
+  const mounts = [[-1, rear, -6], [-1, front, 6], [0, centreZ, 0], [1, front, 6], [1, rear, -6]];
   mounts.forEach(([side, ring, beamZ], index) => {
     const hanger = root.getObjectByName(`Hoist_${index}`);
     if (!hanger) return;
@@ -83,11 +82,20 @@ export function fitGalleryRig(root, roomWidth) {
     const anchor = bounds.getCenter(new Vector3());
     const beamDepth = centreZ - beamZ;
     const beamX = side * Math.sqrt(Math.max(0, ring * ring - beamDepth * beamDepth));
-    const height = bounds.max.y - bounds.min.y;
+    const foot = bounds.min.y + lift;
+    const housingBottom = foot + 0.62;
+    const housingTop = housingBottom + 0.44;
+    const profileScale = 1.85;
     reshape(hanger, point => {
-      point.x += beamX - anchor.x;
-      point.y += lift * (bounds.max.y - point.y) / height;
-      point.z += beamZ - anchor.z;
+      point.x = beamX + (point.x - anchor.x) * profileScale;
+      point.z = beamZ + (point.z - anchor.z) * profileScale;
+      if (point.y <= originalHousing.bottom) {
+        point.y = MathUtils.mapLinear(point.y, bounds.min.y, originalHousing.bottom, foot, housingBottom);
+      } else if (point.y <= originalHousing.top) {
+        point.y = MathUtils.mapLinear(point.y, originalHousing.bottom, originalHousing.top, housingBottom, housingTop);
+      } else {
+        point.y = MathUtils.mapLinear(point.y, originalHousing.top, bounds.max.y, housingTop, bounds.max.y);
+      }
     });
   });
 }

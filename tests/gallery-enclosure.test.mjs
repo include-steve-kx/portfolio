@@ -11,11 +11,16 @@ function addRigPart(root, name, size, position) {
   return part;
 }
 
-test('top rigging clears the panes and shortened hangers still reach their beams', () => {
+test('the exposed hoist housings clear the truss and the cables still reach their beams', () => {
   const root = new Group();
   const front = addRigPart(root, 'Truss', [0.2, 0.34, 0.2], [0, 8.242, -2.15]);
   const grid = addRigPart(root, 'Thread_Grid', [0.2, 0.02, 0.2], [0, 8.07, -2.4]);
   const hanger = addRigPart(root, 'Hoist_1', [0.26, 4.428, 0.34], [-10.301, 10.336, 0]);
+  const center = new Group();
+  center.name = 'Hoist_2';
+  root.add(center);
+  const housing = addRigPart(center, 'Housing', [0.26, 0.36, 0.34], [0, 8.722, -6]);
+  addRigPart(center, 'Cable', [0.02, 4.428, 0.02], [0, 10.336, -6]);
   root.updateMatrixWorld(true);
   fitGalleryRig(root, 48);
 
@@ -26,6 +31,11 @@ test('top rigging clears the panes and shortened hangers still reach their beams
   assert.ok(hanging.min.y > top);
   assert.ok(Math.abs(hanging.max.y - 12.55) < 1e-5);
   assert.ok(Math.abs(hanging.getCenter(new Vector3()).z - 6) < 1e-5);
+  const casing = new Box3().setFromObject(housing);
+  assert.ok(casing.min.y > new Box3().setFromObject(front).max.y + 0.3);
+  assert.ok(casing.getSize(new Vector3()).x > 0.45);
+  assert.ok(Math.abs(casing.getCenter(new Vector3()).z) < 1e-5);
+  assert.ok(Math.abs(new Box3().setFromObject(center).max.y - 12.55) < 1e-5);
 });
 
 test('fragment travel eases smoothly before the enclosure edge', () => {

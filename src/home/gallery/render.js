@@ -19,7 +19,7 @@ import { createProjectExhibit } from '../project-media.js';
 const venueUrl = import.meta.env.BASE_URL + 'gallery/venue.glb';
 const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
 const start = new THREE.Vector3(0.28, 7.808, 22.931);
-const pitch = THREE.MathUtils.degToRad(-10);
+const pitch = THREE.MathUtils.degToRad(-8);
 const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch), 0.968);
 const startFov = 39.76;
 const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
@@ -163,6 +163,11 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
       if (view.fitPortrait && requiredFov > maxFov) {
         const halfWidth = Math.tan(THREE.MathUtils.degToRad(maxFov / 2)) * aspect;
         rig.position.copy(aim).lerp(start, halfWidthLimit / halfWidth);
+      }
+      if (aspect > 1 && height < 460) {
+        // Keep the center hoist above the text on short landscape viewports.
+        const shortViewPitch = THREE.MathUtils.degToRad(10 - rig.fov / 2);
+        cameraTarget.y = rig.position.y + (rig.position.z - cameraTarget.z) * Math.tan(shortViewPitch);
       }
       rig.position.x = cameraTarget.x = 0;
     }
