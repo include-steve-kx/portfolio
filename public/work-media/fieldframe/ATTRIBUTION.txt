@@ -1,0 +1,4 @@
+Native interface screenshots use a synthetic demo recording and simulated capture location.
+Map rendering: MapLibre Native. Map data: ©OpenStreetMap contributors. Cartography: OpenFreeMap.
+Weather values in the app come from Open-Meteo model data; these screenshots use a debug weather override.
+Earlier Apple Maps assets are explicitly marked historical; no source commit is inferred from a file date.

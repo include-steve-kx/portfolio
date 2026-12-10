@@ -1,0 +1,342 @@
+{
+  "project": "retarget-lab",
+  "syntheticDemo": true,
+  "attribution": [
+    "All images/videos use a fully generated synthetic test clip from scripts/make-demo.py.",
+    "Methods are ports/adaptations or independent implementations described in the project SOURCES.md; the comparison workflow is original project work.",
+    "Timings shown in the archived outputs describe that machine, clip and settings only."
+  ],
+  "assets": [
+    {
+      "id": "workspace-desktop",
+      "title": "The comparison workspace",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "workspace",
+      "sourceDimensions": [
+        1440,
+        1000
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Retarget Lab actual app/export artifacts",
+        "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "sourceCommitAtCapture": null,
+        "captureDate": "2026-11-27",
+        "fixture": "Locally generated six-second640×360@24fps clip;144frames; no external imagery",
+        "captureSettings": {
+          "outputHeight": 720,
+          "analysisWidth": 192,
+          "ratio": 0.67,
+          "method": "rectilinear",
+          "frameLabel": "010/144 0.42s"
+        },
+        "claimLimit": "Recorded UI timings are specific to the observed machine, frame and settings; not a cross-device benchmark."
+      },
+      "caption": "Actual archived desktop UI with the synthetic clip; rectilinear warp,67% width,720px output height,192px analysis. Source frame label10/144 at0.42s.",
+      "original": {
+        "path": "public/work-media/retarget-lab/original/workspace-desktop.png",
+        "url": "/work-media/retarget-lab/original/workspace-desktop.png",
+        "sha256": "7a5e46e856e604e238ad317e7e0511f55bab48641aba5d00f102cbd748ef0ac5",
+        "bytes": 268206,
+        "dimensions": [
+          1440,
+          1000
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/retarget-lab/workspace-desktop.jpg",
+        "url": "/work-media/retarget-lab/workspace-desktop.jpg",
+        "sha256": "2e36b793ffe85913b13d5112aa369c4f170a894091f390a531b02f6ad67b7cf9",
+        "bytes": 328965,
+        "dimensions": [
+          1800,
+          1250
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/retarget-lab/thumbs/workspace-desktop.jpg",
+        "url": "/work-media/retarget-lab/thumbs/workspace-desktop.jpg",
+        "sha256": "ab3d2787cc30d3a87b6c198ebb1707deb8bef79881a9c6635c110dd00a687b59",
+        "bytes": 12719,
+        "dimensions": [
+          288,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "a4ff97b933ad229297ae95575279d36d84f0ef4e88f3f38f8ae57b09cc30a80f",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "workspace-mobile",
+      "title": "The workspace on a small screen",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "workspace",
+      "sourceDimensions": [
+        390,
+        2814
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Retarget Lab actual app/export artifacts",
+        "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "sourceCommitAtCapture": null,
+        "captureDate": "2026-11-27",
+        "fixture": "Locally generated six-second640×360@24fps clip;144frames; no external imagery",
+        "captureSettings": null,
+        "claimLimit": "Recorded UI timings are specific to the observed machine, frame and settings; not a cross-device benchmark."
+      },
+      "caption": "The same app arranged for a narrow viewport, using the local synthetic video fixture. Read exact settings from the retained original screenshot.",
+      "original": {
+        "path": "public/work-media/retarget-lab/original/workspace-mobile.png",
+        "url": "/work-media/retarget-lab/original/workspace-mobile.png",
+        "sha256": "e272d3851e1a392f5bb43c0e5c507dc0cebeec222ee47505d8b6102b05095f2e",
+        "bytes": 237734,
+        "dimensions": [
+          390,
+          2814
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/retarget-lab/workspace-mobile.jpg",
+        "url": "/work-media/retarget-lab/workspace-mobile.jpg",
+        "sha256": "cb8f4409ef8980e7b3775c5517f9ded765d6e549c3093378c9643a2af8959875",
+        "bytes": 110013,
+        "dimensions": [
+          249,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/retarget-lab/thumbs/workspace-mobile.jpg",
+        "url": "/work-media/retarget-lab/thumbs/workspace-mobile.jpg",
+        "sha256": "d73899e23bb2c2c68f36e5573e292e00d2e7e6f44688e75979cc59d891f33508",
+        "bytes": 2671,
+        "dimensions": [
+          28,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "2af72529977fedd661f759bcbf0cda65e76e21165b24e105786efebe5e51bf65",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "method-gallery",
+      "title": "All methods in one gallery",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "method-comparison",
+      "sourceDimensions": [
+        1440,
+        2265
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Retarget Lab actual app/export artifacts",
+        "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "sourceCommitAtCapture": null,
+        "captureDate": "2026-11-27",
+        "fixture": "Locally generated six-second640×360@24fps clip;144frames; no external imagery",
+        "captureSettings": null,
+        "claimLimit": "Recorded UI timings are specific to the observed machine, frame and settings; not a cross-device benchmark."
+      },
+      "caption": "The app's actual synchronized output gallery for the synthetic clip. These are method variants from one source revision.",
+      "original": {
+        "path": "public/work-media/retarget-lab/original/method-gallery.png",
+        "url": "/work-media/retarget-lab/original/method-gallery.png",
+        "sha256": "ac22d7a951b830eb2106a1c475f12ebb7f0b5aaeaa43f563328cd7bb5ba60469",
+        "bytes": 1020014,
+        "dimensions": [
+          1440,
+          2265
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/retarget-lab/method-gallery.jpg",
+        "url": "/work-media/retarget-lab/method-gallery.jpg",
+        "sha256": "298af28c339054ff2a6d01eecbd896863c4f6f8d72f7e852fe3de16328f6b483",
+        "bytes": 475165,
+        "dimensions": [
+          1144,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/retarget-lab/thumbs/method-gallery.jpg",
+        "url": "/work-media/retarget-lab/thumbs/method-gallery.jpg",
+        "sha256": "c3bc83a70c8be8f8aaa8aff22c089b7c6645e41f69bebda0ba9dc3dfd347e382",
+        "bytes": 10002,
+        "dimensions": [
+          127,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "f0de6b5719c4e5958f95998e2af4f4c840dfd3e393f60a060959ad8b89145cae",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "method-comparison",
+      "title": "One timestamp, fifteen outputs",
+      "kind": "archived-actual-render-output",
+      "group": "method-comparison",
+      "sourceDimensions": [
+        1144,
+        1136
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Retarget Lab actual app/export artifacts",
+        "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "sourceCommitAtCapture": null,
+        "captureDate": "2026-11-27",
+        "fixture": "Locally generated six-second640×360@24fps clip;144frames; no external imagery",
+        "captureSettings": {
+          "timestampSeconds": 2,
+          "sourceFrame": 48,
+          "sourceFrameCount": 144,
+          "methods": 15
+        },
+        "claimLimit": "Recorded UI timings are specific to the observed machine, frame and settings; not a cross-device benchmark."
+      },
+      "caption": "A frame from the labeled comparison montage at2.00s,frame48/144 of the synthetic clip. Timing labels describe this recorded run and configuration.",
+      "original": {
+        "path": "public/work-media/retarget-lab/original/method-comparison.png",
+        "url": "/work-media/retarget-lab/original/method-comparison.png",
+        "sha256": "5e7d29d794bfa8811f4a073de443c3bd3c006e30d5ecc80788834fe962ae9bd0",
+        "bytes": 659098,
+        "dimensions": [
+          1144,
+          1136
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/retarget-lab/method-comparison.jpg",
+        "url": "/work-media/retarget-lab/method-comparison.jpg",
+        "sha256": "6009dba6de462a5e841c3a94fd51a176f0fbbe16ae583d654e77ba6e663b7486",
+        "bytes": 712208,
+        "dimensions": [
+          1800,
+          1787
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/retarget-lab/thumbs/method-comparison.jpg",
+        "url": "/work-media/retarget-lab/thumbs/method-comparison.jpg",
+        "sha256": "7e697e8c7307926dd545890cbce493c861e7861fb0a70e11f8075d4dd5660f30",
+        "bytes": 13725,
+        "dimensions": [
+          201,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "4a25b9e88aec6fe702ae026f2715f43d3d54debfd1b0dd977a5aba9cf4021a39",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "rectilinear-output",
+      "title": "An isolated rectilinear output",
+      "kind": "archived-actual-render-output",
+      "group": "output-detail",
+      "sourceDimensions": [
+        286,
+        240
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Retarget Lab actual app/export artifacts",
+        "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+        "sourceCommitAtCapture": null,
+        "captureDate": "2026-11-27",
+        "fixture": "Locally generated six-second640×360@24fps clip;144frames; no external imagery",
+        "captureSettings": {
+          "outputHeight": 240,
+          "analysisWidth": 128,
+          "method": "rectilinear"
+        },
+        "claimLimit": "Recorded UI timings are specific to the observed machine, frame and settings; not a cross-device benchmark."
+      },
+      "caption": "An archived output image from the earlier240px/128px-analysis verification configuration. It is a solver output, not a new UI release.",
+      "original": {
+        "path": "public/work-media/retarget-lab/original/rectilinear-output.png",
+        "url": "/work-media/retarget-lab/original/rectilinear-output.png",
+        "sha256": "72bb966fa37d415e7dce810db03032d99642efa0c6900ddad2b810aab5b42998",
+        "bytes": 35130,
+        "dimensions": [
+          286,
+          240
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/retarget-lab/rectilinear-output.jpg",
+        "url": "/work-media/retarget-lab/rectilinear-output.jpg",
+        "sha256": "a0234d6156f2b446e4c9e2c6abe1de3f0bc6c789e5b88cd596fb635592d7ddd4",
+        "bytes": 240334,
+        "dimensions": [
+          1800,
+          1510
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/retarget-lab/thumbs/rectilinear-output.jpg",
+        "url": "/work-media/retarget-lab/thumbs/rectilinear-output.jpg",
+        "sha256": "ef4283f83499a4f6f778e04d0d109d14d750b02617e9775e38643b15ea3713a7",
+        "bytes": 9761,
+        "dimensions": [
+          238,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "bba9ef6a4c64241d1f2d09cd10eb01a513302a82e670d6309d85dae9242e4274",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "method-comparison-video",
+      "kind": "archived-actual-render-video",
+      "syntheticDemo": true,
+      "caption": "Actual labeled fifteen-method montage rendered from the same synthetic clip; a method comparison, not an interface history.",
+      "video": {
+        "path": "public/work-media/retarget-lab/method-comparison-video.mp4",
+        "url": "/work-media/retarget-lab/method-comparison-video.mp4",
+        "sha256": "7e1222389be360f64263fb0d6dab2010f3ac0ea7143fd7c3d65254f0bfe26e3f",
+        "bytes": 13473181
+      },
+      "dimensions": [
+        1144,
+        1136
+      ],
+      "durationSeconds": 6.0,
+      "frameRate": "24/1",
+      "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+      "sourceGenerator": null,
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": null,
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "synthetic-source",
+      "kind": "synthetic-source-video",
+      "syntheticDemo": true,
+      "caption": "The fully generated source clip supplied by Retarget Lab, six seconds at24fps. Shapes, person, background and labels are drawn by scripts/make-demo.py.",
+      "video": {
+        "path": "public/work-media/retarget-lab/synthetic-source.mp4",
+        "url": "/work-media/retarget-lab/synthetic-source.mp4",
+        "sha256": "1922e02aad37dac6adce04d25e35b14a14c22c2186bd12bad633d643c97c74b3",
+        "bytes": 139093
+      },
+      "dimensions": [
+        640,
+        360
+      ],
+      "durationSeconds": 6.0,
+      "frameRate": "24/1",
+      "sourceRevision": "655a9b374679ec3b889cb996817fc61d3d833adb",
+      "sourceGenerator": "scripts/make-demo.py",
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": null,
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    }
+  ]
+}

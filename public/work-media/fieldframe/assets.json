@@ -1,0 +1,818 @@
+{
+  "project": "fieldframe",
+  "syntheticDemo": true,
+  "attribution": [
+    "Native interface screenshots use a synthetic demo recording and simulated capture location.",
+    "Map rendering: MapLibre Native. Map data: ©OpenStreetMap contributors. Cartography: OpenFreeMap.",
+    "Weather values in the app come from Open-Meteo model data; these screenshots use a debug weather override.",
+    "Earlier Apple Maps assets are explicitly marked historical; no source commit is inferred from a file date."
+  ],
+  "assets": [
+    {
+      "id": "portrait-minimap",
+      "title": "Portrait minimap",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287339.072,
+        "semanticAttachment": "01-portrait-minimap",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "The native camera and MapLibre minimap, shown with a synthetic camera image and demo location.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/portrait-minimap.png",
+        "url": "/work-media/fieldframe/original/portrait-minimap.png",
+        "sha256": "8aee82949b9d792460af34c133452549a516e0f49651af7426817c53da13059b",
+        "bytes": 2079777,
+        "dimensions": [
+          1124,
+          2436
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/portrait-minimap.jpg",
+        "url": "/work-media/fieldframe/portrait-minimap.jpg",
+        "sha256": "134701674412a1814771b3cfcc286f425c3431057c1d2e3911948c466389289c",
+        "bytes": 138276,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/portrait-minimap.jpg",
+        "url": "/work-media/fieldframe/thumbs/portrait-minimap.jpg",
+        "sha256": "35468316f1eb6ad5c4dbabbe23866cf651ccc8e02bb414d2eceab6c147f519ac",
+        "bytes": 3579,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "13ae8218c491abb8acb6e2f4ec72e3d6bb272499f227399923001146867409ad",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "portrait-split",
+      "title": "Portrait split",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287343.252,
+        "semanticAttachment": "02-portrait-split",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "The camera and map share the screen. This archived iPhone simulator capture uses a synthetic demo fixture.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/portrait-split.png",
+        "url": "/work-media/fieldframe/original/portrait-split.png",
+        "sha256": "4c06d3a0d78b08d88ea588f467ce3f8c7e08a34bb79a70bf36d8643e5a663fec",
+        "bytes": 1562545,
+        "dimensions": [
+          1124,
+          2436
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/portrait-split.jpg",
+        "url": "/work-media/fieldframe/portrait-split.jpg",
+        "sha256": "04628a6f6504d33eec83dd8b031f78750d6750da280d811f0ceeec520f663d5b",
+        "bytes": 147107,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/portrait-split.jpg",
+        "url": "/work-media/fieldframe/thumbs/portrait-split.jpg",
+        "sha256": "44bc4191779439ad109ca334c34101ae50ce7b7747cbd5151fce84ae5906b1da",
+        "bytes": 3882,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "d0945f2e6088c053d8f61fae0e9014268711c7715b287132a626624bfa9aff98",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "landscape-minimap",
+      "title": "Landscape minimap",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287345.576,
+        "semanticAttachment": "03-landscape-minimap",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "A compact MapLibre view beside the native capture controls, using the demo fixture.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/landscape-minimap.png",
+        "url": "/work-media/fieldframe/original/landscape-minimap.png",
+        "sha256": "61a34f906c32919380c21aa495aed1cb337f74c615c54221fc3d879b4b7a00c9",
+        "bytes": 2265721,
+        "dimensions": [
+          2436,
+          1124
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/landscape-minimap.jpg",
+        "url": "/work-media/fieldframe/landscape-minimap.jpg",
+        "sha256": "167cf99db13874e061700e1ca730ee1b35102f7bad1dc9e613d735a4155716bd",
+        "bytes": 185328,
+        "dimensions": [
+          1800,
+          830
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/landscape-minimap.jpg",
+        "url": "/work-media/fieldframe/thumbs/landscape-minimap.jpg",
+        "sha256": "ef5c95954e3837a6b6ba5a3c706c4df340bba17e906db798ca7301450b3ac354",
+        "bytes": 5209,
+        "dimensions": [
+          320,
+          148
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "0e88762d049c32556fe79f670ca9391e84360f6cfa7376a85b94ede92d3b696d",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "landscape-split",
+      "title": "Landscape split",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287346.722,
+        "semanticAttachment": "04-landscape-split",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "The same native camera/map layout family in landscape. Synthetic demo image and location.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/landscape-split.png",
+        "url": "/work-media/fieldframe/original/landscape-split.png",
+        "sha256": "df44cbf2fc0f2da9045c8e990b465da86f4ec0df76f92435492684179700750b",
+        "bytes": 1638732,
+        "dimensions": [
+          2436,
+          1124
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/landscape-split.jpg",
+        "url": "/work-media/fieldframe/landscape-split.jpg",
+        "sha256": "ca903b66cad1692bdafd3bb0eebaccd190d1845f6da1cbcf5391c3e40d504304",
+        "bytes": 149991,
+        "dimensions": [
+          1800,
+          830
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/landscape-split.jpg",
+        "url": "/work-media/fieldframe/thumbs/landscape-split.jpg",
+        "sha256": "f3e972c5f2a1fcdaea28e7ae48b056b56d9a691f1a62379123bd841057033b27",
+        "bytes": 7377,
+        "dimensions": [
+          320,
+          148
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "85397a0a9dcc664e45e9ece1e587662a3b8045d8a60e3d35c8d080c33a8d9e7a",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "playback-split",
+      "title": "Synchronized playback",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287376.628,
+        "semanticAttachment": "10-playback-split",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "Video, position, orientation and recorded weather share a playback clock. This is a synthetic twelve-second clip.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/playback-split.png",
+        "url": "/work-media/fieldframe/original/playback-split.png",
+        "sha256": "338be7e508495f4057c21ff45af8d9c2b2018ca4ce7c45e189f218c6461a1e6d",
+        "bytes": 669408,
+        "dimensions": [
+          1124,
+          2436
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/playback-split.jpg",
+        "url": "/work-media/fieldframe/playback-split.jpg",
+        "sha256": "1c705e9c924ef485fe22613e945d78cafb0756c436d503586221aa699ccf892c",
+        "bytes": 189932,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/playback-split.jpg",
+        "url": "/work-media/fieldframe/thumbs/playback-split.jpg",
+        "sha256": "e9ca0bc36738b476e8ac18fe63e5b65f8fd1f921471cf23e93c3d3a612f2a511",
+        "bytes": 4728,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "b7f6b0cc058a1072a042d302313a859f317991463db026778e31c27f2b2386c3",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "playback-gps-gap",
+      "title": "A visible GPS gap",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287373.032,
+        "semanticAttachment": "07b-playback-gps-gap-split",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "The demo playback shows an estimated position and its ±14 m uncertainty during a simulated GPS gap.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/playback-gps-gap.png",
+        "url": "/work-media/fieldframe/original/playback-gps-gap.png",
+        "sha256": "e482cbd1990b4ab0f775c6e0d749ad08a36670db0385c505f5ee509f8bea8453",
+        "bytes": 633009,
+        "dimensions": [
+          1124,
+          2436
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/playback-gps-gap.jpg",
+        "url": "/work-media/fieldframe/playback-gps-gap.jpg",
+        "sha256": "9318d3b0bd592f5cecf1c2a50f11ce7d2b23ef3b6d95cd8cc86282364bd83be7",
+        "bytes": 181932,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/playback-gps-gap.jpg",
+        "url": "/work-media/fieldframe/thumbs/playback-gps-gap.jpg",
+        "sha256": "081de50a743c7613f18cf9d40c5e30dc43122416e1405c6864084d2dfe7e8074",
+        "bytes": 4700,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "8a0ffa920211099ed1e6ad5e4d9706f6a3b158bff1202d4d6026627a747169e5",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "playback-route",
+      "title": "Traveled and upcoming route",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "maplibre-layout-playback",
+      "sourceDimensions": [
+        1124,
+        2436
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre final native simulator screenshots",
+        "captureDate": "2026-09-24",
+        "timestampUnix": 1790287369.742,
+        "semanticAttachment": "06-playback-traveled-upcoming",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "The test manifest records capture time and semantic attachment, but does not embed the source commit.",
+        "platform": "iPhone 13 mini simulator / iOS18.2"
+      },
+      "caption": "A recorded demo route distinguishes traveled and upcoming portions as the playhead moves.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/playback-route.png",
+        "url": "/work-media/fieldframe/original/playback-route.png",
+        "sha256": "575fdd14fee806fbbb43f9f835ce1c0e89400834fc8b79838e8b6b7553907545",
+        "bytes": 577930,
+        "dimensions": [
+          1124,
+          2436
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/playback-route.jpg",
+        "url": "/work-media/fieldframe/playback-route.jpg",
+        "sha256": "4d101cf7e2d6342fb73a3f5c171354caa05d9ac588f30cd252fc42845ddb95f8",
+        "bytes": 163922,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/playback-route.jpg",
+        "url": "/work-media/fieldframe/thumbs/playback-route.jpg",
+        "sha256": "9b4d20797a97f712e5a690eecec9e8771853bbccf5e488713e8b72eb682b7527",
+        "bytes": 4625,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "327f951d380bfeeb40b6c4d38a1e3cdac59cf9151bbaa52b918a2c4532dc6b86",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-clear",
+      "title": "Weather: clear",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The clear weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-clear.png",
+        "url": "/work-media/fieldframe/original/weather-clear.png",
+        "sha256": "9f42ad0ceb10f059f57d2d4b22705f6bd03d0a028868bc212284fc81bb391334",
+        "bytes": 2275040,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-clear.jpg",
+        "url": "/work-media/fieldframe/weather-clear.jpg",
+        "sha256": "06096980189f6fdcc7cecb6f8d35bdd4e4a151db9f1cd48991089e3cd6f2badd",
+        "bytes": 134437,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-clear.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-clear.jpg",
+        "sha256": "04e3b30ef88c4ccbd29de0d17da55889d7f262b6cd0e5bd341d93ac29034f4a5",
+        "bytes": 3559,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "c3625df63c96a9d9c8fe780a071a8deba24d8e97b1118e46531c62199eea3717",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-cloud",
+      "title": "Weather: cloud",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The cloud weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-cloud.png",
+        "url": "/work-media/fieldframe/original/weather-cloud.png",
+        "sha256": "071cab00cadb9406ca55564643788a2c177e9dedab8a0f27c9619c809230028b",
+        "bytes": 2368735,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-cloud.jpg",
+        "url": "/work-media/fieldframe/weather-cloud.jpg",
+        "sha256": "0d22be4b2dbd32c5373c547ec4d30c5f0cebbae041d43583b6a08582e8eca889",
+        "bytes": 135158,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-cloud.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-cloud.jpg",
+        "sha256": "5cb7601ee90223a6ac00c7809fbec176e5dc4d2731cfd430de971e86a94d165c",
+        "bytes": 3570,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "49af7f13fcd9f95a280ea21d986d0f13f22455d6e4cf8d58a232397c09a88bf0",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-fog",
+      "title": "Weather: fog",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The fog weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-fog.png",
+        "url": "/work-media/fieldframe/original/weather-fog.png",
+        "sha256": "9d8811746b78e02a3c9dc3e9828d463ab3f7eaa997796b0d084ff37b106ab569",
+        "bytes": 2364522,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-fog.jpg",
+        "url": "/work-media/fieldframe/weather-fog.jpg",
+        "sha256": "86a99f747137e2aa38b8bd614608bce766318fd86dc12dbc217f6ac70488ce8e",
+        "bytes": 133708,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-fog.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-fog.jpg",
+        "sha256": "8ac03a8590d6979fc77ad78f292840fef498ab77a5d3128c6ca225cc5ebb6ee7",
+        "bytes": 3548,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "47f02bc9da0c43b817ba40d07b2d832aef3fc9bd56ba2dc1f61c3d480cc51b02",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-rain",
+      "title": "Weather: rain",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The rain weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-rain.png",
+        "url": "/work-media/fieldframe/original/weather-rain.png",
+        "sha256": "46dba64c8c850e68319381b1efcb1edd9a82de5c67082d79d0c09533cd2b5a2f",
+        "bytes": 2275675,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-rain.jpg",
+        "url": "/work-media/fieldframe/weather-rain.jpg",
+        "sha256": "3931b7ff1eff86646247458adcdb5c31f172ae94c5b647d26da3f3ad4042e143",
+        "bytes": 135411,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-rain.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-rain.jpg",
+        "sha256": "e9ca5d8e5e466d21e99c7bee814cefed7eb4d764e220e62f019949fb738296c8",
+        "bytes": 3555,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "05a80aabb9692dae4fd2c840b11984b1e5a296548ebf4bced8680209cc467f86",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-snow",
+      "title": "Weather: snow",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The snow weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-snow.png",
+        "url": "/work-media/fieldframe/original/weather-snow.png",
+        "sha256": "83a99b705a143bea2497247fa815f361ad07ca3ce70114be2b65d25d5b7f8d67",
+        "bytes": 2263090,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-snow.jpg",
+        "url": "/work-media/fieldframe/weather-snow.jpg",
+        "sha256": "6ab64ebc341897f3d8e84884c185fd012f454907ff5e139f65c6b00a68791bc3",
+        "bytes": 133339,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-snow.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-snow.jpg",
+        "sha256": "814b99e230a3d892ee4a2d7fe878ebcbc6c743fde663872446630e4593794c2f",
+        "bytes": 3560,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "da3e45517d6e4004d625cb84b99f1947ae6304b45719a69418138bcdf1a5644d",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "weather-thunder",
+      "title": "Weather: thunder",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "weather-feature-states",
+      "sourceDimensions": [
+        1080,
+        2340
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "MapLibre weather effects native simulator screenshots",
+        "captureDate": "2026-09-29",
+        "sourceCommitAtCapture": null,
+        "sourceCommitNote": "Current source commit c45009d implements this visual family; exact capture commit is not embedded in the image.",
+        "platform": "iPhone 13 mini simulator / iOS18.2",
+        "fixture": "Debug demo + WMO weather override",
+        "history": "Six feature states from one interface family, not six releases."
+      },
+      "caption": "The thunder weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/weather-thunder.png",
+        "url": "/work-media/fieldframe/original/weather-thunder.png",
+        "sha256": "9a8f3541eaf0fdb2d64a650bb25adc2bb6466c0d6c54e8f91cf100bc9fcaea14",
+        "bytes": 2442192,
+        "dimensions": [
+          1080,
+          2340
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/weather-thunder.jpg",
+        "url": "/work-media/fieldframe/weather-thunder.jpg",
+        "sha256": "980c378544d2fb6e405aaf26daf69fd833877ec5c93eeba152d30ffe5679a5b3",
+        "bytes": 136178,
+        "dimensions": [
+          830,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/weather-thunder.jpg",
+        "url": "/work-media/fieldframe/thumbs/weather-thunder.jpg",
+        "sha256": "5f02df02962d5d8e7d32703c4ec12295f1cf1bd122ab680f0e521f9aa3c75132",
+        "bytes": 3530,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "12fe316f6e938fc64c5ea446cc948b23a095b171f96423045f74b5d7133b10c1",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "historical-apple-maps-split",
+      "title": "Historical Apple Maps Split",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "historical-apple-maps",
+      "sourceDimensions": [
+        1206,
+        2622
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Earlier Apple Maps native interface",
+        "captureDate": "2026-09-23",
+        "dateBasis": "Existing artifact family and source validation notes; no commit in image.",
+        "sourceCommitAtCapture": null,
+        "history": "Earlier actual screenshot; independent camera/map state, not a matched temporal comparison."
+      },
+      "caption": "An earlier Apple Maps interface snapshot, preserved as a historical reference. Synthetic demo fixture; captured before the MapLibre migration.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/historical-apple-maps-split.png",
+        "url": "/work-media/fieldframe/original/historical-apple-maps-split.png",
+        "sha256": "606f865cf4aa00fb8426da08bbb1bec4793f1e44f4a97faf149aa41b55730afe",
+        "bytes": 947408,
+        "dimensions": [
+          1206,
+          2622
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/historical-apple-maps-split.jpg",
+        "url": "/work-media/fieldframe/historical-apple-maps-split.jpg",
+        "sha256": "3654f07f1c23535b3ae6f4e8f3cebe8cbb5ec6c49c2cc3be7547748fc79c8240",
+        "bytes": 238364,
+        "dimensions": [
+          828,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/historical-apple-maps-split.jpg",
+        "url": "/work-media/fieldframe/thumbs/historical-apple-maps-split.jpg",
+        "sha256": "1734e2fad3547b053d3bccdaae1d90e902f1ea8038e1a76e1c6aa0c2adc32a6a",
+        "bytes": 4896,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "27e6617833fa83521b31d82c20841c66e55e36d577aa73209b01d04fc3ffefa9",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    },
+    {
+      "id": "historical-apple-maps-gap",
+      "title": "Historical Apple Maps Gap",
+      "kind": "archived-actual-interface-screenshot",
+      "group": "historical-apple-maps",
+      "sourceDimensions": [
+        1206,
+        2622
+      ],
+      "syntheticDemo": true,
+      "provenance": {
+        "family": "Earlier Apple Maps native interface",
+        "captureDate": "2026-09-23",
+        "dateBasis": "Existing artifact family and source validation notes; no commit in image.",
+        "sourceCommitAtCapture": null,
+        "history": "Earlier actual screenshot; independent camera/map state, not a matched temporal comparison."
+      },
+      "caption": "An earlier Apple Maps interface snapshot, preserved as a historical reference. Synthetic demo fixture; captured before the MapLibre migration.",
+      "original": {
+        "path": "public/work-media/fieldframe/original/historical-apple-maps-gap.png",
+        "url": "/work-media/fieldframe/original/historical-apple-maps-gap.png",
+        "sha256": "0fe4b6535bf071653642ed6ba4a69e3b60e9717d355188db1ebf99e96c151a82",
+        "bytes": 271275,
+        "dimensions": [
+          1206,
+          2622
+        ]
+      },
+      "preview": {
+        "path": "public/work-media/fieldframe/historical-apple-maps-gap.jpg",
+        "url": "/work-media/fieldframe/historical-apple-maps-gap.jpg",
+        "sha256": "18ed3d5e74dd0db4ba91e12e4694e8e623df940c37720abc4565ad5f1ec985e9",
+        "bytes": 140604,
+        "dimensions": [
+          828,
+          1800
+        ]
+      },
+      "thumbnail": {
+        "path": "public/work-media/fieldframe/thumbs/historical-apple-maps-gap.jpg",
+        "url": "/work-media/fieldframe/thumbs/historical-apple-maps-gap.jpg",
+        "sha256": "ec8f18ccf166f79ddcff351deadfdad6886e67972634d8ec8f5c63abdaee69de",
+        "bytes": 4031,
+        "dimensions": [
+          92,
+          200
+        ]
+      },
+      "derivativeOperation": "Proportional resize/format conversion only; display thumbnails honor source EXIF orientation. No crop, retouch, or generated pixels.",
+      "sourceBytesSha256": "56652534b41486b2ee908873af6c8ab7c30fdbaaedb72e8bfe0200b484bda3a3",
+      "metadataOperation": "Source/origin annotation added to distributable copies. Source repository files stay unchanged; sourceBytesSha256 identifies the source before annotation."
+    }
+  ]
+}
