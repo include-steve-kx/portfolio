@@ -101,7 +101,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
   }, {
     createSlotFrame: () => gallery.createSlot(),
-    onCurrent, onLoad, onError, spring: 9, preload: compact ? 1 : 2, keep: compact ? 2 : 3, motion,
+    onCurrent, onLoad, onError, preload: compact ? 1 : 2, keep: compact ? 2 : 3, motion,
   });
   const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
@@ -235,7 +235,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     try {
       updateCamera(dt);
       renderer.info.reset();
-      const changed = carousel.update(dt);
+      const changed = carousel.update(dt, elapsed);
       gallery.present(carousel, camera, dt);
       pointer.refresh();
       lighting.update(carousel.list, carousel.pos, dt);

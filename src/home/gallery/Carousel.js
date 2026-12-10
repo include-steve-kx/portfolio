@@ -3,7 +3,7 @@ const mod = (a, n) => ((a % n) + n) % n;
 
 export class Carousel {
   constructor(playlist, createExhibit, { createSlotFrame,
-    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 9, motion = true } = {}) {
+    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true } = {}) {
     Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame,
       onCurrent, onLoad, onError, preload, keep, spring });
     this.slots = new Map();                            // entry -> { entry, frame, layer, error, dead }
@@ -170,11 +170,13 @@ export class Carousel {
   }
 
   /** Advance each visible exhibit at most once and report changes to the monitor. */
-  update(dt) {
+  update(dt, elapsed = dt) {
     if (this.mode === 'settle') {                      // critically damped spring, solved exactly
-      const w = this.w, x0 = this.pos - this.target, B = this.vel + w * x0, e = Math.exp(-w * dt);
-      this.pos = this.target + (x0 + B * dt) * e;
-      this.vel = (B - w * (x0 + B * dt)) * e;
+      // Keep the spring on real time even when an artwork frame takes longer to render.
+      const w = this.w, x0 = this.pos - this.target, B = this.vel + w * x0, e = Math.exp(-w * elapsed);
+      const displacement = x0 + B * elapsed;
+      this.pos = this.target + displacement * e;
+      this.vel = (B - w * displacement) * e;
       if (Number.isInteger(this.target) && Math.abs(this.pos - this.target) < 5e-4 && Math.abs(this.vel) < 5e-3) {
         this.pos = this.target; this.vel = 0; this.mode = 'idle';
         this._normalize();

@@ -14,7 +14,7 @@
  * finger ends the drag where it is. Mouse drags never scroll.
  */
 export class ScrollGestures {
-  constructor(dom, car, { wheelPx = 520, gap = 220, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
+  constructor(dom, car, { wheelPx = 420, gap = 220, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
     Object.assign(this, { dom, car, wheelPx, gap, idle, notchPx, notchMs });
     this.w = { last: -1e9, engaged: false, peak: 0, prev: 0, falling: 0, anchor: 0, moved: 0, dir: 0, timer: 0,
       notched: false, lastNotch: -1e9 };
@@ -48,7 +48,8 @@ export class ScrollGestures {
     w.dir = Math.sign(d);
     if (!w.notched) w.moved += d / this.wheelPx;
     else if (now - w.lastNotch >= this.notchMs) { w.moved += w.dir; w.lastNotch = now; }
-    this.car.follow(w.anchor + w.moved, w.notched ? 11 : 16);
+    if (w.notched) this.car.settleTo(w.anchor + w.moved);
+    else this.car.follow(w.anchor + w.moved);
     clearTimeout(w.timer);
     if (w.falling >= 4 && a < w.peak * 0.35) this._endWheel();     // decaying: the finger has left the trackpad
     else w.timer = setTimeout(() => this._endWheel(), this.idle);
@@ -59,7 +60,7 @@ export class ScrollGestures {
     clearTimeout(w.timer);
     if (!w.engaged) return;
     w.engaged = false;
-    this.car.release({ anchor: w.anchor, goal: w.anchor + w.moved, dir: w.dir });
+    if (!w.notched) this.car.release({ anchor: w.anchor, goal: w.anchor + w.moved, dir: w.dir });
   }
 
   _listen() {
