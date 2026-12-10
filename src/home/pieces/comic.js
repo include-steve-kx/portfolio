@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { vsComicBookSource, fsComicBookSource } from '../../pages/comicBook/shader.js';
+import { bendComicPages, vsComicBookSource, fsComicBookSource } from '../../pages/comicBook/shader.js';
+import { remapCurveEaseOut2 } from '../../mathUtils.js';
 import { LiveScene } from '../halo/voxel/LiveScene.js';
 
 const PAGE_COUNT = 10;
-const FLIP_WIDTH = 27;
 
 export async function createComic(base, display) {
   const loader = new THREE.TextureLoader();
@@ -20,7 +20,7 @@ export async function createComic(base, display) {
   const pages = new THREE.Group();
   pages.rotation.x = Math.PI / 3;
   book.add(pages);
-  const segments = 16;
+  const segments = 10;
   const geometry = new THREE.BoxGeometry(1, 0.01, 1.3, segments, 2, 2).translate(0.5, 0, 0);
   for (let i = 0; i < PAGE_COUNT; i++) {
     const uniforms = {
@@ -44,21 +44,14 @@ export async function createComic(base, display) {
     name: 'GLSL Comic Book', bounds, fill: display === 'glass' ? 0.85 : 0.95,
     offset: new THREE.Vector3(0, display === 'glass' ? -0.35 : 0, 1.0), thickness: 2.35, gain: 0.9,
   });
-  let progress = 48;
+  let progress = 0;
   let goal = progress;
   let direction = 1;
   let automatic = true;
 
   function pose() {
-    pages.children.forEach((page, index) => {
-      const phase = -FLIP_WIDTH + (100 / PAGE_COUNT) * (index + 1);
-      const t = THREE.MathUtils.smoothstep(THREE.MathUtils.lerp(-FLIP_WIDTH, 100 + FLIP_WIDTH, progress / 100),
-        phase, phase + 2 * FLIP_WIDTH);
-      const uniforms = page.material.uniforms;
-      uniforms.rotateAngle.value = Math.PI * t;
-      uniforms.bendAngle.value = Math.PI * 0.5 * Math.sin(Math.PI * t);
-      uniforms.uDirection.value = direction > 0 ? 0 : 1;
-    });
+    for (const page of pages.children) page.material.uniforms.uDirection.value = direction > 0 ? 0 : 1;
+    bendComicPages(pages.children, remapCurveEaseOut2(progress, 0, 100, 0, 100));
     piece.dirty = true;
   }
 
@@ -69,7 +62,7 @@ export async function createComic(base, display) {
     }
     automatic = false;
     direction = action === 'next' ? 1 : -1;
-    goal = THREE.MathUtils.clamp(goal + direction * 10, 4, 96);
+    goal = THREE.MathUtils.clamp(goal + direction * 10, 0, 100);
   };
   piece.pointer = (uv, action) => {
     if (uv && action === 'tap') piece.control(uv.x >= 0.5 ? 'next' : 'previous');
@@ -78,8 +71,8 @@ export async function createComic(base, display) {
     if (!centered) return;
     if (automatic && motion) {
       goal += dt * 12 * direction;
-      if (goal >= 96 || goal <= 4) {
-        goal = THREE.MathUtils.clamp(goal, 4, 96);
+      if (goal >= 100 || goal <= 0) {
+        goal = THREE.MathUtils.clamp(goal, 0, 100);
         direction *= -1;
       }
     }
@@ -88,7 +81,7 @@ export async function createComic(base, display) {
     progress = motion ? progress + delta * (1 - Math.exp(-dt * 13)) : goal;
     pose();
   };
-  piece.state = () => ({ progress, goal, automatic });
+  piece.state = () => ({ progress, goal, automatic, pages: pages.children.length });
   pose();
   return piece;
 }

@@ -67,7 +67,7 @@ export async function createProjectLayer(entry, signal, display) {
     }
   }
   let texture;
-  if (entry.video) {
+  if (!entry.interactive && entry.video) {
     try {
       texture = await openVideo(entry.video, signal);
     } catch {

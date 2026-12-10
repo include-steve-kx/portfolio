@@ -1,4 +1,15 @@
-import {mathUtilShader} from "../../mathUtils.js";
+import {mathUtilShader, remap, smoothstep} from "../../mathUtils.js";
+
+export function bendComicPages(pages, progress) {
+    const overlap = 27;
+    const position = remap(progress, 0, 100, -overlap, 100 + overlap);
+    pages.forEach((page, index) => {
+        const start = 100 * (index + 1) / pages.length - overlap;
+        const angle = Math.PI * smoothstep(start, start + 2 * overlap, position);
+        page.material.uniforms.rotateAngle.value = angle;
+        page.material.uniforms.bendAngle.value = (Math.PI / 2) * Math.sin(angle);
+    });
+}
 
 const commonShader = `
 

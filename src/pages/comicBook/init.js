@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import Scene from "../../scene.js";
 import Intersects from '../../intersects.js';
-import {vsComicBookSource, fsComicBookSource} from "./shader.js";
-import {mix, remap, remapCurveEaseIn2, remapCurveEaseOut2, smoothstep} from "../../mathUtils.js";
+import {bendComicPages, vsComicBookSource, fsComicBookSource} from "./shader.js";
+import {remapCurveEaseOut2} from "../../mathUtils.js";
 import {BoundingBox} from "../../3dElements/boundingBox.js";
 
 let COMIC_LABEL = 'comicBook';
@@ -20,15 +20,8 @@ let matrixT = 0;
 let maxBendAngle = Math.PI / 2;
 let angle = 0;
 // let progress = 0;
-let flipPercent = 27;
-
 function changeProgress(progress) {
-    for (let i = 0; i < comicBookObjs.children.length; i++) {
-        let a = smoothstep(-flipPercent + 100 / pageCount * (i + 1), flipPercent + 100 / pageCount * (i + 1), remap(progress, 0, 100, -flipPercent, 100 + flipPercent)); // here need to remap b/c need to account for the flipPercent values, so that the 1st and last pages are completely closed
-        let newAngle = mix(0, Math.PI, a);
-        comicBookObjs.children[i].material.uniforms['rotateAngle'].value = newAngle;
-        comicBookObjs.children[i].material.uniforms['bendAngle'].value = remap(Math.sin(newAngle), 0, 1, 0, maxBendAngle);
-    }
+    bendComicPages(comicBookObjs.children, progress);
 }
 
 async function startComicBook() {
