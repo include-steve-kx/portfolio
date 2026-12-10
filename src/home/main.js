@@ -23,10 +23,13 @@ let list = galleryProjects;
 let current;
 let gallery;
 let motion = true;
+let historyTimer;
+let pendingGalleryUrl;
+let lastHistoryWrite = -Infinity;
 
-function setLink(link, project) {
+function setLink(link, project, from = location.href) {
   const external = /^https?:\/\//.test(project.href);
-  link.href = projectDestination(project.href, portfolioBase, location.href);
+  link.href = projectDestination(project.href, portfolioBase, from);
   if (external) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -59,6 +62,29 @@ function applyFilters(selected, preferred) {
   if (home.dataset.state === 'fallback') renderFlatList();
 }
 
+function commitGalleryUrl() {
+  clearTimeout(historyTimer);
+  const url = pendingGalleryUrl;
+  pendingGalleryUrl = null;
+  if (!url) return;
+  lastHistoryWrite = performance.now();
+  try {
+    history.replaceState(history.state, '', url);
+  } catch (error) {
+    // History may be rate-limited or inactive. The gallery and project links still use the current selection.
+    if (error.name !== 'SecurityError') console.warn('Could not update the gallery URL.', error);
+  }
+}
+
+function writeGalleryUrl(url) {
+  clearTimeout(historyTimer);
+  pendingGalleryUrl = location.hash === url.hash ? null : url;
+  if (!pendingGalleryUrl) return;
+  const delay = lastHistoryWrite + 150 - performance.now();
+  if (delay > 0) historyTimer = setTimeout(commitGalleryUrl, delay);
+  else commitGalleryUrl();
+}
+
 function updateUrl() {
   const url = new URL(location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
@@ -67,11 +93,13 @@ function updateUrl() {
   if (activeCategories.size) hash.set('category', [...activeCategories].join(','));
   else hash.delete('category');
   url.hash = hash.toString();
-  if (location.hash !== url.hash) history.replaceState(history.state, '', url);
+  writeGalleryUrl(url);
   if (debug) {
-    url.searchParams.delete('debug');
-    el('exit-settings').href = url.href;
+    const publicUrl = new URL(url);
+    publicUrl.searchParams.delete('debug');
+    el('exit-settings').href = publicUrl.href;
   }
+  return url;
 }
 
 function layerStatus(layer, error) {
@@ -94,8 +122,7 @@ function showProject(project, slot) {
     }
   }
   position.textContent = `${list.indexOf(project) + 1}/${list.length}`;
-  updateUrl();
-  setLink(projectLink, project);
+  setLink(projectLink, project, updateUrl());
   if (home.dataset.state !== 'fallback') layerStatus(slot?.layer, slot?.error);
 }
 
@@ -161,6 +188,7 @@ function setMotion(enabled) {
 motionButton.addEventListener('click', () => setMotion(!motion));
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
+projectLink.addEventListener('click', commitGalleryUrl);
 addEventListener('hashchange', useRoute);
 
 for (const category of ['all', ...categories]) {
