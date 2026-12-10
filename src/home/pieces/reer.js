@@ -13,15 +13,35 @@ import { ExhibitModel } from '../gallery/ExhibitModel.js';
 const LAYER_DELAY = 1 / 50;
 const toCurve = path => new THREE.CatmullRomCurve3(path.map(point => new THREE.Vector3().fromArray(point)), true);
 const samples = curve => curve.getSpacedPoints(divisionCount_init);
-const coordinates = paths => Float32Array.from(paths.flatMap(path => path.flatMap(point => point.toArray())));
+function coordinates(paths) {
+  const values = new Float32Array(paths.reduce((count, path) => count + 3 * path.length, 0));
+  let offset = 0;
+  for (const path of paths) {
+    for (const point of path) {
+      point.toArray(values, offset);
+      offset += 3;
+    }
+  }
+  return values;
+}
+
+const galleryChairVertex = vsReerChairSource
+  .replace('attribute float index;', 'attribute float index; attribute vec3 aPrintedPosition, aMorphDelay; uniform float uMorphTime;')
+  .replace('vec3 p = position + randomPosition(index, uTime) * 1.5;', `
+    vec3 p = mix(position, aPrintedPosition, clamp(vec3(uMorphTime) - aMorphDelay, 0.0, 1.0));
+    p += randomPosition(index, uTime) * 1.5;
+  `);
 
 function pointCloud(original) {
   const wide = coordinates(points_fat.map(path => samples(toCurve(path))));
   const narrow = coordinates(original);
   const geometry = new THREE.BufferGeometry();
-  const vertices = new THREE.BufferAttribute(wide.slice(), 3).setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('position', vertices);
-  geometry.setAttribute('index', new THREE.BufferAttribute(Int8Array.from({ length: vertices.count }, (_, i) => i), 1));
+  const layerLength = divisionCount_result * 3;
+  const delays = Float32Array.from({ length: wide.length }, (_, i) => LAYER_DELAY * Math.ceil(i / layerLength));
+  geometry.setAttribute('position', new THREE.BufferAttribute(wide, 3));
+  geometry.setAttribute('aPrintedPosition', new THREE.BufferAttribute(narrow, 3));
+  geometry.setAttribute('aMorphDelay', new THREE.BufferAttribute(delays, 3));
+  geometry.setAttribute('index', new THREE.BufferAttribute(Int8Array.from({ length: wide.length / 3 }, (_, i) => i), 1));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   const uniforms = {
@@ -32,12 +52,13 @@ function pointCloud(original) {
     uBoundingBoxCenter: { value: geometry.boundingBox.getCenter(new THREE.Vector3()) },
     uBoundingBoxSize: { value: geometry.boundingBox.getSize(new THREE.Vector3()) },
     uT2: { value: 0 },
+    uMorphTime: { value: 0 },
     uAnimDirection: { value: 2 },
     uAnimDone: { value: false },
     uAlpha: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
-    vertexShader: vsReerChairSource,
+    vertexShader: galleryChairVertex,
     fragmentShader: fsReerChairSource,
     transparent: true,
     depthTest: false,
@@ -45,7 +66,6 @@ function pointCloud(original) {
     uniforms,
   });
   const mesh = new THREE.Points(geometry, material);
-  const layerLength = divisionCount_result * 3;
   const duration = LAYER_DELAY * (original.length - 1) + 1;
 
   return {
@@ -55,11 +75,7 @@ function pointCloud(original) {
       mesh.visible = phase > 0 && phase < 1;
       if (!mesh.visible) return;
       const eased = remapCurveEaseOut2(phase, 0, 1, 0, 1, 2);
-      for (let i = 0; i < wide.length; i++) {
-        const delay = LAYER_DELAY * Math.ceil(i / layerLength);
-        vertices.array[i] = THREE.MathUtils.lerp(wide[i], narrow[i], remap01(eased * duration, delay, delay + 1));
-      }
-      vertices.needsUpdate = true;
+      uniforms.uMorphTime.value = eased * duration;
       uniforms.uT2.value = eased;
       uniforms.uTime.value = clock;
       uniforms.uAlpha.value = parabola(phase, 0.3);
@@ -70,24 +86,34 @@ function pointCloud(original) {
 
 function printedLayers(curves) {
   const mesh = new THREE.Group();
-  const layers = curves.map(curve => {
+  const layers = [];
+  function prepareLayer() {
+    const curve = curves[layers.length];
+    if (!curve) return;
     const local = curve.clone();
     const center = local.points.reduce((sum, point) => sum.add(point), new THREE.Vector3()).divideScalar(local.points.length);
     for (const point of local.points) point.sub(center);
     const layer = new THREE.Mesh(new THREE.TubeGeometry(local, 200, 0.089, 16, false),
-      new THREE.MeshStandardMaterial({ color: chairColor, roughness: 0.1, transparent: true }));
+      new THREE.MeshStandardMaterial({
+        color: chairColor, roughness: 0.1, transparent: true, side: THREE.DoubleSide, fog: false,
+      }));
     layer.position.copy(center);
+    layer.layers.mask = mesh.layers.mask;
+    layer.frustumCulled = false;
+    layer.visible = false;
     mesh.add(layer);
-    return layer;
-  });
-  const duration = LAYER_DELAY * (layers.length - 1) + 1;
+    layers.push(layer);
+  }
+  const duration = LAYER_DELAY * (curves.length - 1) + 1;
   return {
     mesh,
+    prepareLayer,
     update(progress, clock) {
       mesh.visible = progress >= draw_full_mesh_start_percentage && progress <= draw_full_mesh_end_percentage;
       if (!mesh.visible) return;
       mesh.position.y = Math.sin(clock * 3) * 0.03 / globalScale;
       const time = remap(progress, draw_full_mesh_start_percentage, draw_full_mesh_end_percentage, 0, duration);
+      while (layers.length < curves.length && time > LAYER_DELAY * layers.length) prepareLayer();
       layers.forEach((layer, index) => {
         const start = LAYER_DELAY * index;
         layer.visible = time > start;
@@ -113,8 +139,9 @@ function fragments(paths) {
     };
   }));
   const geometry = new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8, 1);
-  const material = new THREE.MeshStandardMaterial({ color: chairColor, side: THREE.DoubleSide, transparent: true });
+  const material = new THREE.MeshStandardMaterial({ color: chairColor, side: THREE.DoubleSide, transparent: true, fog: false });
   const mesh = new THREE.InstancedMesh(geometry, material, parts.length);
+  mesh.frustumCulled = false;
   const instance = new THREE.Object3D();
   return {
     mesh,
@@ -141,11 +168,11 @@ export function createReer() {
   const paths = curves.map(samples);
   const cloud = pointCloud(paths);
   const print = printedLayers(curves);
-  const explosion = fragments(paths);
+  let explosion;
   const chair = new THREE.Group();
   chair.rotation.set(Math.PI / 8, Math.PI / 4, 0);
   chair.scale.setScalar(globalScale);
-  chair.add(cloud.mesh, print.mesh, explosion.mesh);
+  chair.add(cloud.mesh, print.mesh);
   chair.updateMatrixWorld(true);
   const bounds = cloud.mesh.geometry.boundingBox.clone().applyMatrix4(chair.matrixWorld);
   const piece = new ExhibitModel(chair, { name: 'Reer', bounds });
@@ -157,7 +184,12 @@ export function createReer() {
   function pose() {
     cloud.update(progress, clock);
     print.update(progress, clock);
-    explosion.update(progress);
+    if (!explosion && progress >= draw_explosion_start_percentage - 0.04 && progress < draw_explosion_end_percentage) {
+      explosion = fragments(paths);
+      explosion.mesh.layers.mask = chair.layers.mask;
+      chair.add(explosion.mesh);
+    }
+    explosion?.update(progress);
     piece.dirty = true;
   }
   piece.control = (action, value) => {
@@ -178,6 +210,8 @@ export function createReer() {
   piece.advance = (dt, { centered, motion }) => {
     if (!centered || !motion) return;
     clock += dt;
+    // Prepare one layer at a time after the point cloud is on screen.
+    if (automatic && progress < draw_full_mesh_end_percentage) print.prepareLayer();
     if (automatic) {
       progress += 0.2 * direction * dt;
       if (progress >= 1 || progress <= 0) {
