@@ -1,14 +1,17 @@
 // The carousel owns native exhibit lifetimes and the continuous index used by room layout.
 const mod = (a, n) => ((a % n) + n) % n;
+const touchSpring = 11;
 
 export class Carousel {
   constructor(playlist, createExhibit, { createSlotFrame,
-    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true } = {}) {
+    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true,
+    reducedMotion = false } = {}) {
     Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame,
       onCurrent, onLoad, onError, preload, keep, spring });
     this.slots = new Map();                            // entry -> { entry, frame, layer, error, dead }
     this.visible = new Set();
     this.motion = motion;
+    this.reducedMotion = reducedMotion;
     this.suspended = false;
     this.pos = 0; this.vel = 0; this.target = 0;
     this.mode = 'idle';                                // 'drag' (a finger moves pos) | 'settle' (spring) | 'idle'
@@ -35,6 +38,7 @@ export class Carousel {
   /** Smoothed following of a moving goal (the wheel: notches and trackpad deltas glide instead of jumping). */
   follow(goal, w = 16) {
     if (this.n <= 1) return;
+    this.touchLanding = false;
     this.target = goal; this.mode = 'settle'; this.w = w;
   }
 
@@ -44,7 +48,7 @@ export class Carousel {
    * further than that, the nearest project wins, biased 0.15 toward the motion. `vel` (projects / s) carries a
    * flick's speed into the glide.
    */
-  release({ anchor = this.heading, goal = this.pos, dir = 0, vel = 0 } = {}) {
+  release({ anchor = this.heading, goal = this.pos, dir = 0, vel = 0, fromTouch = false } = {}) {
     const moved = goal - anchor;
     dir = dir || Math.sign(vel) || Math.sign(moved);
     let t = anchor;
@@ -53,17 +57,32 @@ export class Carousel {
       if (Math.sign(moved) !== -dir) t = dir > 0 ? Math.max(t, anchor + 1) : Math.min(t, anchor - 1);
     }
     if (Math.sign(t - this.pos) === Math.sign(vel)) this.vel = Math.max(-3, Math.min(3, vel));
-    this.settleTo(t);
+    this.settleTo(t, { fromTouch });
   }
 
-  settleTo(t) {
-    if (!this.motion || this.n <= 1) {
+  settleTo(t, { fromTouch = false } = {}) {
+    // An intentional swipe can glide even when video and artwork playback are paused.
+    const animate = fromTouch ? !this.reducedMotion : this.motion;
+    if (!animate || this.n <= 1) {
       this.pos = this.target = this.n <= 1 ? 0 : Math.round(t);
       this.vel = 0;
       this.mode = 'idle';
       return;
     }
-    this.target = t; this.mode = 'settle'; this.w = this.spring;
+    this.target = t;
+    this.mode = 'settle';
+    this.touchLanding = this.firstTouchFrame = fromTouch;
+    this.w = fromTouch ? touchSpring : this.spring;
+    if (fromTouch) {
+      const delta = t - this.pos;
+      const speed = Math.max(0, this.vel * Math.sign(delta));
+      this.vel = Math.sign(delta) * Math.min(speed, this.w * Math.abs(delta));
+    }
+  }
+
+  setReducedMotion(enabled) {
+    this.reducedMotion = enabled;
+    if (enabled && this.mode === 'settle') this.settleTo(this.heading, { fromTouch: true });
   }
 
   /** Glide one project forward (+1) or back (-1) from where the carousel is heading. */
@@ -200,8 +219,11 @@ export class Carousel {
   update(dt, elapsed = dt) {
     if (this.mode === 'settle') {                      // critically damped spring, solved exactly
       // Keep the spring on real time even when an artwork frame takes longer to render.
-      const w = this.w, x0 = this.pos - this.target, B = this.vel + w * x0, e = Math.exp(-w * elapsed);
-      const displacement = x0 + B * elapsed;
+      // A long artwork frame can straddle pointer-up. Leave room for the first visible part of the glide.
+      const step = this.touchLanding ? Math.min(elapsed, this.firstTouchFrame ? 1 / 30 : 1 / 12) : elapsed;
+      this.firstTouchFrame = false;
+      const w = this.w, x0 = this.pos - this.target, B = this.vel + w * x0, e = Math.exp(-w * step);
+      const displacement = x0 + B * step;
       this.pos = this.target + displacement * e;
       this.vel = (B - w * displacement) * e;
       if (Number.isInteger(this.target) && Math.abs(this.pos - this.target) < 5e-4 && Math.abs(this.vel) < 5e-3) {

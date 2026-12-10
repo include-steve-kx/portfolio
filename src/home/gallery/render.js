@@ -110,7 +110,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const monitorWidth = compact ? 512 : 768;
   const monitor = new MonitorView(monitorWidth, Math.round(monitorWidth / 4.5918367347));
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
-  const { list, selected, motion } = getSelection();
+  const { list, selected, motion, reducedMotion } = getSelection();
   const localFiles = new Map();
   const mappings = createProjectMappings();
   const carousel = new Carousel(list, (entry, signal) => {
@@ -118,7 +118,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
   }, {
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
-    onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion,
+    onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion, reducedMotion,
   });
   const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
@@ -320,6 +320,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     },
     step: direction => carousel.step(direction),
     setMotion: enabled => carousel.setMotion(enabled),
+    setReducedMotion: enabled => carousel.setReducedMotion(enabled),
     interact: action => carousel.currentSlot?.layer?.control?.(action),
   };
 }

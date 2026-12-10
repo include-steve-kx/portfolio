@@ -72,7 +72,11 @@ export class ScrollGestures {
       down.add(e.pointerId);
       if (down.size === 1) {
         this._endWheel();
-        this.touch = { id: e.pointerId, x: e.clientX, y: e.clientY, s0: this.car.pos, heading: this.car.heading, axis: null, hist: [] };
+        this.touch = {
+          id: e.pointerId, x: e.clientX, y: e.clientY, s0: this.car.pos, heading: this.car.heading, axis: null,
+          width: Math.max(1, el.clientWidth), height: Math.max(1, el.clientHeight),
+          hist: [{ t: e.timeStamp, p: this.car.pos }],
+        };
         this.car.grab();
       } else if (this.touch) {                                    // a second finger: let go where it is
         this._release(this.touch, false);
@@ -82,40 +86,44 @@ export class ScrollGestures {
     el.addEventListener('pointermove', (e) => {
       const t = this.touch;
       if (!t || t.id !== e.pointerId) return;
-      const dx = e.clientX - t.x, dy = e.clientY - t.y;
-      if (!t.axis && Math.hypot(dx, dy) > 8) t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
-      if (!t.axis) return;
-      // vertical: 60 % of the screen height per project; horizontal: the centred project moves with the finger
-      const p = t.s0 + (t.axis === 'y' ? -dy / (0.6 * innerHeight) : -dx / (0.67 * innerWidth));
-      this.car.dragTo(p);
-      const now = performance.now();
-      t.hist.push({ t: now, p });
-      while (t.hist.length > 2 && now - t.hist[0].t > 100) t.hist.shift();
+      this._drag(t, e);
     });
     const end = (e, cancel) => {
       down.delete(e.pointerId);
       const t = this.touch;
       if (!t || t.id !== e.pointerId) return;
       this.touch = null;
-      this._release(t, !cancel);
+      if (!cancel) this._drag(t, e);
+      this._release(t, !cancel, e.timeStamp);
     };
     el.addEventListener('pointerup', (e) => end(e, false));
     el.addEventListener('pointercancel', (e) => end(e, true));
   }
 
-  _release(t, allowFlick) {
-    const h = t.hist, now = performance.now();
+  _drag(t, event) {
+    const dx = event.clientX - t.x, dy = event.clientY - t.y;
+    if (!t.axis && Math.hypot(dx, dy) > 8) t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+    if (!t.axis) return;
+    const p = t.s0 + (t.axis === 'y' ? -dy / (0.6 * t.height) : -dx / (0.67 * t.width));
+    if (p === t.hist.at(-1).p) return;
+    this.car.dragTo(p);
+    t.hist.push({ t: event.timeStamp, p });
+    while (t.hist.length > 2 && event.timeStamp - t.hist[0].t > 100) t.hist.shift();
+  }
+
+  _release(t, allowFlick, now) {
+    const h = t.hist;
     let vel = 0;
     if (allowFlick && h.length >= 2 && now - h[h.length - 1].t < 80) {
       const a = h[0], b = h[h.length - 1];
       vel = (b.p - a.p) / Math.max((b.t - a.t) / 1000, 1e-3);
     }
     const pos = this.car.pos, moved = pos - t.s0, flick = Math.abs(vel) > 0.5;
-    if (!t.axis) return this.car.settleTo(t.heading);              // a tap: carry on where it was going
-    if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(pos));   // a peek: springs back
+    if (!t.axis) return this.car.settleTo(t.heading, { fromTouch: true });
+    if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(pos), { fromTouch: true });
     const dir = flick ? Math.sign(vel) : Math.sign(moved);
     // from the project the motion started at: a nudge forward from 0.6 goes to 1, not 2
     const anchor = dir > 0 ? Math.floor(t.s0 + 1e-6) : Math.ceil(t.s0 - 1e-6);
-    this.car.release({ anchor, goal: pos + Math.max(-1, Math.min(1, vel * 0.12)), dir, vel });
+    this.car.release({ anchor, goal: pos + Math.max(-1, Math.min(1, vel * 0.12)), dir, vel, fromTouch: true });
   }
 }

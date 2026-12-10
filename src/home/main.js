@@ -156,7 +156,10 @@ function setMotion(enabled) {
 }
 
 motionButton.addEventListener('click', () => setMotion(!motion));
-reduce.addEventListener('change', () => { if (reduce.matches) setMotion(false); });
+reduce.addEventListener('change', () => {
+  gallery?.setReducedMotion(reduce.matches);
+  if (reduce.matches) setMotion(false);
+});
 addEventListener('hashchange', useRoute);
 
 for (const category of ['all', ...categories]) {
@@ -187,7 +190,7 @@ async function boot() {
     gallery = await startGallery({
       mount: venue,
       settingsMount: debug ? settingsMount : null,
-      getSelection: () => ({ list, selected: current, motion }),
+      getSelection: () => ({ list, selected: current, motion, reducedMotion: reduce.matches }),
       onCurrent: showProject,
       onLoad: (project, slot) => { if (project === current) layerStatus(slot.layer); },
       onError: (project, error) => { if (project === current) layerStatus(null, error); },
