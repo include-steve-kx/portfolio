@@ -1,3 +1,22 @@
 .DS_Store
 .idea
 node_modules
+dist/
+.capture-work/
+.parcel-cache/
+__pycache__/
+*.py[cod]
+
+# Workstation inventories and capture preparation
+/docs/connected-repositories.json
+/docs/discovered-folders.json
+/docs/capture-protocol.md
+/docs/validation.md
+/docs/research/*
+!/docs/research/project-previews-20261208.json
+!/docs/research/selected-timelines-20261208.json
+/scripts/capture/
+/scripts/build-capture-records.py
+/scripts/build-stories.py
+/scripts/curate-timelines.py
+/scripts/integrate-recaptures.py

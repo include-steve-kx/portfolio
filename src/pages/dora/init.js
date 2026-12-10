@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import Scene from "../../scene.js";
 import Intersects from "../../intersects.js";
 import {clamp, remapCurveEaseIn2, remapCurveEaseOut2} from "../../mathUtils.js";

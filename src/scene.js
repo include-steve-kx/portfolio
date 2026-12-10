@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import {CSS3DRenderer} from "../lib/CSS3DRenderer.js";
-import {OrbitControls} from "three/addons";
 import Constants from './constants.js';
 
 let camera, scene, renderer, controls;
@@ -27,7 +26,7 @@ function init() {
         alpha: true,
     });
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setSize(window.innerWidth, window.innerHeight);
     let canvasParentDiv = document.querySelector('#three-js-canvas');
     canvasParentDiv.appendChild(renderer.domElement);
