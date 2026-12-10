@@ -195,7 +195,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
       updateCamera(dt);
       renderer.info.reset();
       const changed = carousel.update(renderer, dt);
-      if (gallery) gallery.present(carousel.visiblePositions());
+      if (gallery) gallery.present(carousel.visiblePositions(), camera);
       if (frame?.render(renderer, dt)) ledDraws++;
       if (monitor.update(renderer, gallery ? changed : frame.updated)) monitorDraws++;
       lights?.update(renderer);

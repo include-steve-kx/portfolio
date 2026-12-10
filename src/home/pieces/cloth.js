@@ -21,15 +21,15 @@ export function createCloth(display) {
   const material = new THREE.ShaderMaterial({
     vertexShader, fragmentShader, side: THREE.DoubleSide, transparent: glass,
     uniforms: {
-      uBigGrid: { value: 13 }, uLineThickness: { value: 0.075 }, uPointRadius: { value: 0.19 },
+      uBigGrid: { value: 15 }, uLineThickness: { value: glass ? 0.05 : 0.075 }, uPointRadius: { value: 0.2 },
       uTime: { value: 0 }, ripples: { value: ripples },
     },
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.93, 78, 54), material);
-  mesh.rotation.set(-0.44, -0.16, 0.07);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9, 100, 100), material);
   const piece = new LiveScene(mesh, {
     name: 'Interactive Cloth', fill: 0.84, offset: new THREE.Vector3(0, 0, 1.0), thickness: 2.4, gain: 0.9,
   });
+  piece.faceScreen = true;
   let time = 0;
   let next = 0;
   let count = 0;

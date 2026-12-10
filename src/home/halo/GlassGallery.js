@@ -102,11 +102,16 @@ class GlassSlot {
     return layer;
   }
 
-  position(theta, layerIndex) {
+  position(theta, layerIndex, view) {
     const { radius, centreY, centreZ } = this.gallery;
     this.group.visible = true;
     this.group.position.set(radius * Math.sin(theta), centreY, centreZ - radius * Math.cos(theta));
     this.group.rotation.y = -theta;
+    if (this.layer.faceScreen) {
+      const facing = this.layer.pivot.quaternion.copy(this.group.quaternion).invert().multiply(view.quaternion);
+      this.camera.quaternion.copy(facing);
+      this.camera.position.set(0, 0, this.size.z / 2 + 2).applyQuaternion(facing);
+    }
     if (this.layerIndex !== layerIndex) {
       this.layerIndex = layerIndex;
       this.group.traverse(object => {
@@ -183,11 +188,11 @@ export class GlassGallery {
 
   createSlot() { return new GlassSlot(this); }
 
-  present(positions) {
+  present(positions, view) {
     const shown = new Set();
     for (const { offset, slot } of positions) {
       if (shown.has(slot.frame)) continue;
-      slot.frame.position(offset * this.anglePerProject, shown.size + 1);
+      slot.frame.position(offset * this.anglePerProject, shown.size + 1, view);
       shown.add(slot.frame);
     }
     for (const frame of this.visible) {
