@@ -217,9 +217,6 @@ export function createReer() {
       pose();
     }
   };
-  piece.pointer = (uv, action) => {
-    if (uv && action === 'tap') piece.control('phase', (uv.x - 0.25) * 200);
-  };
   piece.advance = (dt, { centered, motion }) => {
     if (!centered || !motion) return;
     clock += dt;
