@@ -1,4 +1,7 @@
 import { createProjectBackLink, returnArrow } from './project-navigation.js';
+import { addPageIcons } from '../brand/page-icons.js';
+
+addPageIcons();
 
 export class TempBackButton {
     constructor(parent, isProjectButton = false) {

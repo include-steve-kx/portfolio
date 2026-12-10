@@ -1,9 +1,18 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { pageIcons } from './public/brand/page-icons.js';
 import { recentProjects } from './src/data/new-projects.js';
 import { projects } from './src/data/projects.js';
 
+const base = '/portfolio/';
 const htmlEscape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+
+const portfolioIcons = {
+    name: 'portfolio-icons',
+    transformIndexHtml() {
+        return pageIcons.map(({ file, ...attrs }) => ({ tag: 'link', attrs: { ...attrs, href: base + 'brand/' + file } }));
+    },
+};
 
 const staticProjectLinks = {
     name: 'portfolio-project-links',
@@ -52,8 +61,8 @@ const caseStudyPages = {
 };
 
 export default defineConfig({
-    base: '/portfolio/', // Set this to your GitHub repo name
-    plugins: [staticProjectLinks, caseStudyPages],
+    base,
+    plugins: [portfolioIcons, staticProjectLinks, caseStudyPages],
     server: { watch: { ignored: ['**/.capture-work/**'] } },
     build: {
         outDir: 'dist',

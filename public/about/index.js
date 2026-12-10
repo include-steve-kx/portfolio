@@ -3,6 +3,9 @@ import SplatViewer from './Splatting.js';
 import Constants from './constants.js';
 import { remapCurveEaseOut2, mix, clamp } from './mathUtils.js';
 import { Popup } from '../htmlElements/popup.js';
+import { addPageIcons } from '../brand/page-icons.js';
+
+addPageIcons();
 
 function getCameraPosition(azimuthalAngle, polarAngle, distance, target) {
     const x = distance * Math.sin(polarAngle) * Math.sin(azimuthalAngle);
