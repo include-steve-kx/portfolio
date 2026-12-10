@@ -25,6 +25,29 @@ const newDescriptions = {
   'lookout-aerial': 'I worked on the view from above the boat. Depth becomes terrain, docks and bridges take shape in 3D, and the camera and chart can both tell you something about what’s in the water.',
 };
 
+const primaryColors = {
+  'vertical-transit': '#80ddd0',
+  'buffer-experiments': '#9cafef',
+  pond: '#78c7a8',
+  aer0lith: '#a886e3',
+  fieldframe: '#ffc188',
+  'retarget-lab': '#8aa9fa',
+  cyberia: '#c585e0',
+  'escher-infinite-2': '#bead88',
+  'lookout-aerial': '#6ab3ee',
+  warpedReality: '#cd8fa7',
+  bufferJS: '#98c6a0',
+  clothSimulation: '#c8daec',
+  arboretum: '#a6bb70',
+  spatialCursor: '#98bcee',
+  dora: '#f5ba59',
+  spatialMeasure: '#aabacb',
+  gsViewer: '#e3ac78',
+  comicBook: '#f5ca6b',
+  spatialAI: '#bd9fe2',
+  reer: '#daff45',
+};
+
 export const livePieces = {
   dora: {
     hint: 'Hover or tap the props to enlarge them.',
@@ -54,6 +77,7 @@ export const arcProjects = projects.map(project => {
     summary: original ? original.subtitle || original.lead : project.description,
     lead: original?.subtitle ? original.lead : '',
     details: original ? original.description : newDescriptions[project.id],
+    color: primaryColors[project.id],
     credit: credit[project.id],
     interactive: livePieces[project.id],
   };

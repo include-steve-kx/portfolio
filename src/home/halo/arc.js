@@ -12,6 +12,7 @@ import { hazeMaterial, installHaze } from './Haze.js';
 import { MonitorView } from './Monitor.js';
 import { ParallaxInput } from './Parallax.js';
 import { LedProjectCorners } from './ProjectCorners.js';
+import { ProjectLighting } from './ProjectLighting.js';
 import { ContentLights, loadVenue } from './Venue.js';
 import { buildStrands, loadLattice } from './lattice.js';
 import { VoxelFrame } from './voxel/VoxelFrame.js';
@@ -70,7 +71,8 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
   composer.addPass(new OutputPass());
 
   const fog = venue.reflector.material.uniforms;
-  const gallery = glass ? new GlassGallery(lattice, fog.tRough.value) : null;
+  const lighting = glass ? new ProjectLighting() : null;
+  const gallery = glass ? new GlassGallery(lattice, fog.tRough.value, lighting) : null;
   const frame = glass ? null : new VoxelFrame(lattice);
   const ledCorners = glass ? null : new LedProjectCorners(lattice, scene);
   let lights;
@@ -86,7 +88,8 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
   }
   const roomFill = new THREE.DirectionalLight(0xaab9db, glass ? 1.7 : 0.8);
   roomFill.position.set(9, 18, 13);
-  scene.add(venue.root, roomFill, new THREE.HemisphereLight(0x8fb4ff, 0x0a0c10, glass ? 0.48 : 0.22));
+  const roomBounce = new THREE.HemisphereLight(0x8fb4ff, 0x0a0c10, glass ? 0.48 : 0.22);
+  scene.add(venue.root, roomFill, roomBounce);
   const monitorWidth = compact ? 768 : 1280;
   const monitor = new MonitorView(frame, { width: monitorWidth, height: Math.round(monitorWidth * lattice.nz / lattice.nx) });
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
@@ -160,6 +163,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
     carousel.dispose();
     frame?.dispose();
     gallery?.dispose();
+    lighting?.dispose();
     ledCorners?.dispose();
     monitor.target.dispose();
     composer.dispose();
@@ -199,8 +203,12 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
       renderer.info.reset();
       const changed = carousel.update(renderer, dt);
       const positions = carousel.visiblePositions();
-      if (gallery) gallery.present(positions, camera);
-      else ledCorners.update(positions);
+      if (gallery) {
+        gallery.present(positions, camera);
+        lighting.update(carousel.list, carousel.pos, dt);
+        roomFill.color.setHex(0xaab9db).lerp(lighting.color, lighting.tint);
+        roomBounce.color.setHex(0x8fb4ff).lerp(lighting.color, Math.min(1, lighting.tint * 1.25));
+      } else ledCorners.update(positions);
       if (frame?.render(renderer, dt)) ledDraws++;
       if (monitor.update(renderer, gallery ? changed : frame.updated)) monitorDraws++;
       lights?.update(renderer);
@@ -218,6 +226,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
         debug?.({
           display, project: carousel.current.id, kind: layer?.kind || 'loading', piece, ledDraws, monitorDraws,
           monitorPresent: Boolean(venue.laptopScreen), position: carousel.pos, frameMs: average,
+          roomColor: lighting ? '#' + lighting.color.getHexString() : undefined,
           slots: [...carousel.visible].filter(Boolean).map(slot => ({ id: slot.entry.id, kind: slot.layer?.kind })),
         });
       }

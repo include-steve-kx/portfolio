@@ -16,7 +16,9 @@ void main() {
 
 const wallFragment = /* glsl */`
 uniform sampler2D uRoughness;
+uniform sampler2D uPalette;
 uniform float uFront;
+uniform float uPaletteCount, uPalettePosition, uArcProjects, uRailStrength;
 varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
@@ -31,18 +33,21 @@ void main() {
   float seamDistance = abs(fract(vUv.x * 4.0 + uFront * 0.18) - 0.5);
   float seamWidth = max(fwidth(seamDistance) * 1.6, mix(0.002, 0.004, uFront));
   float seam = 1.0 - smoothstep(0.0, seamWidth, seamDistance);
-  float edge = min(min(vUv.y, 1.0 - vUv.y), min(vUv.x, 1.0 - vUv.x) * 4.0);
+  float edge = min(vUv.y, 1.0 - vUv.y);
   float rimWidth = max(fwidth(edge) * 1.6, mix(0.004, 0.010, uFront));
   float rim = 1.0 - smoothstep(0.0, rimWidth, edge);
-  float reflected = clamp(0.2 * patina + 0.75 * edgeReflection + rim + seam * 0.37, 0.0, 1.0);
+  float reflected = clamp(0.2 * patina + 0.75 * edgeReflection + seam * 0.37, 0.0, 1.0);
   vec3 edgeColour = mix(vec3(0.24, 0.39, 0.49), vec3(0.50, 0.76, 0.73), uFront);
   vec3 glass = mix(vec3(0.038, 0.085, 0.104), edgeColour, reflected);
+  float project = uPalettePosition + (vUv.x * 2.0 - 1.0) * uArcProjects;
+  vec3 rail = texture2D(uPalette, vec2((project + 0.5) / uPaletteCount, 0.5)).rgb;
+  glass = mix(glass, rail * uRailStrength, rim);
   float alpha = mix(0.10, 0.022, uFront) + patina * mix(0.09, 0.10, uFront);
   alpha += edgeReflection * 0.18 + rim * mix(0.34, 0.64, uFront) + seam * mix(0.07, 0.19, uFront);
   gl_FragColor = vec4(glass, min(alpha, 0.73));
 }`;
 
-function makeWall(radius, centreZ, thetaLimit, bottom, top, roughness, front) {
+function makeWall(radius, centreZ, thetaLimit, bottom, top, roughness, front, lighting, arcProjects, railStrength) {
   const geometry = new THREE.PlaneGeometry(1, 1, 144, 1);
   const { position, normal, uv } = geometry.attributes;
   for (let i = 0; i < position.count; i++) {
@@ -52,7 +57,11 @@ function makeWall(radius, centreZ, thetaLimit, bottom, top, roughness, front) {
     normal.setXYZ(i, -Math.sin(theta), 0, Math.cos(theta));
   }
   const material = new THREE.ShaderMaterial({
-    uniforms: { uRoughness: { value: roughness }, uFront: { value: Number(front) } },
+    uniforms: {
+      uRoughness: { value: roughness }, uFront: { value: Number(front) },
+      uPalette: lighting.palette, uPaletteCount: lighting.count, uPalettePosition: lighting.position,
+      uArcProjects: { value: arcProjects }, uRailStrength: railStrength,
+    },
     vertexShader: wallVertex,
     fragmentShader: wallFragment,
     side: THREE.DoubleSide,
@@ -181,7 +190,7 @@ class GlassSlot {
 }
 
 export class GlassGallery {
-  constructor(lattice, floorRoughness) {
+  constructor(lattice, floorRoughness, lighting) {
     const { arc, flat } = lattice;
     this.scene = new THREE.Scene();
     this.scene.name = 'Glass exhibits';
@@ -199,9 +208,11 @@ export class GlassGallery {
     const rear = arc.r0 + this.size.z + 1.35;
     this.artworkSize = this.size.clone().multiplyScalar(0.96);
     this.artworkSize.z = 2 * Math.min(this.radius - front, rear - this.radius) - 0.11 * this.artworkSize.y;
+    this.railStrength = { value: 1.22 };
+    const rail = [lighting, span / this.anglePerProject, this.railStrength];
     this.walls = [
-      makeWall(front, this.centreZ, span, bottom - 0.14, top + 0.24, floorRoughness, true),
-      makeWall(rear, this.centreZ, span, bottom + 0.22, top - 0.35, floorRoughness, false),
+      makeWall(front, this.centreZ, span, bottom - 0.14, top + 0.24, floorRoughness, true, ...rail),
+      makeWall(rear, this.centreZ, span, bottom + 0.22, top - 0.35, floorRoughness, false, ...rail),
     ];
     this.scene.add(...this.walls);
 
