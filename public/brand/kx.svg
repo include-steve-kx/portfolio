@@ -3,8 +3,8 @@
   <defs>
     <path id="spokes" d="M32 10v44M12.95 21l38.1 22m0-22-38.1 22"/>
   </defs>
-  <g stroke-linecap="round">
+  <g stroke-linecap="square">
     <use href="#spokes" stroke="#101110" stroke-width="12"/>
-    <use href="#spokes" stroke="#b8b4ff" stroke-width="7.5"/>
+    <use href="#spokes" stroke="#fff" stroke-width="7.5"/>
   </g>
 </svg>
