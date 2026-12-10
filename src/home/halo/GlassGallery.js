@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { blackKeyShader } from './media-key.js';
+import { fitProjectCorners, makeProjectCorners } from './ProjectCorners.js';
 
 const wallVertex = /* glsl */`
 varying vec2 vUv;
@@ -90,6 +91,10 @@ class GlassSlot {
       });
       layer.fitToBox(this.size);
       layer.updatePose(0);
+      const { x, y, z } = layer.modelSize;
+      this.corners = makeProjectCorners();
+      fitProjectCorners(this.corners, x, y, z);
+      layer.pivot.add(this.corners);
       this.group.add(layer.pivot);
     } else {
       const source = layer.texture.image;
@@ -111,7 +116,9 @@ class GlassSlot {
           `);
       };
       this.screen = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height), material);
-      this.group.add(this.screen);
+      this.corners = makeProjectCorners();
+      fitProjectCorners(this.corners, height * aspect, height);
+      this.group.add(this.screen, this.corners);
     }
     return layer;
   }
@@ -166,6 +173,8 @@ class GlassSlot {
     this.group.removeFromParent();
     this.screen?.geometry.dispose();
     this.screen?.material.dispose();
+    this.corners?.geometry.dispose();
+    this.corners?.material.dispose();
     this.layer?.dispose();
   }
 }

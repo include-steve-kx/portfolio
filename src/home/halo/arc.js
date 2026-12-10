@@ -11,6 +11,7 @@ import { GlassGallery } from './GlassGallery.js';
 import { hazeMaterial, installHaze } from './Haze.js';
 import { MonitorView } from './Monitor.js';
 import { ParallaxInput } from './Parallax.js';
+import { LedProjectCorners } from './ProjectCorners.js';
 import { ContentLights, loadVenue } from './Venue.js';
 import { buildStrands, loadLattice } from './lattice.js';
 import { VoxelFrame } from './voxel/VoxelFrame.js';
@@ -71,6 +72,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
   const fog = venue.reflector.material.uniforms;
   const gallery = glass ? new GlassGallery(lattice, fog.tRough.value) : null;
   const frame = glass ? null : new VoxelFrame(lattice);
+  const ledCorners = glass ? null : new LedProjectCorners(lattice, scene);
   let lights;
   if (gallery) {
     scene.add(gallery.scene);
@@ -158,6 +160,7 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
     carousel.dispose();
     frame?.dispose();
     gallery?.dispose();
+    ledCorners?.dispose();
     monitor.target.dispose();
     composer.dispose();
     renderer.dispose();
@@ -195,7 +198,9 @@ export async function startArc({ mount, display, getSelection, onCurrent, onLoad
       updateCamera(dt);
       renderer.info.reset();
       const changed = carousel.update(renderer, dt);
-      if (gallery) gallery.present(carousel.visiblePositions(), camera);
+      const positions = carousel.visiblePositions();
+      if (gallery) gallery.present(positions, camera);
+      else ledCorners.update(positions);
       if (frame?.render(renderer, dt)) ledDraws++;
       if (monitor.update(renderer, gallery ? changed : frame.updated)) monitorDraws++;
       lights?.update(renderer);
