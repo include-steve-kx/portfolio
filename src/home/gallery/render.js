@@ -141,6 +141,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     const narrow = width < 640;
     const halfWidthLimit = narrow ? minHalfWidth * 0.84 : minHalfWidth;
     const requiredFov = THREE.MathUtils.radToDeg(2 * Math.atan(halfWidthLimit / aspect));
+    const maxFov = aspect < 1 ? 78 : 66;
     rig.aspect = camera.aspect = aspect;
     const preset = cameraPresets[view.preset];
     if (preset) {
@@ -150,9 +151,9 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     } else {
       cameraTarget.copy(aim);
       rig.position.copy(start);
-      rig.fov = view.fitPortrait ? THREE.MathUtils.clamp(requiredFov, narrow ? 31 : startFov, 66) : startFov;
-      if (view.fitPortrait && requiredFov > 66) {
-        const halfWidth = Math.tan(THREE.MathUtils.degToRad(33)) * aspect;
+      rig.fov = view.fitPortrait ? THREE.MathUtils.clamp(requiredFov, narrow ? 31 : startFov, maxFov) : startFov;
+      if (view.fitPortrait && requiredFov > maxFov) {
+        const halfWidth = Math.tan(THREE.MathUtils.degToRad(maxFov / 2)) * aspect;
         rig.position.copy(aim).lerp(start, halfWidthLimit / halfWidth);
       }
       rig.position.x = cameraTarget.x = 0;

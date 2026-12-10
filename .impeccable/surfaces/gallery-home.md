@@ -6,4 +6,4 @@ Show the project name and description in the lower left and the project index in
 
 Scroll, swipe, or use the arrow keys to move through the collection. Selecting a side exhibit brings it to the center. The centered exhibit opens its project page or responds to its own live interaction. The title opens the project page, and the keyboard can activate a live interaction when the canvas has focus.
 
-On portrait screens give the exhibit its own band above the caption. On narrow phones place the greeting and tags above the scene so they stay clear of the exhibit. Keep the panes and their reflections legible while preserving detail in the projects.
+The scene fills the viewport on phones in both orientations. Keep the greeting, category tags, and caption over the scene with clear space around the centered exhibit. Use the same type sizes in portrait and landscape, and let the portrait camera show more of the room.
