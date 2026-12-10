@@ -1,6 +1,6 @@
 const base = import.meta.env.BASE_URL;
 
-export function createRecording(project, preview) {
+export function createRecording(project, preview, description = preview.caption) {
   const figure = document.createElement('figure');
   figure.className = 'story-recording';
   const video = document.createElement('video');
@@ -19,7 +19,7 @@ export function createRecording(project, preview) {
   download.textContent = `Open the ${project.title} recording`;
   video.append(download);
   const caption = document.createElement('figcaption');
-  caption.textContent = preview.caption;
+  caption.textContent = description;
   const fallback = document.createElement('a');
   fallback.className = 'recording-fallback';
   fallback.href = video.src;

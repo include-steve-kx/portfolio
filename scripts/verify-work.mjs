@@ -1,6 +1,8 @@
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { hiddenProjects } from '../src/data/projects.js';
+import { projectStudies } from '../src/data/project-studies.js';
 import { projectTimelines } from '../src/work/progression-data.js';
 
 const read = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -15,6 +17,15 @@ assert(!/\/Users\/|\/home\/|127\.0\.0\.1|localhost/.test(JSON.stringify(stories)
 
 for (const project of stories) {
   assert(project.hero && project.sections.length && project.diagram.nodes.length, `${project.id}: incomplete case study`);
+  const study = projectStudies[project.id];
+  assert(study?.year && study.type && study.role && study.previewCaption && study.opening && study.chapters.length, `${project.id}: missing written case study`);
+  const shownFigures = study.chapters.flatMap(chapter => chapter.figures || []);
+  const availableFigures = (project.gallery || []).map(shot => shot.image.split('/').at(-1));
+  if (project.presentation === 'gallery') availableFigures.push('cover');
+  assert.deepEqual(shownFigures.sort(), availableFigures.sort(), `${project.id}: missing, repeated, or unknown case-study image`);
+  assert.equal(study.chapters.filter(chapter => chapter.timeline).length, project.presentation === 'history' ? 1 : 0);
+  const page = await readFile(new URL(`../dist/work/${project.id}/index.html`, import.meta.url), 'utf8');
+  assert.equal(page.includes('<meta name="robots" content="noindex">'), hiddenProjects.has(project.id));
   if (['aer0lith','cyberia','lookout-aerial'].includes(project.id)) {
     assert.equal(project.presentation,'history');
     assert.equal(project.tracks.length,1,`${project.id}: must use a single image pool`);

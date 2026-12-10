@@ -6,7 +6,7 @@ Prepared December 1, 2026, from the working repository and live site. Baseline c
 
 The original collection has 11 projects: Warped Reality, Dora's Firefly, GLSL Comic Book, Interactive Cloth, Arboretum, buffer.js, Spatial Cursor, Spatial Measurement Tool, Customized 3D Gaussian Splatting viewer, Spatial AI, and Reer. There are nine local project detail pages, an About page, and external destinations for GLSL Comic Book and Reer. Their detail text, image sequences, videos, sketches, credits, source links, social links, and model files remain part of the portfolio.
 
-The baseline contains 228 tracked public files, totaling 303,772,596 bytes. `content-manifest.json` records every path, byte count, and SHA-256. The only existing public files changed in this phase are the About runtime modules `Splatting.js` and `index.js`. `scripts/verify-content.mjs` checks all other baseline hashes and checks that the production build contains every existing public file.
+The baseline contains 228 tracked public files, totaling 303,772,596 bytes. `content-manifest.json` records every path, byte count, and SHA-256. The About runtime modules and shared Back button code and CSS are the four documented exceptions. `scripts/verify-content.mjs` checks all other baseline hashes and checks that the production build contains every existing public file.
 
 ## How Steve writes
 
@@ -42,6 +42,12 @@ This worktree updates the build to Vite 8.4.0 and the bundled three.js dependenc
 The stronger structural change is one project record shared by the grid, carousel, and sphere. New layouts live at `/portfolio/lab/`, leaving existing URLs available for comparison. The grid has semantic links, the carousel has native horizontal scrolling and arrow controls, and the sphere projects those same links through a lazily loaded three.js view. The sphere has keyboard controls and an automatic grid fallback if WebGL cannot initialize. Previews start paused; video bytes are requested only when playback is enabled and the relevant project is onscreen. Auto-rotation is explicitly started and can be paused. Reduced motion removes transition animation; media and rotation remain deliberate controls.
 
 The homepage now opens in the Halo Lattice glass room. The room loads neighboring projects as visitors browse and shares the active project with the desk monitor. The LED view uses the same project collection.
+
+## Project URLs and return navigation
+
+- The original arrow is a compact link at the top of each local detail page. It restores the preceding detail page, the selected gallery exhibit, the lab's view and filter, or the selected screenshot in a timeline. [GOV.UK Back link guidance](https://design-system.service.gov.uk/components/back-link/)
+- The link uses browser Back when the preceding entry can be verified. The destination in the link carries a same-site return location for a new tab or a browser without that history information. A direct visit opens the matching exhibit in the gallery when the visitor uses Back. [React Router history guidance](https://reactrouter.com/api/hooks/useNavigate#navigate-back-or-forward-in-the-history-stack), [Android navigation principles](https://developer.android.com/guide/navigation/principles)
+- The build writes a real `work/<project>/index.html` for each case study with one shared template and script. GitHub Pages can serve a project URL on a cold load or refresh. Original project paths still resolve, and older `work/?project=…` links move to the new URL with their selected timeline and frame. [Open-source portfolio example](https://github.com/me-nayeem/my-portfolio), [Vite multi-page builds](https://vite.dev/guide/build.html#multi-page-app)
 
 ## About repair
 
