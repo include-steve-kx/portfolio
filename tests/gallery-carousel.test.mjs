@@ -88,6 +88,56 @@ function makeRecording() {
   return texture;
 }
 
+test('Safari can start a recording before the first frame and retry when playback needs a tap', async () => {
+  const entry = { id: 'bufferJS' };
+  const texture = makeRecording();
+  const video = texture.image;
+  const reports = [];
+  let allowed = false;
+  let firstFrame;
+  video.play = () => {
+    video.plays++;
+    if (!allowed) return Promise.reject(new DOMException('Playback requires a tap', 'NotAllowedError'));
+    video.paused = false;
+    firstFrame(texture);
+    return Promise.resolve();
+  };
+  const carousel = new Carousel([entry], async () => new ExhibitMedia(new Texture(), {
+    keyThreshold: 0.029,
+    loadRecording: (signal, onVideo) => new Promise(resolve => {
+      firstFrame = resolve;
+      onVideo(video);
+    }),
+  }), {
+    createSlotFrame: () => ({
+      add(layer) { this.layer = layer; return layer; },
+      applyMediaView() {}, update() {},
+      dispose() { this.layer.dispose(); },
+    }),
+    onPlaybackBlocked: blocked => reports.push(blocked),
+  });
+  try {
+    carousel.setList([entry], entry);
+    await nextTask();
+    assert.equal(video.plays, 1);
+    assert.deepEqual(reports, [true]);
+    const { layer } = carousel.currentSlot;
+    assert.equal(layer.kind, 'image');
+    assert.equal(layer.blackKey.value.x, 0.029, 'the waiting poster is keyed too');
+
+    allowed = true;
+    carousel.retryPlayback();
+    await nextTask();
+    assert.equal(layer.kind, 'video');
+    assert.equal(layer.blackKey.value.x, 0.029);
+    assert.equal(video.paused, false);
+    assert.deepEqual(reports, [true, false]);
+  } finally {
+    carousel.dispose();
+    await nextTask();
+  }
+});
+
 test('all visible recordings play and offscreen requests cancel', async () => {
   const entries = ['First', 'Second', 'Third', 'Fourth', 'Fifth'].map(title => ({ title }));
   const requests = new Map();

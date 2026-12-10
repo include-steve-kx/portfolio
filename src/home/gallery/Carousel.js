@@ -6,13 +6,15 @@ const maxTouchStep = 1 / 30;
 
 export class Carousel {
   constructor(playlist, createExhibit, { createSlotFrame,
-    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, preload = 1, keep = 2, spring = 16, motion = true } = {}) {
+    onCurrent = () => {}, onLoad = () => {}, onError = () => {}, onPlaybackBlocked = () => {},
+    preload = 1, keep = 2, spring = 16, motion = true } = {}) {
     Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame,
-      onCurrent, onLoad, onError, preload, keep, spring });
+      onCurrent, onLoad, onError, onPlaybackBlocked, preload, keep, spring });
     this.slots = new Map();                            // entry -> { entry, frame, layer, error, dead }
     this.visible = new Set();
     this.motion = motion;
     this.suspended = false;
+    this.playbackBlocked = false;
     this.pos = 0; this.vel = 0; this.target = 0;
     this.mode = 'idle';                                // 'drag' (a finger moves pos) | 'settle' (spring) | 'idle'
     this.touchLanding = false;
@@ -121,20 +123,45 @@ export class Carousel {
       if (wasMoving !== motion && slot.layer) slot.layer.playVideo = undefined;
       this._syncVideo(slot);
     }
+    this._reportPlayback();
   }
 
   _shouldPlay(slot) {
-    return !this.suspended && this.visible.has(slot) && (slot.layer?.playVideo ?? this.motion);
+    return !this.suspended && !slot.dead && this.visible.has(slot) && (slot.layer?.playVideo ?? this.motion);
   }
 
-  _syncVideo(slot) {
+  retryPlayback() {
+    for (const slot of this.visible) {
+      if (slot.blockedVideo) this._syncVideo(slot, true);
+    }
+  }
+
+  _reportPlayback() {
+    const blocked = [...this.visible].some(slot => slot.blockedVideo && this._shouldPlay(slot) &&
+      slot.blockedVideo === (slot.layer?.video ?? slot.pendingVideo));
+    if (blocked === this.playbackBlocked) return;
+    this.playbackBlocked = blocked;
+    this.onPlaybackBlocked(blocked);
+  }
+
+  _syncVideo(slot, retry = false) {
     const layer = slot.layer;
-    const video = layer?.video;
+    const video = layer?.video ?? slot.pendingVideo;
     if (!this._shouldPlay(slot)) {
       slot.recording?.abort();
-      if (video && !video.paused) video.pause();
+      if (video && (!video.paused || slot.playRequest)) video.pause();
+      slot.playRequest = null;
     } else if (video) {
-      if (video.paused) video.play().catch(() => {});
+      if (video.paused && !slot.playRequest && (retry || slot.blockedVideo !== video)) {
+        const request = slot.playRequest = { video };
+        const finish = error => {
+          if (slot.playRequest !== request) return;
+          slot.playRequest = null;
+          slot.blockedVideo = error?.name === 'NotAllowedError' ? video : null;
+          this._reportPlayback();
+        };
+        video.play().then(() => finish(), finish);
+      }
     } else if (layer?.loadRecording && !slot.recording) {
       this._loadRecording(slot, layer);
     }
@@ -142,7 +169,10 @@ export class Carousel {
 
   _loadRecording(slot, layer) {
     const controller = slot.recording = new AbortController();
-    layer.activateRecording(controller.signal).then(() => {
+    layer.activateRecording(controller.signal, video => {
+      slot.pendingVideo = video;
+      this._syncVideo(slot);
+    }).then(() => {
       if (slot.dead) return;
       slot.frame.applyMediaView();
       this._syncVideo(slot);
@@ -152,8 +182,12 @@ export class Carousel {
       layer.loadRecording = null;
       console.warn(`${slot.entry.title}: showing the poster after a recording error.`, error);
     }).finally(() => {
+      if (slot.playRequest?.video === slot.pendingVideo && slot.pendingVideo !== layer.video) slot.playRequest = null;
+      if (slot.blockedVideo === slot.pendingVideo && slot.pendingVideo !== layer.video) slot.blockedVideo = null;
+      slot.pendingVideo = null;
       slot.recording = null;
       if (controller.signal.aborted && !slot.dead) this._syncVideo(slot);
+      this._reportPlayback();
     });
   }
 
@@ -208,6 +242,7 @@ export class Carousel {
       this._syncVideo(s);
     }
     this.onCurrent(this.entryAt(base), this.slots.get(this.entryAt(base)));
+    this._reportPlayback();
   }
 
   /** Advance each visible exhibit at most once and report changes to the monitor. */

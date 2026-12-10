@@ -25,7 +25,7 @@ const startFov = 39.76;
 const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
 
 export async function startGallery({ mount, settingsMount, getSelection, onCurrent, onLoad, onError, onFatal, onOpenProject,
-  onGyroscopeState, debug }) {
+  onGyroscopeState, onPlaybackBlocked, debug }) {
   installHaze();
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const maxDpr = Math.min(devicePixelRatio || 1, compact ? 1.4 : 2);
@@ -120,11 +120,12 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
   }, {
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
-    onCurrent, onLoad, onError, keep: compact ? 2 : 3, motion,
+    onCurrent, onLoad, onError, onPlaybackBlocked, keep: compact ? 2 : 3, motion,
   });
   if (canTilt && !parallax.requiresPermission) void parallax.enableGyroscope();
   const gestures = new ScrollGestures(renderer.domElement, carousel);
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
+  renderer.domElement.addEventListener('pointerup', () => carousel.retryPlayback());
 
   const drawingSize = new THREE.Vector2();
   function resize() {
@@ -331,6 +332,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     setMotion: enabled => carousel.setMotion(enabled),
     needsTiltAction: () => canTilt && parallax.requiresPermission && ['Off', 'Denied'].includes(parallax.gyro.state),
     enableTilt: () => parallax.enableGyroscope(),
+    retryPlayback: () => carousel.retryPlayback(),
     interact: action => carousel.currentSlot?.layer?.control?.(action),
   };
 }

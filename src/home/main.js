@@ -13,6 +13,7 @@ const status = el('gallery-status');
 const filters = el('home-filters');
 const motionButton = el('motion-toggle');
 const tiltButton = el('enable-tilt');
+const playButton = el('play-previews');
 const debug = new URLSearchParams(location.search).has('debug');
 const first = galleryProjects.find(project => project.id === openingProject);
 const categories = Object.keys(categoryNames).filter(category => galleryProjects.some(project => project.category === category));
@@ -108,6 +109,7 @@ function showFallback(error) {
   el('gallery-settings').hidden = el('gallery-diagnostics').hidden = true;
   motionButton.hidden = true;
   tiltButton.hidden = true;
+  playButton.hidden = true;
   renderFlatList();
   el('flat-projects').hidden = false;
 }
@@ -158,6 +160,7 @@ function setMotion(enabled) {
 
 motionButton.addEventListener('click', () => setMotion(!motion));
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
+playButton.addEventListener('click', () => gallery?.retryPlayback());
 addEventListener('hashchange', useRoute);
 
 for (const category of ['all', ...categories]) {
@@ -194,6 +197,7 @@ async function boot() {
       onError: (project, error) => { if (project === current) layerStatus(null, error); },
       onFatal: showFallback,
       onOpenProject: () => projectLink.click(),
+      onPlaybackBlocked: blocked => { playButton.hidden = !blocked; },
       onGyroscopeState(state) {
         if (tiltButton.hidden) return;
         tiltButton.disabled = state === 'Enabling';

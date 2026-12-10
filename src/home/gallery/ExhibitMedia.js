@@ -12,9 +12,8 @@ function disposeTexture(texture) {
 
 export class ExhibitMedia {
   constructor(texture, { keyThreshold = 0, loadRecording = null } = {}) {
-    this.keyThreshold = keyThreshold;
     this.loadRecording = loadRecording;
-    this.blackKey = { value: new THREE.Vector2(0, 0.012) };
+    this.blackKey = { value: new THREE.Vector2(keyThreshold, 0.012) };
     this.setTexture(texture);
   }
 
@@ -24,7 +23,6 @@ export class ExhibitMedia {
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.video = texture.isVideoTexture ? texture.image : null;
     this.kind = this.video ? 'video' : 'image';
-    this.blackKey.value.x = this.video ? this.keyThreshold : 0;
     this.dirty = true;
     if (this.video?.requestVideoFrameCallback) {
       const decoded = () => {
@@ -35,8 +33,8 @@ export class ExhibitMedia {
     }
   }
 
-  async activateRecording(signal) {
-    const texture = await this.loadRecording(signal);
+  async activateRecording(signal, onVideo) {
+    const texture = await this.loadRecording(signal, onVideo);
     if (signal.aborted) {
       disposeTexture(texture);
       signal.throwIfAborted();

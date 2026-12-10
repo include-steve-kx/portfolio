@@ -11,17 +11,15 @@ const liveFactories = {
 
 const keyedRecordings = new Set(['bufferJS', 'warpedReality']);
 
-export function openVideo(url, signal) {
+export function openVideo(url, signal, onVideo) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const video = document.createElement('video');
     video.muted = video.defaultMuted = true;
     video.playsInline = video.loop = true;
     video.preload = 'auto';
-    const timeout = setTimeout(() => fail(new Error('The project recording took too long to load.')), 8500);
 
     function clean() {
-      clearTimeout(timeout);
       signal.removeEventListener('abort', abort);
       video.removeEventListener('loadeddata', ready);
       video.removeEventListener('error', error);
@@ -34,6 +32,7 @@ export function openVideo(url, signal) {
     }
     function fail(reason) {
       clean();
+      video.pause();
       video.removeAttribute('src');
       video.load();
       reject(reason);
@@ -45,6 +44,8 @@ export function openVideo(url, signal) {
     video.addEventListener('loadeddata', ready, { once: true });
     video.addEventListener('error', error, { once: true });
     video.src = url;
+    // Safari can wait for playback before decoding the first frame.
+    onVideo?.(video);
   });
 }
 
@@ -58,7 +59,7 @@ export async function createProjectExhibit(entry, signal) {
     }
   }
   const keyThreshold = keyedRecordings.has(entry.id) ? 0.029 : 0;
-  const loadRecording = !entry.interactive && entry.video ? signal => openVideo(base + entry.video, signal) : null;
+  const loadRecording = !entry.interactive && entry.video ? (signal, onVideo) => openVideo(base + entry.video, signal, onVideo) : null;
   try {
     const poster = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
     return new ExhibitMedia(poster, { keyThreshold, loadRecording });
