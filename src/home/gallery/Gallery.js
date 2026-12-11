@@ -28,6 +28,7 @@ class GallerySlot {
   }
 
   add(layer) {
+    this.clearLayer();
     this.layer = layer;
     if (layer.object) {
       applyModelMapping(layer, this.mapping.read('model'), this.mapping.defaults?.model);
@@ -39,21 +40,24 @@ class GallerySlot {
       layer.pivot.add(this.corners);
       this.group.add(layer.pivot);
     } else {
-      const keyed = layer.blackKey.value.x > 0;
+      const transparent = layer.blackKey.value.x > 0 || Boolean(layer.region?.transparent);
       this.mediaView = createMediaView(this.mapping.read('media'), this.mapping.defaults?.media);
       this.mediaAppearance = { value: new THREE.Vector2(1, 1) };
       this.panelSize = { value: new THREE.Vector2() };
+      this.mapWindow = { value: new THREE.Vector4() };
       const material = new THREE.MeshBasicMaterial({
         map: layer.texture, side: THREE.DoubleSide, fog: false, toneMapped: false,
-        transparent: keyed, depthWrite: !keyed,
+        transparent, depthWrite: !transparent,
       });
       material.onBeforeCompile = shader => {
         Object.assign(shader.uniforms, this.gallery.screenPixels);
         shader.uniforms.uBlackKey = layer.blackKey;
         shader.uniforms.uMediaAppearance = this.mediaAppearance;
         shader.uniforms.uPanelSize = this.panelSize;
-        shader.vertexShader = 'varying vec2 vPanelUv;\n' + shader.vertexShader.replace('#include <uv_vertex>', `
+        shader.uniforms.uMapWindow = this.mapWindow;
+        shader.vertexShader = 'uniform vec4 uMapWindow; varying vec2 vPanelUv;\n' + shader.vertexShader.replace('#include <uv_vertex>', `
           #include <uv_vertex>
+          vMapUv = vMapUv * uMapWindow.xy + uMapWindow.zw;
           vPanelUv = uv;
         `);
         shader.fragmentShader = 'uniform vec2 uBlackKey, uMediaAppearance;\n' + blackKeyShader + screenPixelShader +
@@ -99,8 +103,9 @@ class GallerySlot {
       material.needsUpdate = true;
     }
     const source = texture.image;
-    const aspect = (source.videoWidth || source.naturalWidth || source.width) /
-      (source.videoHeight || source.naturalHeight || source.height);
+    const region = this.layer.region;
+    const aspect = region?.aspect ?? ((source.videoWidth || source.naturalWidth || source.width) /
+      (source.videoHeight || source.naturalHeight || source.height));
     const { x, y, z } = this.gallery.artworkSize;
     const floor = view.orientation === 'floor';
     let height = floor ? z : y;
@@ -113,8 +118,13 @@ class GallerySlot {
       cropX = Math.min(1, width / (height * aspect));
       cropY = Math.min(1, height * aspect / width);
     }
-    texture.repeat.set(view.flipX ? -cropX : cropX, cropY);
-    texture.offset.set(view.flipX ? (1 + cropX) / 2 : (1 - cropX) / 2, (1 - cropY) / 2);
+    const spanX = region?.width ?? 1;
+    const spanY = region?.height ?? 1;
+    this.mapWindow.value.set(
+      (view.flipX ? -cropX : cropX) * spanX, cropY * spanY,
+      (region?.left ?? 0) + (view.flipX ? 1 + cropX : 1 - cropX) * spanX / 2,
+      (region?.bottom ?? 0) + (1 - cropY) * spanY / 2,
+    );
     this.mediaAppearance.value.set(view.gamma, view.intensity);
     this.mediaPivot.rotation.x = floor ? -Math.PI / 2 : 0;
     this.mediaPivot.position.set(0, floor ? -y * 0.3 + view.offset : 0, floor ? 0 : view.offset);
@@ -185,13 +195,21 @@ class GallerySlot {
     return { x, y, distance, ray };
   }
 
-  dispose() {
-    this.group.removeFromParent();
+  clearLayer() {
+    if (!this.layer) return;
+    this.group.remove(this.mediaPivot ?? this.layer.pivot);
     this.screen?.geometry.dispose();
     this.screen?.material.dispose();
     this.corners?.geometry.dispose();
     this.corners?.material.dispose();
-    this.layer?.dispose();
+    this.layer.dispose();
+    this.layer = this.mediaPivot = this.mediaView = this.screen = this.corners = null;
+    this.layerIndex = -1;
+  }
+
+  dispose() {
+    this.clearLayer();
+    this.group.removeFromParent();
   }
 }
 

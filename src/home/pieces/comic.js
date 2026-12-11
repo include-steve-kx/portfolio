@@ -2,21 +2,29 @@ import * as THREE from 'three';
 import { bendComicPages, vsComicBookSource, fsComicBookSource } from '../../pages/comicBook/shader.js';
 import { remapCurveEaseOut2 } from '../../mathUtils.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
+import pageSheetUrl from './comic-pages.webp';
 
 const PAGE_COUNT = 10;
-const galleryComicFragment = 'uniform float uExhibitLight;\n' + fsComicBookSource
+const SHEET_COLUMNS = 5;
+const SHEET_ROWS = 4;
+const GUTTER = 8;
+const galleryComicFragment = 'uniform float uExhibitLight; uniform vec4 uFrontPage, uBackPage;\n' + fsComicBookSource
+  .replace('texture2D(comicTextureFront, uv)', 'texture2D(comicTextureFront, uFrontPage.xy + uv * uFrontPage.zw)')
+  .replace('texture2D(comicTextureBack, uv)', 'texture2D(comicTextureBack, uBackPage.xy + uv * uBackPage.zw)')
   .replace('vec4(col, 1.)', 'vec4(col * uExhibitLight, 1.)');
 
-export async function createComic(base) {
-  const loader = new THREE.TextureLoader();
-  const loaded = await Promise.allSettled(Array.from({ length: PAGE_COUNT * 2 }, (_, i) =>
-    loader.loadAsync(base + 'comicBook/' + (i + 1) + '.jpg')));
-  const images = loaded.filter(result => result.status === 'fulfilled').map(result => result.value);
-  if (images.length !== loaded.length) {
-    for (const image of images) image.dispose();
-    throw new Error('The comic pages could not load.');
-  }
-  for (const image of images) image.colorSpace = THREE.SRGBColorSpace;
+export async function createComic() {
+  const image = await new THREE.TextureLoader().loadAsync(pageSheetUrl);
+  image.colorSpace = THREE.SRGBColorSpace;
+  const { width, height } = image.image;
+  const cellWidth = width / SHEET_COLUMNS;
+  const cellHeight = height / SHEET_ROWS;
+  const region = index => new THREE.Vector4(
+    (index % SHEET_COLUMNS * cellWidth + GUTTER) / width,
+    1 - ((Math.floor(index / SHEET_COLUMNS) + 1) * cellHeight - GUTTER) / height,
+    (cellWidth - 2 * GUTTER) / width,
+    (cellHeight - 2 * GUTTER) / height,
+  );
 
   const book = new THREE.Group();
   const pages = new THREE.Group();
@@ -32,8 +40,10 @@ export async function createComic(base) {
       minX: { value: 0 }, maxX: { value: 1 },
       yOffset: { value: (i - (PAGE_COUNT - 1) / 2) * -0.00125 },
       xOffset: { value: 0.00625 }, uDirection: { value: 0 },
-      comicTextureFront: { value: images[2 * i] },
-      comicTextureBack: { value: images[2 * i + 1] },
+      comicTextureFront: { value: image },
+      comicTextureBack: { value: image },
+      uFrontPage: { value: region(2 * i) },
+      uBackPage: { value: region(2 * i + 1) },
       uExhibitLight: { value: 1 },
     };
     pages.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({

@@ -275,7 +275,7 @@ export function createGallerySettings(mount, galleryState) {
       restore.enable(Boolean(file));
       report.textContent = file ? (slot?.error?.message || `Local file · ${file.name}`) : '';
       for (const controller of [...mapping.controllers]) controller.destroy();
-      if (!layer) { mapping.hide(); return; }
+      if (!layer || (layer.region && slot.entry.interactive)) { mapping.hide(); return; }
       mapping.show();
       const kind = layer.object ? 'model' : 'media';
       mappingProject.textContent = slot.entry.title;

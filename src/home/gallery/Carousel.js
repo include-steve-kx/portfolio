@@ -5,13 +5,14 @@ const touchFollowRate = 22;
 const maxTouchStep = 1 / 30;
 
 export class Carousel {
-  constructor(playlist, createExhibit, { createSlotFrame,
+  constructor(playlist, createExhibit, { createSlotFrame, createPoster = () => null,
     onCurrent = () => {}, onLoad = () => {}, onError = () => {}, onPlaybackBlocked = () => {},
-    preload = 1, keep = 2, spring = 16, motion = true } = {}) {
-    Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame,
-      onCurrent, onLoad, onError, onPlaybackBlocked, preload, keep, spring });
+    lookAhead = false, keep = 2, spring = 16, motion = true } = {}) {
+    Object.assign(this, { list: playlist, create: createExhibit, createSlotFrame, createPoster,
+      onCurrent, onLoad, onError, onPlaybackBlocked, lookAhead, keep, spring });
     this.slots = new Map();                            // entry -> { entry, frame, layer, error, dead }
     this.visible = new Set();
+    this.warmSlot = null;
     this.motion = motion;
     this.suspended = false;
     this.playbackBlocked = false;
@@ -118,6 +119,7 @@ export class Carousel {
     this.motion = motion;
     this.suspended = suspended;
     if (wasMoving && !motion && this.mode === 'settle' && !this.touchLanding) this.settleTo(this.heading);
+    this._warmNext();
     for (const slot of this.slots.values()) {
       if (wasMoving !== motion && slot.layer) slot.layer.playVideo = undefined;
       this._syncVideo(slot);
@@ -146,12 +148,16 @@ export class Carousel {
   _syncVideo(slot, retry = false) {
     const layer = slot.layer;
     const video = layer?.video ?? slot.pendingVideo;
-    if (!this._shouldPlay(slot)) {
-      slot.recording?.abort();
+    const play = this._shouldPlay(slot);
+    const warm = slot === this.warmSlot && this.motion && !this.suspended;
+    if (!play) {
+      if (!warm) slot.recording?.abort();
       if (video && (!video.paused || slot.playRequest)) video.pause();
       slot.playRequest = null;
-    } else if (video) {
-      if (video.paused && !slot.playRequest && (retry || slot.blockedVideo !== video)) {
+    }
+    if (video) {
+      if (slot.pendingVideo) video.preload = play ? 'auto' : 'metadata';
+      if (play && video.paused && !slot.playRequest && (retry || slot.blockedVideo !== video)) {
         const request = slot.playRequest = { video };
         const finish = error => {
           if (slot.playRequest !== request) return;
@@ -161,17 +167,17 @@ export class Carousel {
         };
         video.play().then(() => finish(), finish);
       }
-    } else if (layer?.loadRecording && !slot.recording) {
-      this._loadRecording(slot, layer);
+    } else if ((play || warm) && layer?.loadRecording && !slot.recording) {
+      this._loadRecording(slot, layer, play ? 'auto' : 'metadata');
     }
   }
 
-  _loadRecording(slot, layer) {
+  _loadRecording(slot, layer, preload) {
     const controller = slot.recording = new AbortController();
     layer.activateRecording(controller.signal, video => {
       slot.pendingVideo = video;
       this._syncVideo(slot);
-    }).then(() => {
+    }, preload).then(() => {
       if (slot.dead) return;
       slot.frame.applyMediaView();
       this._syncVideo(slot);
@@ -204,7 +210,11 @@ export class Carousel {
     if (s) return s;
     s = { entry, frame: this.createSlotFrame(entry), layer: null, error: null, dead: false, abort: new AbortController() };
     this.slots.set(entry, s);
-    this.create(entry, s.abort.signal).then((layer) => {
+    const poster = this.createPoster(entry);
+    if (poster) s.layer = s.frame.add(poster);
+    // A recording promotes its poster in place when the first frame is ready.
+    if (poster?.loadRecording) return s;
+    this.create(entry, s.abort.signal, poster).then((layer) => {
       if (s.dead) { layer.dispose?.(); return; }
       s.layer = s.frame.add(layer);
       this._syncVideo(s);
@@ -218,6 +228,7 @@ export class Carousel {
 
   _dispose(s) {
     s.dead = true;
+    if (s === this.warmSlot) this.warmSlot = null;
     s.abort.abort();
     s.recording?.abort();
     s.frame.dispose();
@@ -226,13 +237,8 @@ export class Carousel {
 
   _recentre() {
     const base = this.base = Math.round(this.pos), n = this.n;
-    // Load the centered slot first. In a one-project filter keep its neighbors dark.
-    this._slot(this.entryAt(base));
-    for (let d = 1; d <= this.preload && d < n; d++) {
-      this._slot(this.entryAt(base - d));
-      this._slot(this.entryAt(base + d));
-    }
-    this.visible = new Set((n === 1 ? [0] : [-1, 0, 1]).map((d) => this.slots.get(this.entryAt(base + d))));
+    // Build the centered position first so it starts playback before the sides.
+    this.visible = new Set((n === 1 ? [0] : [0, -1, 1]).map(offset => this._slot(this.entryAt(base + offset))));
     for (const s of [...this.slots.values()]) {
       const i = this.list.indexOf(s.entry);
       let dist = i < 0 ? Infinity : mod(i - base, n);
@@ -240,8 +246,23 @@ export class Carousel {
       if (dist > this.keep) { this._dispose(s); continue; }
       this._syncVideo(s);
     }
+    this._warmNext();
     this.onCurrent(this.entryAt(base), this.slots.get(this.entryAt(base)));
     this._reportPlayback();
+  }
+
+  _warmNext() {
+    if (!this.lookAhead) return;
+    const travel = this.target - this.base;
+    const direction = Math.sign(this.target - this.pos);
+    const next = this.n > 3 && travel * direction > 0.25 && this.motion && !this.suspended
+      ? this.entryAt(this.base + 2 * direction) : null;
+    const previous = this.warmSlot;
+    if ((previous?.entry ?? null) === next) return;
+    // Prepare only one position beyond the visible three, in the direction of travel.
+    this.warmSlot = next ? this._slot(next) : null;
+    if (previous) this._syncVideo(previous);
+    if (this.warmSlot) this._syncVideo(this.warmSlot);
   }
 
   /** Advance each visible exhibit at most once and report changes to the monitor. */
@@ -262,6 +283,7 @@ export class Carousel {
       }
     }
     if (Math.round(this.pos) !== this.base) this._recentre();
+    else this._warmNext();
     let changed = this.pos !== this._lastPos;
     for (const slot of this.visible) {
       const layer = slot.layer;

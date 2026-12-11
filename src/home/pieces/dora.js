@@ -1,8 +1,10 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
-export async function createDora(base) {
-  const { scene } = await new GLTFLoader().loadAsync(base + 'models/dora.glb');
+export async function createDora(base, signal) {
+  const response = await fetch(base + 'models/dora.glb', { signal });
+  if (!response.ok) throw new Error('The firefly model could not load.');
+  const { scene } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), base + 'models/');
   const piece = new ExhibitModel(scene, {
     name: "Dora's Firefly", yaw: -0.12,
   });

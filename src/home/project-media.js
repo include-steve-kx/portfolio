@@ -1,30 +1,73 @@
 import * as THREE from 'three';
 import { ExhibitMedia } from './gallery/ExhibitMedia.js';
+import posterFrames from './gallery/poster-frames.json';
+import postersUrl from './gallery/posters.webp';
 
 const base = import.meta.env.BASE_URL;
 const liveFactories = {
-  dora: async () => (await import('./pieces/dora.js')).createDora(base),
+  dora: async signal => (await import('./pieces/dora.js')).createDora(base, signal),
   clothSimulation: async () => (await import('./pieces/cloth.js')).createCloth(),
-  comicBook: async () => (await import('./pieces/comic.js')).createComic(base),
+  comicBook: async () => (await import('./pieces/comic.js')).createComic(),
   reer: async () => (await import('./pieces/reer.js')).createReer(),
 };
 
 const keyedRecordings = new Set(['bufferJS', 'warpedReality']);
+const galleryRecordings = {
+  aer0lith: 'gallery/recordings/aer0lith.mp4',
+  cyberia: 'gallery/recordings/cyberia.mp4',
+};
 
-export function openVideo(url, signal, onVideo) {
+function exhibitOptions(entry) {
+  const path = galleryRecordings[entry.id] ?? entry.video;
+  return {
+    keyThreshold: keyedRecordings.has(entry.id) ? 0.029 : 0,
+    loadRecording: !entry.interactive && path ? (signal, onVideo, preload) => openVideo(base + path, signal, onVideo, preload) : null,
+  };
+}
+
+export async function loadProjectPosters() {
+  const texture = await new THREE.TextureLoader().loadAsync(postersUrl);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  return texture;
+}
+
+export function createProjectPoster(entry, texture) {
+  const frame = posterFrames[entry.id];
+  if (!texture || !frame) return null;
+  const [left, top, width, height] = frame;
+  const { width: sheetWidth, height: sheetHeight } = texture.image;
+  return new ExhibitMedia(texture, {
+    ...exhibitOptions(entry),
+    region: {
+      aspect: width / height,
+      // Sample inside the edge texels and flip the image's top-down coordinates for WebGL.
+      left: (left + 0.5) / sheetWidth,
+      bottom: 1 - (top + height - 0.5) / sheetHeight,
+      width: (width - 1) / sheetWidth,
+      height: (height - 1) / sheetHeight,
+      transparent: Boolean(entry.interactive),
+    },
+  });
+}
+
+export function openVideo(url, signal, onVideo, preload = 'auto') {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const video = document.createElement('video');
     video.muted = video.defaultMuted = true;
     video.playsInline = video.loop = true;
-    video.preload = 'auto';
+    video.preload = preload;
 
     function clean() {
       signal.removeEventListener('abort', abort);
       video.removeEventListener('loadeddata', ready);
+      video.removeEventListener('playing', ready);
       video.removeEventListener('error', error);
     }
     function ready() {
+      if (video.readyState < video.HAVE_CURRENT_DATA || !video.videoWidth) return;
       clean();
       const texture = new THREE.VideoTexture(video);
       texture.needsUpdate = true;
@@ -41,7 +84,8 @@ export function openVideo(url, signal, onVideo) {
     function error() { fail(new Error('The project recording could not load.')); }
 
     signal.addEventListener('abort', abort, { once: true });
-    video.addEventListener('loadeddata', ready, { once: true });
+    video.addEventListener('loadeddata', ready);
+    video.addEventListener('playing', ready);
     video.addEventListener('error', error, { once: true });
     video.src = url;
     // Safari can wait for playback before decoding the first frame.
@@ -49,17 +93,18 @@ export function openVideo(url, signal, onVideo) {
   });
 }
 
-export async function createProjectExhibit(entry, signal) {
+export async function createProjectExhibit(entry, signal, poster) {
+  signal.throwIfAborted();
   if (entry.interactive) {
     try {
-      return await liveFactories[entry.id]();
+      return await liveFactories[entry.id](signal);
     } catch (error) {
       signal.throwIfAborted();
+      if (poster) throw error;
       console.warn(entry.title + ': live scene could not load.', error);
     }
   }
-  const keyThreshold = keyedRecordings.has(entry.id) ? 0.029 : 0;
-  const loadRecording = !entry.interactive && entry.video ? (signal, onVideo) => openVideo(base + entry.video, signal, onVideo) : null;
+  const { keyThreshold, loadRecording } = exhibitOptions(entry);
   try {
     const poster = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
     return new ExhibitMedia(poster, { keyThreshold, loadRecording });

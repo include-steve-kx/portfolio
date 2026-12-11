@@ -14,7 +14,7 @@ import { ProjectLighting } from './ProjectLighting.js';
 import { createProjectMappings } from './ProjectMapping.js';
 import { loadVenue } from './Venue.js';
 import { bindGalleryPointer } from './pointer.js';
-import { createProjectExhibit } from '../project-media.js';
+import { createProjectExhibit, createProjectPoster, loadProjectPosters } from '../project-media.js';
 
 const venueUrl = import.meta.env.BASE_URL + 'gallery/venue.glb';
 const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
@@ -43,9 +43,16 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.info.autoReset = false;
-  let venue;
+  let venue, posters;
   try {
-    venue = await loadVenue(venueUrl, renderer);
+    [venue, posters] = await Promise.all([
+      loadVenue(venueUrl, renderer),
+      loadProjectPosters().catch(error => {
+        console.warn('The gallery poster sheet could not load.', error);
+        return null;
+      }),
+    ]);
+    if (posters) renderer.initTexture(posters);
   } catch (error) {
     renderer.dispose();
     throw error;
@@ -115,12 +122,14 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const { list, selected, motion } = getSelection();
   const localFiles = new Map();
   const mappings = createProjectMappings();
-  const carousel = new Carousel(list, (entry, signal) => {
+  const carousel = new Carousel(list, (entry, signal, poster) => {
     const file = localFiles.get(entry);
-    return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal);
+    return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal, poster);
   }, {
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
-    onCurrent, onLoad, onError, onPlaybackBlocked, keep: compact ? 2 : 3, motion,
+    createPoster: entry => localFiles.has(entry) ? null : createProjectPoster(entry, posters),
+    onCurrent, onLoad, onError, onPlaybackBlocked, lookAhead: !navigator.connection?.saveData,
+    keep: compact ? 2 : 3, motion,
   });
   if (canTilt && !parallax.requiresPermission) void parallax.enableGyroscope();
   const gestures = new ScrollGestures(renderer.domElement, carousel, { wheelTarget: mount.ownerDocument });
@@ -223,6 +232,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     document.removeEventListener('visibilitychange', visibilityChanged);
     gestures.dispose();
     carousel.dispose();
+    posters?.dispose();
     controls?.dispose();
     gallery.dispose();
     pointer.dispose();

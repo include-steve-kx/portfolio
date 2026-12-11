@@ -294,3 +294,85 @@ test('all visible recordings play and offscreen requests cancel', async () => {
     await nextTask();
   }
 });
+
+test('gallery posters are visible immediately and live media replaces them without disposing the shared texture', async () => {
+  const entries = ['first', 'second', 'third', 'fourth'];
+  const atlas = new Texture();
+  let disposed = false;
+  atlas.addEventListener('dispose', () => { disposed = true; });
+  const pending = new Map();
+  const carousel = new Carousel(entries, entry => new Promise(resolve => { pending.set(entry, resolve); }), {
+    createPoster: () => new ExhibitMedia(atlas, { region: {} }),
+    createSlotFrame: () => ({
+      layer: null,
+      add(layer) { this.layer?.dispose(); this.layer = layer; return layer; },
+      update() {},
+      dispose() { this.layer?.dispose(); },
+    }),
+  });
+  try {
+    carousel.setList(entries, entries[1]);
+    const posters = carousel.visiblePositions();
+    assert.equal(posters.length, 3);
+    assert.ok(posters.every(({ slot }) => slot.layer.kind === 'image' && slot.layer.texture === atlas));
+    const live = { kind: 'live', dispose() {} };
+    pending.get(entries[2])(live);
+    await nextTask();
+    assert.equal(carousel.slots.get(entries[2]).layer, live);
+    assert.equal(disposed, false);
+  } finally {
+    carousel.dispose();
+  }
+  assert.equal(disposed, false);
+});
+
+test('a single approaching recording warms without playing and a reversal cancels it', async () => {
+  const entries = Array.from({ length: 7 }, (_, id) => ({ id }));
+  const requests = new Map();
+  const atlas = new Texture();
+  const carousel = new Carousel(entries, () => { assert.fail('posters start their own recordings'); }, {
+    lookAhead: true,
+    createPoster: entry => new ExhibitMedia(atlas, {
+      region: {},
+      loadRecording(signal, onVideo, preload) {
+        return new Promise((resolve, reject) => {
+          const video = makeRecording().image;
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+          requests.set(entry.id, { video, preload, signal });
+          onVideo(video);
+        });
+      },
+    }),
+    createSlotFrame: () => ({
+      add(layer) { this.layer = layer; return layer; },
+      update() {},
+      dispose() { this.layer.dispose(); },
+    }),
+  });
+  try {
+    carousel.setList(entries, entries[3]);
+    assert.deepEqual([...requests.keys()], [3, 2, 4]);
+    assert.ok([...requests.values()].every(({ video }) => !video.paused));
+    carousel.grab();
+    carousel.dragTo(3.4);
+    carousel.update(1 / 60);
+    const ahead = requests.get(5);
+    assert.equal(ahead.preload, 'metadata');
+    assert.equal(ahead.video.plays, 0);
+    assert.equal(requests.has(6), false);
+
+    carousel.dragTo(2.6);
+    carousel.update(1 / 60);
+    assert.equal(ahead.signal.aborted, true);
+    assert.equal(requests.get(1).video.plays, 0);
+
+    carousel.dragTo(2);
+    for (let i = 0; i < 8; i++) carousel.update(1 / 60);
+    assert.equal(requests.get(1).video.plays, 1);
+    assert.equal(requests.get(1).signal.aborted, false);
+    assert.equal(requests.get(4).video.paused, true);
+  } finally {
+    carousel.dispose();
+    await nextTask();
+  }
+});
