@@ -34,7 +34,7 @@ test('the exposed hoist housings clear the truss and the cables still reach thei
     assert.ok(Math.abs(hanging.max.y - 12.55) < 1e-5);
     return hanging.getCenter(new Vector3());
   });
-  assert.ok(sideAnchors[0].x < -5.5 && sideAnchors[1].x > 5.5);
+  assert.ok(sideAnchors[0].x < -7.1 && sideAnchors[1].x > 7.1);
   assert.ok(Math.abs(sideAnchors[0].x + sideAnchors[1].x) < 1e-5);
   assert.ok(sideAnchors.every(anchor => Math.abs(anchor.z) < 1e-5));
   const casing = new Box3().setFromObject(housing);

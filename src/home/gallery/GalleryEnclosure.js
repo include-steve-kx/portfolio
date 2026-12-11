@@ -74,7 +74,7 @@ export function fitGalleryRig(root, roomWidth) {
   }
 
   // Keep the front three on Beam_0, where the blocks clear the nearer truss in profile.
-  const sideX = Math.min(5.9, halfRoom * 0.4);
+  const sideX = Math.min(7.6, halfRoom * 0.4);
   const rearX = Math.min(halfRoom, Math.sqrt(Math.max(0, rear * rear - (centreZ + 6) ** 2)));
   const mounts = [[-rearX, -6], [-sideX, 0], [0, 0], [sideX, 0], [rearX, -6]];
   mounts.forEach(([beamX, beamZ], index) => {
