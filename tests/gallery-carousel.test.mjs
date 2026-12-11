@@ -7,7 +7,7 @@ import { ScrollGestures } from '../src/home/gallery/Gestures.js';
 
 const nextTask = () => new Promise(resolve => setImmediate(resolve));
 
-function wheelInput() {
+function wheelInput({ settle = true } = {}) {
   const canvas = new EventTarget();
   const wheelTarget = new EventTarget();
   const entries = Array.from({ length: 7 }, (_, id) => ({ id }));
@@ -17,14 +17,18 @@ function wheelInput() {
   carousel.setList(entries, entries[4]);
   const gestures = new ScrollGestures(canvas, carousel, { wheelTarget });
   let time = 1000;
-  function wheel(deltaY, interval = 16) {
+  function wheel(deltaY, interval = 16, deltaMode = 0) {
     time += interval;
-    const event = Object.assign(new Event('wheel', { cancelable: true }), { deltaY, deltaX: 0, deltaMode: 0 });
+    const event = Object.assign(new Event('wheel', { cancelable: true }), { deltaY, deltaX: 0, deltaMode });
     Object.defineProperty(event, 'timeStamp', { value: time });
     wheelTarget.dispatchEvent(event);
   }
-  for (const delta of [5, 18, 65, 90, 54, 38, 25, 12]) wheel(delta);
-  assert.equal(carousel.target, 5);
+  if (settle) {
+    for (const delta of [5, 18, 65, 90, 54, 38, 25, 12]) wheel(delta);
+    assert.equal(carousel.target, 5);
+    carousel.update(0.05, 0.13);
+    assert.ok(carousel.pos > 4.5 && carousel.pos < 5);
+  }
   return { carousel, wheel, gestures };
 }
 
@@ -34,8 +38,10 @@ test('fresh light trackpad movement resumes after the preceding flick starts set
     try {
       for (const delta of [10, 7, 4, 3]) wheel(delta);
       assert.equal(carousel.target, 5, 'decaying momentum leaves the landing alone');
+      const displayed = carousel.pos;
       wheel(next);
-      assert.equal(Math.sign(carousel.target - 5), Math.sign(next));
+      assert.equal(carousel.vel, 0);
+      assert.ok(Math.abs(carousel.target - (displayed + next / 420)) < 1e-8);
     } finally {
       gestures.dispose();
       carousel.dispose();
@@ -49,7 +55,51 @@ test('momentum damping expires even if light events keep arriving', () => {
     for (let i = 0; i < 7; i++) wheel(2, 30);
     assert.equal(carousel.target, 5);
     wheel(2, 30);
-    assert.ok(carousel.target > 5);
+    assert.equal(carousel.target, carousel.pos + 2 / 420);
+  } finally {
+    gestures.dispose();
+    carousel.dispose();
+  }
+});
+
+test('large trackpad pixels interrupt a landing without banking another project or its velocity', () => {
+  const { carousel, wheel, gestures } = wheelInput();
+  try {
+    const displayed = carousel.pos;
+    assert.ok(carousel.vel > 0);
+    wheel(92, 250);
+    assert.equal(carousel.target, displayed + 92 / 420);
+    assert.equal(carousel.vel, 0);
+    for (const delta of [80, 59, 42, 29, 12]) {
+      wheel(delta);
+      carousel.update(1 / 60);
+    }
+    assert.equal(carousel.target, 5);
+    assert.equal(carousel.mode, 'settle');
+    carousel.update(1 / 60);
+    wheel(-50);
+    assert.ok(carousel.target < carousel.pos);
+    const before = carousel.pos;
+    carousel.update(1 / 60);
+    assert.ok(carousel.pos < before);
+  } finally {
+    gestures.dispose();
+    carousel.dispose();
+  }
+});
+
+test('line-mode mouse notches move one project per click', () => {
+  const { carousel, wheel, gestures } = wheelInput({ settle: false });
+  try {
+    wheel(3, 16, 1);
+    assert.equal(carousel.target, 5);
+    wheel(3, 40, 1);
+    assert.equal(carousel.target, 6);
+    carousel.update(0.05, 0.14);
+    const displayed = carousel.pos;
+    wheel(-3, 16, 1);
+    assert.equal(carousel.target, Math.ceil(displayed) - 1);
+    assert.equal(carousel.vel, 0);
   } finally {
     gestures.dispose();
     carousel.dispose();
@@ -70,7 +120,7 @@ test('a swipe keeps settling over frames with previews paused, even after a long
     carousel.update(1 / 60);
     const beforeRelease = carousel.pos;
     assert.ok(beforeRelease > 0 && beforeRelease < 0.5, 'a quick drag to the next exhibit leaves room to coast');
-    carousel.release({ anchor: 0, goal: 1, dir: 1, vel: 2, fromTouch: true });
+    carousel.release({ origin: 0, goal: 1, dir: 1, vel: 2, fromTouch: true });
     assert.equal(carousel.pos, beforeRelease);
     carousel.update(0.05, 0.8);
     assert.ok(carousel.pos > beforeRelease && carousel.pos < 0.6, 'the first frame of the glide stays visible');

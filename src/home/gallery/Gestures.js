@@ -5,7 +5,7 @@
  *   wheel down / right, swipe up / left   -> toward the next project       (the other way: previous)
  *
  * Wheel: trackpad deltas move the goal continuously (`wheelPx` px = one project) and the carousel glides after it.
- * A mouse wheel (a gesture that starts with a big delta, or line / page deltas) moves one project per notch, at
+ * A wheel that reports line or page deltas moves one project per notch, at
  * most one per `notchMs`. A fading trackpad gesture settles early. Its remaining deltas are ignored briefly while
  * they keep shrinking in the same direction. A change in direction or speed starts a new gesture straight away.
  * Ctrl + wheel (pinch) stays the browser's.
@@ -14,9 +14,9 @@
  * finger ends the drag where it is. Mouse drags never scroll.
  */
 export class ScrollGestures {
-  constructor(dom, car, { wheelTarget = dom, wheelPx = 420, idle = 110, notchPx = 50, notchMs = 35 } = {}) {
-    Object.assign(this, { dom, car, wheelTarget, wheelPx, idle, notchPx, notchMs });
-    this.w = { last: -1e9, engaged: false, peak: 0, prev: 0, falling: 0, anchor: 0, moved: 0, dir: 0, timer: 0,
+  constructor(dom, car, { wheelTarget = dom, wheelPx = 420, idle = 110, notchMs = 35 } = {}) {
+    Object.assign(this, { dom, car, wheelTarget, wheelPx, idle, notchMs });
+    this.w = { last: -1e9, engaged: false, peak: 0, prev: 0, falling: 0, origin: 0, goal: 0, dir: 0, timer: 0,
       notched: false, lastNotch: -1e9, tailUntil: 0 };
     this.touch = null;
     this.down = new Set();
@@ -52,16 +52,26 @@ export class ScrollGestures {
         w.prev = a;
         return;
       }
-      Object.assign(w, { engaged: true, peak: 0, prev: 0, falling: 0, dir, anchor: this.car.heading, moved: 0,
-        lastNotch: -1e9, tailUntil: 0, notched: e.deltaMode !== 0 || a >= this.notchPx });
+      this.car.grab();
+      const origin = this.car.pos;
+      Object.assign(w, { engaged: true, peak: 0, prev: 0, falling: 0, dir, origin, goal: origin,
+        lastNotch: -1e9, tailUntil: 0, notched: e.deltaMode !== 0 });
     }
     w.falling = a < w.prev ? w.falling + 1 : 0;
     w.last = now; w.prev = a;
     w.peak = Math.max(w.peak, a);
-    if (!w.notched) w.moved += d / this.wheelPx;
-    else if (now - w.lastNotch >= this.notchMs) { w.moved += w.dir; w.lastNotch = now; }
-    if (w.notched) this.car.settleTo(w.anchor + w.moved);
-    else this.car.follow(w.anchor + w.moved);
+    if (w.notched) {
+      if (now - w.lastNotch >= this.notchMs) {
+        w.goal = dir > 0 ? Math.floor(w.goal + 1e-6) + 1 : Math.ceil(w.goal - 1e-6) - 1;
+        w.lastNotch = now;
+        this.car.settleTo(w.goal);
+      }
+    } else {
+      // A trackpad already emits momentum deltas. Bound queued travel if rendering falls behind.
+      const position = this.car.pos;
+      w.goal = Math.max(position - 2, Math.min(position + 2, w.goal + d / this.wheelPx));
+      this.car.dragTo(w.goal);
+    }
     clearTimeout(w.timer);
     if (w.falling >= 4 && a < w.peak * 0.35) {
       w.tailUntil = now + this.idle * 2;
@@ -74,7 +84,7 @@ export class ScrollGestures {
     clearTimeout(w.timer);
     if (!w.engaged) return;
     w.engaged = false;
-    if (!w.notched) this.car.release({ anchor: w.anchor, goal: w.anchor + w.moved, dir: w.dir });
+    if (!w.notched) this.car.release({ origin: w.origin, goal: w.goal, dir: w.dir });
   }
 
   _listen() {
@@ -140,10 +150,8 @@ export class ScrollGestures {
     if (!t.axis) return this.car.settleTo(t.heading, { fromTouch: true });
     if (!flick && Math.abs(moved) < 0.2) return this.car.settleTo(Math.round(goal), { fromTouch: true });
     const dir = flick ? Math.sign(vel) : Math.sign(moved);
-    // from the project the motion started at: a nudge forward from 0.6 goes to 1, not 2
-    const anchor = dir > 0 ? Math.floor(t.s0 + 1e-6) : Math.ceil(t.s0 - 1e-6);
     // The release adds travel on faster swipes, just as momentum does on a trackpad.
     const coast = Math.sign(vel) * Math.min(2, Math.max(0, Math.abs(vel) - 1.5) * 0.22);
-    this.car.release({ anchor, goal: goal + coast, dir, vel, fromTouch: true });
+    this.car.release({ origin: t.s0, goal: goal + coast, dir, vel, fromTouch: true });
   }
 }

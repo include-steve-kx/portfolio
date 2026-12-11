@@ -34,36 +34,36 @@ export class Carousel {
   /** Where the carousel will come to rest: the glide's target, or the project under the centre. */
   get heading() { return this.mode === 'settle' && Number.isInteger(this.target) ? this.target : Math.round(this.pos); }
 
-  /** Track the finger's position separately from the rendered position. */
-  grab() { this.mode = 'drag'; this.target = this.pos; this.vel = 0; }
-  dragTo(p) { if (this.n > 1) { this.mode = 'drag'; this.target = p; } }
+  /** Direct input takes over at the displayed position and clears the previous landing. */
+  grab() {
+    this.mode = 'drag';
+    this.target = this.pos;
+    this.vel = 0;
+  }
 
-  /** Smoothed following of a moving goal (the wheel: notches and trackpad deltas glide instead of jumping). */
-  follow(goal, w = 16) {
+  dragTo(position) {
     if (this.n <= 1) return;
-    this.touchLanding = false;
-    this.target = goal; this.mode = 'settle'; this.w = w;
+    this.mode = 'drag';
+    this.target = position;
   }
 
-  /**
-   * End of a gesture that started from project `anchor` and was heading for `goal`: rest on the project the
-   * motion was going to. A gesture that moved at all moves at least one project (one wheel notch = next);
-   * further than that, the nearest project wins, biased 0.15 toward the motion. `vel` (projects / s) carries a
-   * flick's speed into the glide.
-   */
-  release({ anchor = this.heading, goal = this.pos, dir = 0, vel = 0, fromTouch = false } = {}) {
-    const moved = goal - anchor;
-    dir = dir || Math.sign(vel) || Math.sign(moved);
-    let t = anchor;
+  /** Choose a resting project using the latest gesture's travel and, for touch, its flick speed. */
+  release({ origin = this.pos, goal = this.pos, dir = 0, vel = 0, fromTouch = false } = {}) {
+    const moved = goal - origin;
+    dir ||= Math.sign(vel) || Math.sign(moved);
+    let target = Math.round(goal);
     if (dir && (Math.abs(moved) >= 0.03 || Math.abs(vel) > 1.5)) {
-      t = dir > 0 ? Math.ceil(goal - 0.15) : Math.floor(goal + 0.15);
-      if (Math.sign(moved) !== -dir) t = dir > 0 ? Math.max(t, anchor + 1) : Math.min(t, anchor - 1);
+      target = Math.round(goal + dir * 0.15);
+      // A deliberate nudge from halfway between two projects can land on the one already ahead.
+      if (Math.sign(moved) !== -dir) {
+        const next = dir > 0 ? Math.floor(origin + 1e-6) + 1 : Math.ceil(origin - 1e-6) - 1;
+        target = dir > 0 ? Math.max(target, next) : Math.min(target, next);
+      }
     }
-    if (Math.sign(t - this.pos) === Math.sign(vel)) this.vel = Math.max(-3, Math.min(3, vel));
-    this.settleTo(t, { fromTouch });
+    this.settleTo(target || 0, { fromTouch, velocity: vel });
   }
 
-  settleTo(t, { fromTouch = false } = {}) {
+  settleTo(t, { fromTouch = false, velocity = 0 } = {}) {
     const animate = fromTouch || this.motion;
     if (!animate || this.n <= 1) {
       this.pos = this.target = this.n <= 1 ? 0 : Math.round(t);
@@ -75,11 +75,10 @@ export class Carousel {
     this.mode = 'settle';
     this.touchLanding = fromTouch;
     this.w = fromTouch ? touchSpring : this.spring;
-    if (fromTouch) {
-      const delta = t - this.pos;
-      const speed = Math.max(0, this.vel * Math.sign(delta));
-      this.vel = Math.sign(delta) * Math.min(speed, this.w * Math.abs(delta));
-    }
+    const delta = t - this.pos;
+    const direction = Math.sign(delta);
+    const speed = Math.min(velocity * direction, 3, this.w * Math.abs(delta));
+    this.vel = speed > 0 ? direction * speed : 0;
   }
 
   /** Glide one project forward (+1) or back (-1) from where the carousel is heading. */
