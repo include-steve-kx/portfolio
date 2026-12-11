@@ -73,20 +73,20 @@ export function fitGalleryRig(root, roomWidth) {
     });
   }
 
-  // The center hoist hangs from Beam_0, close enough to read above the front truss.
-  const mounts = [[-1, rear, -6], [-1, front, 6], [0, centreZ, 0], [1, front, 6], [1, rear, -6]];
-  mounts.forEach(([side, ring, beamZ], index) => {
+  // Keep the front three on Beam_0, where the blocks clear the nearer truss in profile.
+  const sideX = Math.min(4.9, halfRoom * 0.4);
+  const rearX = Math.min(halfRoom, Math.sqrt(Math.max(0, rear * rear - (centreZ + 6) ** 2)));
+  const mounts = [[-rearX, -6], [-sideX, 0], [0, 0], [sideX, 0], [rearX, -6]];
+  mounts.forEach(([beamX, beamZ], index) => {
     const hanger = root.getObjectByName(`Hoist_${index}`);
     if (!hanger) return;
     const bounds = new Box3().setFromObject(hanger);
     const anchor = bounds.getCenter(new Vector3());
-    const beamDepth = centreZ - beamZ;
-    const beamX = side * Math.sqrt(Math.max(0, ring * ring - beamDepth * beamDepth));
     const foot = bounds.min.y + lift;
     const housingBottom = foot + 0.62;
     const housingTop = housingBottom + 0.44;
-    const profileScale = 1.85;
     reshape(hanger, point => {
+      const profileScale = point.y < originalHousing.bottom || point.y > originalHousing.top ? 2.6 : 1.85;
       point.x = beamX + (point.x - anchor.x) * profileScale;
       point.z = beamZ + (point.z - anchor.z) * profileScale;
       if (point.y <= originalHousing.bottom) {

@@ -15,7 +15,8 @@ test('the exposed hoist housings clear the truss and the cables still reach thei
   const root = new Group();
   const front = addRigPart(root, 'Truss', [0.2, 0.34, 0.2], [0, 8.242, -2.15]);
   const grid = addRigPart(root, 'Thread_Grid', [0.2, 0.02, 0.2], [0, 8.07, -2.4]);
-  const hanger = addRigPart(root, 'Hoist_1', [0.26, 4.428, 0.34], [-10.301, 10.336, 0]);
+  const left = addRigPart(root, 'Hoist_1', [0.26, 4.428, 0.34], [-10.301, 10.336, 6]);
+  const right = addRigPart(root, 'Hoist_3', [0.26, 4.428, 0.34], [10.301, 10.336, 6]);
   const center = new Group();
   center.name = 'Hoist_2';
   root.add(center);
@@ -27,10 +28,15 @@ test('the exposed hoist housings clear the truss and the cables still reach thei
   const top = galleryEnclosure.top;
   assert.ok(new Box3().setFromObject(front).min.y > top);
   assert.ok(new Box3().setFromObject(grid).min.y > top);
-  const hanging = new Box3().setFromObject(hanger);
-  assert.ok(hanging.min.y > top);
-  assert.ok(Math.abs(hanging.max.y - 12.55) < 1e-5);
-  assert.ok(Math.abs(hanging.getCenter(new Vector3()).z - 6) < 1e-5);
+  const sideAnchors = [left, right].map(hanger => {
+    const hanging = new Box3().setFromObject(hanger);
+    assert.ok(hanging.min.y > top);
+    assert.ok(Math.abs(hanging.max.y - 12.55) < 1e-5);
+    return hanging.getCenter(new Vector3());
+  });
+  assert.ok(sideAnchors[0].x < -4 && sideAnchors[1].x > 4);
+  assert.ok(Math.abs(sideAnchors[0].x + sideAnchors[1].x) < 1e-5);
+  assert.ok(sideAnchors.every(anchor => Math.abs(anchor.z) < 1e-5));
   const casing = new Box3().setFromObject(housing);
   assert.ok(casing.min.y > new Box3().setFromObject(front).max.y + 0.3);
   assert.ok(casing.getSize(new Vector3()).x > 0.45);
