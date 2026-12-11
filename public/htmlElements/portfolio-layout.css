@@ -1,5 +1,5 @@
 :root {
-    --portfolio-gutter: clamp(20px, 3.2vw, 56px);
+    --portfolio-gutter: 12px;
     --portfolio-inset: max(
         var(--portfolio-gutter),
         env(safe-area-inset-top, 0px),
@@ -7,8 +7,4 @@
         env(safe-area-inset-bottom, 0px),
         env(safe-area-inset-left, 0px)
     );
-}
-
-@media (max-width: 760px), (pointer: coarse) {
-    :root { --portfolio-gutter: 20px; }
 }

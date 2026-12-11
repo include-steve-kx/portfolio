@@ -1,7 +1,9 @@
+@import url('./portfolio-layout.css');
+
 .project-back-link {
     position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
+    top: var(--portfolio-inset);
+    left: var(--portfolio-inset);
     z-index: 11;
     display: grid;
     place-items: center;
@@ -31,7 +33,7 @@
 
 @media (max-width: 640px) {
     #temp-container.has-project-back {
-        padding-top: max(min(10%, 200px), calc(max(12px, env(safe-area-inset-top)) + 52px));
+        padding-top: max(min(10%, 200px), calc(var(--portfolio-inset) + 52px));
     }
 }
 

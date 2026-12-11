@@ -13,7 +13,6 @@ const legacyProjectPages = new Set(projects.filter(project => project.href.endsW
   .map(project => `public/${project.href}`));
 const transitionMarkup = /^\t\t<style id="project-transition">\n[\s\S]*?^\t\t<\/style>\n/m;
 const aboutProjectsLink = /^        <a id="page-projects-button-container" class="portfolio-button portfolio-button-secondary" href="\.\.\/">Projects<\/a>$/m;
-const aboutLayoutStyles = '\t\t<link rel="stylesheet" href="../htmlElements/portfolio-layout.css">\n';
 const aboutDrawerScript = '\t\t<script src="drawer.js" type="module"></script>\n';
 const aboutDrawerButton = '            <button id="page-about-me-drawer-button" type="button" aria-controls="page-about-me-drawer" aria-expanded="true" aria-label="About Me">&lt;</button>';
 const aboutDrawerViewport = /^        <div class="about-drawer-viewport">\n([\s\S]+?)^        <\/div>\n/m;
@@ -37,7 +36,6 @@ for (const file of files) {
       assert.ok(unwrapped.includes(aboutDrawerScript) && unwrapped.includes(aboutDrawerButton), 'About is missing the animated drawer controls');
       originalContent = unwrapped
         .replace(aboutProjectsLink, '        <div id="page-projects-button-container">\n            Projects\n        </div>')
-        .replace(aboutLayoutStyles, '')
         .replace('user-scalable=no, viewport-fit=cover"', 'user-scalable=no"')
         .replace(aboutDrawerScript, '')
         .replace(aboutDrawerButton, '            <button id="page-about-me-drawer-button"><</button>');
