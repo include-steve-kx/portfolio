@@ -194,6 +194,7 @@ addEventListener('hashchange', useRoute);
 for (const category of ['all', ...categories]) {
   const button = document.createElement('button');
   button.type = 'button';
+  button.className = 'portfolio-button';
   button.textContent = categoryNames[category];
   button.addEventListener('click', () => {
     const selected = new Set(activeCategories);

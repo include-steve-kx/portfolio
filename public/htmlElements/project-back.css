@@ -8,7 +8,6 @@
     box-sizing: border-box;
     width: 44px;
     height: 44px;
-    border: 2px solid white;
     color: white;
     background-color: transparent;
     transition: color 0.2s ease-out, background-color 0.2s ease-out;

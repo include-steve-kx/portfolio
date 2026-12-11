@@ -13,9 +13,6 @@
   --ink: #ededdf;
   --muted: #b0b1a5;
   --line: #41443a;
-  --inline: clamp(20px, 3.2vw, 56px);
-  --left: max(var(--inline), env(safe-area-inset-left));
-  --right: max(var(--inline), env(safe-area-inset-right));
   background: var(--ground);
   color: var(--ink);
   font-family: 'Portfolio Mono', monospace;
@@ -87,10 +84,9 @@ button, select, summary { cursor: pointer; }
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start;
   gap: 8px 18px;
-  margin: max(env(safe-area-inset-top), 12px) var(--right) 0 var(--left);
+  margin: var(--portfolio-inset) var(--portfolio-inset) 0;
   pointer-events: none;
 }
-.home-identity { padding-top: 8px; }
 .home-identity h1 {
   font-size: clamp(16px, 1.35vw, 21px);
   font-weight: 400;
@@ -128,24 +124,15 @@ button, select, summary { cursor: pointer; }
   text-underline-offset: 4px;
   pointer-events: auto;
 }
-.home-controls > button:hover { color: var(--accent); }
+#play-previews:hover { color: var(--accent); }
+#enable-tilt:focus-visible { outline-color: var(--ink); }
 #home-filters button {
   min-height: 32px;
-  padding: 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--ground));
-  border-radius: 2px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ground) 80%, transparent);
-  font-size: 11px;
-  white-space: nowrap;
+  padding: 3px 8px;
   pointer-events: auto;
 }
-#home-filters button:hover { border-color: var(--accent); }
-#home-filters button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--ground);
-}
+#home-filters button:hover { text-decoration: none; }
+#home-filters button:focus-visible { outline-offset: 2px; }
 .site-links {
   display: flex;
   justify-content: flex-end;
@@ -154,7 +141,8 @@ button, select, summary { cursor: pointer; }
   gap: 0 18px;
 }
 .home-header > .site-links:not(#debug-links) { grid-column: 3; }
-.site-links :is(a, button) {
+.site-links :is(a, button) { pointer-events: auto; }
+#debug-links :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -164,9 +152,8 @@ button, select, summary { cursor: pointer; }
   background: transparent;
   font-size: 12px;
   text-decoration: none;
-  pointer-events: auto;
 }
-.site-links :is(a, button):hover {
+#debug-links :is(a, button):hover {
   color: var(--accent);
   text-decoration: underline;
 }
@@ -178,7 +165,7 @@ button, select, summary { cursor: pointer; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 18px;
-  padding: 15px var(--right) max(24px, env(safe-area-inset-bottom)) var(--left);
+  padding: 15px var(--portfolio-inset) var(--portfolio-inset);
   pointer-events: none;
 }
 .project-intro { max-width: 64ch; }
@@ -213,9 +200,9 @@ button, select, summary { cursor: pointer; }
 
 .gallery-home[data-state="fallback"] { grid-row: 2; display: block; padding-top: 18px; }
 .gallery-home[data-state="fallback"] :is(.venue, .project-dock) { display: none; }
-.gallery-home[data-state="fallback"] #gallery-status { margin: 0 var(--inline); color: var(--muted); }
+.gallery-home[data-state="fallback"] #gallery-status { margin: 0 var(--portfolio-inset); color: var(--muted); }
 
-.flat-projects, .static-projects { padding: 24px var(--inline) 44px; }
+.flat-projects, .static-projects { padding: 24px var(--portfolio-inset) 44px; }
 .flat-projects h2, .static-projects h2 { font-size: 24px; font-weight: 400; margin-bottom: 18px; }
 #flat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 20px; }
 .flat-project { text-decoration: none; min-width: 0; }
@@ -226,8 +213,8 @@ button, select, summary { cursor: pointer; }
   position: fixed;
   z-index: 4;
   top: 88px;
-  right: var(--inline);
-  width: min(315px, calc(100vw - 2 * var(--inline)));
+  right: var(--portfolio-inset);
+  width: min(315px, calc(100vw - 2 * var(--portfolio-inset)));
   border: 1px solid var(--line);
   color-scheme: dark;
 }
@@ -305,7 +292,7 @@ button, select, summary { cursor: pointer; }
   position: fixed;
   z-index: 4;
   top: 148px;
-  left: var(--inline);
+  left: var(--portfolio-inset);
   max-width: min(440px, 82vw);
   padding: 6px 10px;
   border: 1px solid var(--line);
@@ -316,18 +303,16 @@ button, select, summary { cursor: pointer; }
 #gallery-debug { display: block; }
 
 @media (max-width: 760px), (pointer: coarse) {
-  :root { --inline: 16px; }
-  .home-header { gap: 6px 12px; margin-top: max(8px, env(safe-area-inset-top)); }
-  .home-identity { padding-top: 6px; }
+  .home-header { gap: 6px 12px; }
   .home-identity h1, .project-intro h2 { font-size: 16px; text-wrap: wrap; }
   .site-links { column-gap: 12px; }
-  .site-links :is(a, button) { min-height: 36px; }
-  #home-filters button { padding-inline: 6px; }
-  .project-dock { padding-top: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom)); gap: 12px; }
+  #debug-links :is(a, button) { min-height: 36px; }
+  #home-filters button { padding-inline: 7px; }
+  .project-dock { padding-top: 8px; gap: 12px; }
   .project-intro p { margin-top: 3px; }
   #gallery-settings .lil-gui.lil-root > .lil-children { max-height: 43dvh; }
   #gallery-settings .lil-gui.lil-root > .lil-title { min-height: 40px; }
-  #gallery-diagnostics { top: min(148px, 37dvh); left: var(--left); }
+  #gallery-diagnostics { top: min(148px, 37dvh); }
 }
 
 @media (max-width: 760px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {

@@ -79,7 +79,7 @@ export function createProjectBackLink(base, projectId) {
         page: location.href, base, projectId, previous: previousEntry(), referrer: document.referrer,
     });
     const link = document.createElement('a');
-    link.className = 'project-back-link';
+    link.className = 'project-back-link portfolio-outline';
     link.href = resolve().href;
     link.title = 'Back to project';
     link.setAttribute('aria-label', 'Back to project');

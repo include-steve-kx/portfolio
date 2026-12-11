@@ -23,7 +23,7 @@ export class TempBackButton {
         }
         this.domElement = document.createElement('div');
         this.domElement.innerHTML = returnArrow;
-        this.domElement.classList.add('temp-back-button');
+        this.domElement.classList.add('temp-back-button', 'portfolio-outline');
         this.parent.appendChild(this.domElement);
         this.domElement.addEventListener('pointerup', () => {
             this.parent.remove();
