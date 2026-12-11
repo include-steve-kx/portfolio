@@ -1,3 +1,24 @@
+const projectDemos = new Map([
+    ['aer0lith', 'https://include-steve-kx.github.io/aer0lith/'],
+    ['buffer-experiments', 'https://include-steve-kx.github.io/buffer.js/computer.html'],
+    ['clothSimulation', 'https://include-steve-kx.github.io/A-hand-cloth-experience/'],
+    ['lookout-aerial', 'https://lookoutv2.web.app/'],
+]);
+
+export function addProjectLiveLink(row, projectId) {
+    const href = projectDemos.get(projectId);
+    if (!href) return;
+
+    const link = document.createElement('a');
+    link.className = 'portfolio-button project-live-link';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = '· VIEW LIVE';
+    link.setAttribute('aria-label', 'View live (opens in a new tab)');
+    row.append(link);
+}
+
 const routePattern = /^(?:index\.html|[a-z][\w-]*(?:\/(?:index\.html)?)?|work\/[a-z\d-]+\/(?:index\.html)?)?$/i;
 
 export const returnArrow = `

@@ -7,7 +7,7 @@ const { files } = JSON.parse(await readFile(new URL('../docs/content-manifest.js
 const intentionalRuntimeChanges = new Set([
   'public/about/Splatting.js', 'public/about/index.js',
   'public/htmlElements/backButton.js', 'public/htmlElements/style.css',
-  'public/htmlElements/video.js',
+  'public/htmlElements/abstract.js', 'public/htmlElements/video.js',
 ]);
 const legacyProjectPages = new Set(projects.filter(project => project.href.endsWith('/index.html'))
   .map(project => `public/${project.href}`));

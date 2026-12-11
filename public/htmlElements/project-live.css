@@ -1,0 +1,52 @@
+@import url('./portfolio-button.css');
+
+.project-metadata-row {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(12px, 3vw, 30px);
+}
+
+.project-metadata {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    grid-template-columns: 6rem 9rem minmax(0, 1fr);
+    gap: 12px clamp(12px, 3vw, 36px);
+    font-size: clamp(13px, 1.2vw, 14px);
+    line-height: 1.55;
+}
+
+.project-metadata dt {
+    margin: 0 0 3px;
+    color: var(--muted, #aaa);
+}
+
+.project-metadata dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.project-live-link {
+    flex: none;
+}
+
+.project-live-link:focus-visible {
+    outline-color: var(--accent, #fff);
+}
+
+@media (max-width: 760px) {
+    .project-metadata {
+        grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr);
+    }
+
+    .project-metadata > :nth-child(n + 3) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 360px) {
+    .project-metadata {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

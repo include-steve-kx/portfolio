@@ -1,3 +1,4 @@
+import { Abstract } from '../../public/htmlElements/abstract.js';
 import { createProjectBackLink, projectDestination } from '../../public/htmlElements/project-navigation.js';
 import { hiddenProjects } from '../data/projects.js';
 import { projectStudies } from '../data/project-studies.js';
@@ -21,17 +22,6 @@ function textElement(tag, text, className) {
   element.textContent = text;
   if (className) element.className = className;
   return element;
-}
-
-function metadata(study) {
-  const list = document.createElement('dl');
-  list.className = 'story-metadata';
-  for (const [label, value] of [['Year', study.year], ['Type', study.type], ['Role', study.role]]) {
-    const item = document.createElement('div');
-    item.append(textElement('dt', label), textElement('dd', value));
-    list.append(item);
-  }
-  return list;
 }
 
 function imageFigure(shot) {
@@ -67,7 +57,12 @@ function renderStory(project, study) {
   document.title = `${project.title} — Steve's experiments`;
   const intro = document.createElement('header');
   intro.className = 'story-intro';
-  intro.append(textElement('h1', project.title), metadata(study));
+  const metadata = new Abstract([
+    ['Year', study.year],
+    ['Type', study.type],
+    ['Role', study.role],
+  ], project.id);
+  intro.append(textElement('h1', project.title), metadata.domElement);
   main.append(intro);
 
   const cover = {
