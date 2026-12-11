@@ -60,41 +60,15 @@ function updateCameraAndControls(position, targetPosition) {
 }
 
 function setupEventListeners() {
-    // about drawer button
-    let aboutMeContainer = document.querySelector('#page-about-me-drawer');
-    let drawerHeight = aboutMeContainer.getBoundingClientRect().height;
-
-    let aboutDrawerButton = document.querySelector('#page-about-me-drawer-button');
-    aboutDrawerButton.style.height = `${drawerHeight}px`;
-
-    aboutDrawerButton.addEventListener('pointerup', (e) => {
-        e.stopPropagation();
-        if (aboutMeContainer.style.display === '') { // normal ---> hidden
-            aboutMeContainer.style.display = 'none';
-            aboutDrawerButton.innerHTML = '>';
-        } else { // hidden ---> normal
-            aboutMeContainer.style.display = '';
-            aboutDrawerButton.innerHTML = '<';
-        }
-    })
-
-
-    // back to projects button
-    let backToProjectsButton = document.querySelector('#page-projects-button-container');
-    backToProjectsButton.addEventListener('pointerup', (e) => {
-        e.stopPropagation();
-        window.location.href = `${import.meta.url}/../../`;
-    })
-
-
-    // init other event listeners
-
     let canvasParentDiv = document.querySelector('#gs-canvas');
+    const projectsLink = document.querySelector('#page-projects-button-container');
 
     let tStart = 0;
     let tEnd = 1;
     let t = tStart;
-    function moveCameraInSplatViewer() {
+    function moveCameraInSplatViewer(delta) {
+        const alreadyAtEnd = t === tEnd;
+        t += delta;
         // todo Steve: temporarily commented out
         // console.log(e.deltaY);
         let actualT = remapCurveEaseOut2(t, tStart, tEnd, 0, 1, 2);
@@ -114,8 +88,8 @@ function setupEventListeners() {
         }
 
         t = clamp(t, tStart, tEnd);
-        if (t === 1) {
-            backToProjectsButton.dispatchEvent(new Event('pointerup'));
+        if (t === tEnd && !alreadyAtEnd) {
+            projectsLink.click();
         }
     }
 
@@ -126,9 +100,7 @@ function setupEventListeners() {
     canvasParentDiv.addEventListener('wheel', (e) => {
 
         let delta = clamp(e.deltaY, -5, 5) / 1000;
-        t += delta;
-
-        moveCameraInSplatViewer();
+        moveCameraInSplatViewer(delta);
 
         if (wheelId !== null) {
             clearInterval(wheelId);
@@ -139,8 +111,7 @@ function setupEventListeners() {
                     delta = 0;
                     clearInterval(wheelId);
                 }
-                t += delta;
-                moveCameraInSplatViewer();
+                moveCameraInSplatViewer(delta);
             }, 1000 / 60);
         }
     });
@@ -181,8 +152,7 @@ function setupEventListeners() {
             const speed = deltaY / deltaTime; // Speed in pixels/ms
             // You can simulate a scroll or wheel event here
             delta = clamp(speed, -5, 5) / 150;
-            t += delta;
-            moveCameraInSplatViewer();
+            moveCameraInSplatViewer(delta);
         }
 
         // Update last positions
@@ -199,12 +169,11 @@ function setupEventListeners() {
         // Perform actions based on the final touch gesture
         touchEndId = setInterval(() => {
             delta *= 0.95;
-            t += delta;
             if (Math.abs(delta) < MIN_DELTA) {
                 delta = 0;
                 clearInterval(touchEndId);
             }
-            moveCameraInSplatViewer();
+            moveCameraInSplatViewer(delta);
         }, 1000 / 60);
     }
 

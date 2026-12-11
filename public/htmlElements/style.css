@@ -25,40 +25,72 @@ body {
     /*touch-action: none;*/
 }
 
-#page-about-me-container {
+.about-header {
     position: fixed;
-    left: 0;
-    top: 0;
-    max-width: max(300px, min(40%, 400px));
+    inset: var(--portfolio-inset) var(--portfolio-inset) auto;
     z-index: 10;
-    border-radius: 5px;
-    margin: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    pointer-events: none;
+}
 
+.about-drawer-viewport {
+    width: min(100%, clamp(300px, 40vw, 400px));
+    overflow: hidden;
+    overflow: clip;
+}
+
+#page-about-me-container {
+    --drawer-toggle-width: 24px;
+    border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(64px);
 
     display: flex;
     flex-direction: row;
+    pointer-events: auto;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#page-about-me-container:has(> #page-about-me-drawer-button[aria-expanded="false"]) {
+    transform: translateX(calc(-100% + var(--drawer-toggle-width)));
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
 }
 
 #page-about-me-drawer {
-    padding-top: max(2%, 20px);
-    padding-left: max(2%, 20px);
-    padding-bottom: max(2%, 20px);
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    max-height: calc(100vh - 2 * var(--portfolio-inset));
+    max-height: calc(100dvh - 2 * var(--portfolio-inset));
+    padding: 20px 8px 20px 20px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
 }
 
 #page-about-me-drawer-button {
+    flex: 0 0 var(--drawer-toggle-width);
+    padding: 0;
     border-style: none;
     background-color: #232323;
     color: #cccccc;
     cursor: pointer;
-    transition: all 0.2s ease-out;
+    transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 #page-about-me-drawer-button:hover {
     background-color: #cccccc;
     color: #232323;
+}
+
+#page-about-me-drawer-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 
 .page-about-me-title {
@@ -98,23 +130,7 @@ body {
 }
 
 #page-projects-button-container {
-    position: fixed;
-    right: 0;
-    top: 0;
-    margin: 20px;
-    max-width: max(40%, 400px);
-    z-index: 10;
-    font-size: 3vh;
-    cursor: pointer;
-
-    background-color: transparent;
-    color: black;
-    transition: all 0.2s ease-out;
-}
-
-#page-projects-button-container:hover {
-    background-color: #232323;
-    color: white;
+    pointer-events: auto;
 }
 
 #temp-container {
