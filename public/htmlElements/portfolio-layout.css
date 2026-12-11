@@ -1,5 +1,5 @@
 :root {
-    --portfolio-gutter: 12px;
+    --portfolio-gutter: 20px;
     --portfolio-inset: max(
         var(--portfolio-gutter),
         env(safe-area-inset-top, 0px),
