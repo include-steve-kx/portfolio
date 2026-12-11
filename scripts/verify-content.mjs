@@ -8,11 +8,20 @@ const intentionalRuntimeChanges = new Set([
   'public/about/Splatting.js', 'public/about/index.js',
   'public/htmlElements/backButton.js', 'public/htmlElements/style.css',
 ]);
+const legacyProjectPages = new Set(projects.filter(project => project.href.endsWith('/index.html'))
+  .map(project => `public/${project.href}`));
+const transitionMarkup = /^\t\t<style id="project-transition">\n[\s\S]*?^\t\t<\/style>\n/m;
 let preserved = 0;
 for (const file of files) {
   const bytes = await readFile(new URL(`../${file.path}`, import.meta.url));
   if (!intentionalRuntimeChanges.has(file.path)) {
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, `${file.path} was changed`);
+    let originalContent = bytes;
+    if (legacyProjectPages.has(file.path)) {
+      const html = bytes.toString('utf8');
+      assert.match(html, transitionMarkup, `${file.path} is missing the page transition opt-in`);
+      originalContent = html.replace(transitionMarkup, '');
+    }
+    assert.equal(createHash('sha256').update(originalContent).digest('hex'), file.sha256, `${file.path} was changed`);
     preserved++;
   }
   const deployedBytes = await readFile(new URL(`../dist/${file.path.replace(/^public\//, '')}`, import.meta.url));
@@ -25,5 +34,5 @@ for (const project of projects) {
   }
   await access(new URL(`../dist/${project.image || `lab-previews/${project.id}.jpg`}`, import.meta.url));
 }
-console.log(`${preserved} original files match their baseline hashes; ${intentionalRuntimeChanges.size} shared About and navigation files intentionally updated.`);
+console.log(`${preserved} original files match their baseline content. ${intentionalRuntimeChanges.size} shared About and project UI files intentionally updated.`);
 console.log(`All ${files.length} original public files are present in the build; all ${projects.length} project destinations/previews are available.`);
