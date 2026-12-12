@@ -70,8 +70,13 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
   scene.fog = new THREE.FogExp2(0x060a10, 0.03);
-  const cameraViews = createCameraViews(venue.cameras, initialCamera, onCameraChange);
+  let flyCamera;
+  const cameraViews = createCameraViews(venue.cameras, initialCamera, selected => {
+    if (flyCamera) flyCamera.enabled = false;
+    onCameraChange?.(selected);
+  });
   const { rig, target: cameraTarget, view, options: cameraOptions } = cameraViews;
+  flyCamera = settingsModule?.createFlyCamera(renderer.domElement, cameraViews);
   const camera = new THREE.PerspectiveCamera(rig.fov, 1, 0.05, 300);
   const parallax = new ParallaxInput({ onGyroscopeState });
   const canTilt = parallax.supported && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
@@ -181,15 +186,19 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   const smooth = new THREE.Vector2(), stride = new THREE.Vector3(), up = new THREE.Vector3();
   function updateCamera(dt) {
     cameraViews.update(dt);
+    flyCamera?.update(dt);
     if (camera.fov !== rig.fov) {
       camera.fov = rig.fov;
       camera.updateProjectionMatrix();
     }
-    const input = parallax.update({ mouse: carousel.motion });
-    const amount = view.mode === 'parallax' ? (compact ? 0.45 : 1) * view.parallax * view.parallaxScale : 0;
-    const k = 1 - Math.exp(-dt * 7);
-    smooth.x += (input.x * amount - smooth.x) * k;
-    smooth.y += (input.y * amount - smooth.y) * k;
+    if (flyCamera?.enabled || view.mode === 'fixed') smooth.set(0, 0);
+    else {
+      const input = parallax.update({ mouse: carousel.motion || flyCamera?.previewingParallax });
+      const amount = (compact ? 0.45 : 1) * view.parallax * view.parallaxScale;
+      const k = 1 - Math.exp(-dt * 7);
+      smooth.x += (input.x * amount - smooth.x) * k;
+      smooth.y += (input.y * amount - smooth.y) * k;
+    }
     stride.set(1, 0, 0).applyQuaternion(rig.quaternion);
     up.set(0, 1, 0).applyQuaternion(rig.quaternion);
     camera.position.copy(rig.position).addScaledVector(stride, smooth.x).addScaledVector(up, smooth.y * 0.5);
@@ -207,7 +216,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   let monitorDraws = 0;
   const controls = settingsModule?.createGallerySettings(settingsMount, {
     floor, gallery, scene, renderer, carousel, lighting, localFiles, mappings,
-    view, cameraOptions, parallax, rig, cameraTarget, quality, autoExposure, bloom,
+    view, cameraOptions, flyCamera, parallax, rig, cameraTarget, quality, autoExposure, bloom,
     resize,
     resolution() {
       slowFor = fastFor = 0;
@@ -233,6 +242,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
     carousel.dispose();
     posters?.dispose();
     controls?.dispose();
+    flyCamera?.dispose();
     gallery.dispose();
     pointer.dispose();
     parallax.dispose();
@@ -283,7 +293,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
       renderer.info.reset();
       const changed = carousel.update(dt, elapsed);
       gallery.present(carousel, camera, dt);
-      pointer.refresh();
+      if (!flyCamera?.enabled) pointer.refresh();
       lighting.update(carousel.list, carousel.pos, dt);
       lighting.placeFixtures(gallery.presented);
       // The meter would otherwise brighten the exhibits and LEDs to compensate

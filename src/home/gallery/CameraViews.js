@@ -27,6 +27,7 @@ export function createCameraViews(cameras, initialView, onChange) {
   }
   const order = [...presets.keys()];
   const options = Object.fromEntries([...presets].map(([id, { label }]) => [label, id]));
+  const poses = new Map();
   const resolve = id => presets.has(id?.toLowerCase()) ? id.toLowerCase() : 'start';
   let selected = resolve(initialView);
   let parallaxScale = selected === 'desk' ? deskParallaxScale : 1;
@@ -48,6 +49,14 @@ export function createCameraViews(cameras, initialView, onChange) {
   let elapsed = 0, duration = 0;
 
   function fitDestination() {
+    const pose = poses.get(selected);
+    if (pose) {
+      toPosition.copy(pose.position);
+      toTarget.copy(pose.target);
+      toFov = pose.fov;
+      return;
+    }
+
     if (selected === 'desk') {
       const portrait = 1 - MathUtils.smoothstep(rig.aspect, 0.62, 1.4);
       toPosition.lerpVectors(deskPosition, deskPortraitPosition, portrait);
@@ -116,6 +125,18 @@ export function createCameraViews(cameras, initialView, onChange) {
     view,
     options,
     select,
+    savePose() {
+      if (!poses.has(selected)) poses.set(selected, { position: new Vector3(), target: new Vector3() });
+      const pose = poses.get(selected);
+      pose.position.copy(rig.position);
+      pose.target.copy(target);
+      pose.fov = rig.fov;
+      elapsed = duration;
+      parallaxScale = selected === 'desk' ? deskParallaxScale : 1;
+    },
+    resetPose() {
+      if (poses.delete(selected)) transitionToPose();
+    },
     cycle() { select(order[(order.indexOf(selected) + 1) % order.length]); },
     resize(nextWidth, nextHeight) {
       width = nextWidth;

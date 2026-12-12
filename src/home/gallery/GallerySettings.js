@@ -5,6 +5,7 @@ import { GalleryBackground } from './GalleryBackground.js';
 import { fitControl, mappingValues, mediaControls, modelControls, offsetControls } from './ProjectMapping.js';
 
 export { createFileExhibit } from './LocalPreview.js';
+export { createFlyCamera } from './FlyCamera.js';
 
 function uniformControls(folder, uniforms, controls, change) {
   for (const [key, label, min, max, step = 0.01] of controls) {
@@ -123,11 +124,26 @@ function mediaMapping(folder, { layer, frame }, carousel) {
 }
 
 function rendererFolders(gui, galleryState, copy) {
-  const { lighting, view, cameraOptions, parallax, resize, rig, cameraTarget, quality,
+  const { lighting, view, cameraOptions, flyCamera, parallax, resize, rig, cameraTarget, quality,
     resolution, antialiasing, renderer, autoExposure, bloom, scene } = galleryState;
   const camera = gui.addFolder('Camera');
   camera.add(view, 'preset', cameraOptions).name('View').listen();
-  camera.add(view, 'mode', ['parallax', 'fixed']).name('Mode');
+  const flyControl = camera.add(flyCamera, 'enabled').name('Fly controls').listen();
+  const flyHelp = document.createElement('p');
+  flyHelp.className = 'camera-fly-help';
+  flyHelp.id = 'fly-camera-keys';
+  flyHelp.textContent = 'Drag to look · W/A/S/D to move · Q/E down/up · Esc locks the pose';
+  flyControl.domElement.after(flyHelp);
+  flyControl.domElement.querySelector('input')?.setAttribute('aria-describedby', flyHelp.id);
+  const actions = {
+    lock: () => flyCamera.lock('fixed'),
+    preview: () => flyCamera.lock('parallax'),
+    reset: () => flyCamera.reset(),
+  };
+  camera.add(actions, 'lock').name('Lock pose');
+  camera.add(actions, 'preview').name('Preview parallax');
+  camera.add(actions, 'reset').name('Reset view');
+  camera.add(view, 'mode', ['parallax', 'fixed']).name('Mode').listen();
   camera.add(view, 'parallax', 0, 6, 0.05).name('Parallax amount');
   camera.add(view, 'fitPortrait').name('Fit Start view to screen').onChange(resize);
   camera.add(parallax.gyro, 'state').name('Gyroscope').disable().listen();

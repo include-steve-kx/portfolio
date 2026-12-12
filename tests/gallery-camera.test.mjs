@@ -104,3 +104,32 @@ test('returning to Start uses the portrait framing even when the viewport change
   portrait.resize(375, 812);
   assert.deepEqual(pose(views), pose(portrait));
 });
+
+test('a saved camera pose stops the transition and only applies to its own preset', () => {
+  const views = setup('main');
+  views.select('desk');
+  views.update(0.25);
+  views.rig.position.add(new Vector3(1, 0.5, -0.5));
+  views.target.set(1, 2, -4);
+  views.rig.fov = 52;
+  views.rig.lookAt(views.target);
+  views.savePose();
+  const edited = pose(views);
+
+  views.update(2);
+  views.resize(375, 812);
+  assert.deepEqual(pose(views), edited);
+
+  views.select('low');
+  views.update(2);
+  assert.ok(views.rig.position.distanceTo(cameras.Cam_Low.position) < 1e-9);
+  views.select('desk');
+  views.update(2);
+  assert.deepEqual(pose(views), edited);
+
+  views.resetPose();
+  views.update(2);
+  const defaultDesk = setup('desk');
+  defaultDesk.resize(375, 812);
+  assert.deepEqual(pose(views), pose(defaultDesk));
+});
