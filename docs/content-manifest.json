@@ -1,46 +1,18 @@
 {
   "sourceCommit": "b3b5c7fcea7c81803cc927940c7fb3beb460f741",
+  "originalArticles": {
+    "warpedReality": "cc77a3f16287feb4740414ab4c42a8ea4204627f179a65a25cb3fb1b5982b414",
+    "bufferJS": "4fd5bb22fd876a847948e3504f4a763c06b7273d5c2bc8dd7bf15298296276df",
+    "clothSimulation": "9884f36ddb183641119cdd7b0620a0444651ebc712eac92e26c2ab17968222fe",
+    "arboretum": "36afb71ef50b26cd81347efed3d2cc72ad344bc1752b64138a48567d46f47a7f",
+    "spatialCursor": "13f9f95ca5444ba9a21c0dccbf6b79f591698ee913982916f871d78495a39e7b",
+    "dora": "340c43b683ce0fc0508c563c47b25ccc431f81f8c240bced83af60ff614354bd",
+    "spatialMeasure": "7d987faca3adccad15722392c25738fcba5585c05949d1bb7f0d4adf18bca39a",
+    "gsViewer": "add11c4c92f4433899e9944723343394d3ecb8f90f66a1a7eb26a3a90ba2c14c",
+    "spatialAI": "feb3f23b4c0588cb722728064529f9bc6c114d6d8bc19fdb12ed51f6c7cba0bc"
+  },
+  "aboutBodySha256": "b912b1e2a4cf52b952ecc35817fd4700dc18faf32fc38d98e209b6009efaa81a",
   "files": [
-    {
-      "path": "public/about/Splatting.js",
-      "bytes": 12861,
-      "sha256": "6c1758801560b1ee781dab70ef3d01d4ec6baba30a54dce66852570ee229e702"
-    },
-    {
-      "path": "public/about/constants.js",
-      "bytes": 574,
-      "sha256": "1712388a0ad992582bfeb95d2f0f91bacf044758a6836105a514534293d79efa"
-    },
-    {
-      "path": "public/about/gsMath.js",
-      "bytes": 7180,
-      "sha256": "0ef77fca33829f31cbf955428b1ccdff7ec0bdf0ad302cdf3299938ad681652b"
-    },
-    {
-      "path": "public/about/index.html",
-      "bytes": 3329,
-      "sha256": "b0603329a8af7620f7d48e43ed16aeee04983235d6c17ba4b42b9c49714843ea"
-    },
-    {
-      "path": "public/about/index.js",
-      "bytes": 7242,
-      "sha256": "fe18e62d5355f29f6d289311e87b8c9258b340bb2a7010e8bf0b944a400cc3d0"
-    },
-    {
-      "path": "public/about/mathUtils.js",
-      "bytes": 4456,
-      "sha256": "1200af232f9a5e0b0487687fad3f47c3a1d7eb04d9cc89d7590a03a1bc1ecdb1"
-    },
-    {
-      "path": "public/about/shader.js",
-      "bytes": 6213,
-      "sha256": "2062931b270131571fedd48d0bc8c994dddebd8df1736f5d1565554853d5f858"
-    },
-    {
-      "path": "public/about/worker.js",
-      "bytes": 11405,
-      "sha256": "f3f911f8cb1ad626d11a0ba7bb6e7ed793d459d0db40a2cd93384a8eddbbe5fa"
-    },
     {
       "path": "public/arboretum/arboretum.mp4",
       "bytes": 4630755,
@@ -77,16 +49,6 @@
       "sha256": "08cdcdc8e61360944e23dc4c4dcbeeeffb69d9c95a243fb25a5bf5a6bd1b3ea0"
     },
     {
-      "path": "public/arboretum/index.html",
-      "bytes": 594,
-      "sha256": "a0058bfdcb90d0ec8026dab2887491061d1c077d8f95f403fee24f14981b9b31"
-    },
-    {
-      "path": "public/arboretum/index.js",
-      "bytes": 2033,
-      "sha256": "a3abc37505dfa61e61297786592febfabb1013ebc1891173a48bd1ce7149cfa0"
-    },
-    {
       "path": "public/arboretum/trailer.mp4",
       "bytes": 705236,
       "sha256": "ce918f58299c67b4f8a50e697f50ca9041f14d2a196197449d33fff832538321"
@@ -115,16 +77,6 @@
       "path": "public/bufferJS/console_shooter_window.mp4",
       "bytes": 3296560,
       "sha256": "508b4a21a9c04dabd6bbacbd7a29a88c04d274025276c263b8f5a4596c005d6d"
-    },
-    {
-      "path": "public/bufferJS/index.html",
-      "bytes": 594,
-      "sha256": "aa0f4f200566a5e32f8578fcd5d4612790c54c489234fd00284eb041e1dff66b"
-    },
-    {
-      "path": "public/bufferJS/index.js",
-      "bytes": 3712,
-      "sha256": "09d2dfd9fc784b72879287744f8defcf407bb19653780a95905428477c712c1c"
     },
     {
       "path": "public/clothSimulation/cloth.mp4",
@@ -195,16 +147,6 @@
       "path": "public/clothSimulation/helmet_volume.mp4",
       "bytes": 1330828,
       "sha256": "0e7fdc8b08c78b4aada4eac7cfa59eb5b7b5754f4780b668ad05548647ab34d5"
-    },
-    {
-      "path": "public/clothSimulation/index.html",
-      "bytes": 602,
-      "sha256": "ae264648d39985caf81e4144d6459768572b51533e2f4be9b5cba4a9b550a34b"
-    },
-    {
-      "path": "public/clothSimulation/index.js",
-      "bytes": 8689,
-      "sha256": "fb53bb2236cc46dde7cf59e671cdd1b6e31e62a26c07fa1897a823506b1047ed"
     },
     {
       "path": "public/clothSimulation/sphere_volume.mp4",
@@ -402,16 +344,6 @@
       "sha256": "b71c968269aa2244c25a9d1d1501896353e944e40bcbc11b8f1af4943e2ddc1f"
     },
     {
-      "path": "public/dora/index.html",
-      "bytes": 599,
-      "sha256": "37cac9c746951a538147ecf7f6405f49fdc1bc5d75f14a332a6812f808f14738"
-    },
-    {
-      "path": "public/dora/index.js",
-      "bytes": 2390,
-      "sha256": "3bdd435dab3857941e535d17270c46d06d81ee8214b50a35c16fe21c71aaf57c"
-    },
-    {
       "path": "public/gsViewer/gs_accurate_camera_note_1.jpg",
       "bytes": 793825,
       "sha256": "743920ee3f3b7de468568ea14ce13b41c02b923070e501da5290a4263b06b833"
@@ -512,16 +444,6 @@
       "sha256": "68dfb00db708e4a91d8fb2cc1d3069d8ff9c60e36e01f8e6055660f7ab1aa6c8"
     },
     {
-      "path": "public/gsViewer/index.html",
-      "bytes": 624,
-      "sha256": "46a46b51a65640bf42615da72859b4e307b2f6f960384510a017ccfa1f2257d0"
-    },
-    {
-      "path": "public/gsViewer/index.js",
-      "bytes": 13592,
-      "sha256": "27c0ada84baff38d05d8ac275232c85e3d0c07eda2e966de015eba999dd836b9"
-    },
-    {
       "path": "public/gsViewer/transform_feedback_1.png",
       "bytes": 55959,
       "sha256": "f538fef217f90c3fbf949ac8a62b19ee20fbe94a8afb7f02ac977fee944261ff"
@@ -530,71 +452,6 @@
       "path": "public/gsViewer/transform_feedback_2.png",
       "bytes": 350989,
       "sha256": "e334ee1d18b57b028e1feeb02ceb451e1fc8e05dc8b83baf7033eb48d2aeccc8"
-    },
-    {
-      "path": "public/htmlElements/abstract.js",
-      "bytes": 962,
-      "sha256": "9128dfcc9635a4599ca7f793b15559c523988a4206f9af7a1912bf72cc50cf46"
-    },
-    {
-      "path": "public/htmlElements/backButton.js",
-      "bytes": 1165,
-      "sha256": "3144646914640358b008622dcc14f56ad454702d648898ad7fcd68c6a668daab"
-    },
-    {
-      "path": "public/htmlElements/clickableImage.js",
-      "bytes": 1502,
-      "sha256": "977ab71af9d4499d3b5d6745a78e7d4d3cb6fd1923a83cf91baed1e1e05c0a4a"
-    },
-    {
-      "path": "public/htmlElements/galleryGrid.js",
-      "bytes": 1805,
-      "sha256": "b84c11f2c1739da59534f51b96d36e94ea3ce549da6afbac102e0bcfc9ad326e"
-    },
-    {
-      "path": "public/htmlElements/link.js",
-      "bytes": 518,
-      "sha256": "d1621fcec917a847dacca3ed49452880fdee8423200153137d30f7602d466c7d"
-    },
-    {
-      "path": "public/htmlElements/pageTitle.js",
-      "bytes": 435,
-      "sha256": "ea9f6bc9da12dde32491c92e65ead1397410bda5665a41dcdbc3d925854b1e47"
-    },
-    {
-      "path": "public/htmlElements/paragraph.js",
-      "bytes": 515,
-      "sha256": "f8bd054f4752958e9c73c9b2a66feecf46f73431fb5708a278fe53ba11a31b9b"
-    },
-    {
-      "path": "public/htmlElements/popup.js",
-      "bytes": 689,
-      "sha256": "f76c69a290a2252e07a0cc52af2d529261738e34dde62f88533b791fca6f0a0c"
-    },
-    {
-      "path": "public/htmlElements/quote.js",
-      "bytes": 431,
-      "sha256": "d1a764e13ef182937c35febfc13b4bff9df29e960561096d2b6bca8173319247"
-    },
-    {
-      "path": "public/htmlElements/sectionTitle.js",
-      "bytes": 438,
-      "sha256": "010f0e3d10bb9c83eeca6ccffb98870ac7876c549229d0a99bf4b21294a00935"
-    },
-    {
-      "path": "public/htmlElements/style.css",
-      "bytes": 5137,
-      "sha256": "b365e418e445c25d4a24d44439438427d8e0ec920cad41de9acd15aebd0d2446"
-    },
-    {
-      "path": "public/htmlElements/subSectionTitle.js",
-      "bytes": 445,
-      "sha256": "cba54e5dbe07972c8006ac58c6739a87288c7bd520c345d544ddd7fd004289c4"
-    },
-    {
-      "path": "public/htmlElements/video.js",
-      "bytes": 560,
-      "sha256": "c9f66f77568532e56f3dbeee74e584cce83858ecf062ec50370cb67c9e651050"
     },
     {
       "path": "public/imgs/rgb.jpg",
@@ -672,16 +529,6 @@
       "sha256": "aeeed7aaff3d0ba819578e60617cff1882bdf906a3aba4a57b397be48ed3ba62"
     },
     {
-      "path": "public/spatialAI/index.html",
-      "bytes": 595,
-      "sha256": "7ff46d1f663d1e2d230851c8aa8ae4f1ec0b44c51bc4cc13bcc5eeb7fed5d67c"
-    },
-    {
-      "path": "public/spatialAI/index.js",
-      "bytes": 1844,
-      "sha256": "16cf022169f1416bac2af000d70e07dc95d0c03c12d791b3cb58178820cb812f"
-    },
-    {
       "path": "public/spatialCursor/ACM_CHI_2024.mp4",
       "bytes": 1934315,
       "sha256": "e5e02d4e66712886bdcb8cfac800dbe563caeb43136e60fdaac0e74ace54a86b"
@@ -705,16 +552,6 @@
       "path": "public/spatialCursor/final.mp4",
       "bytes": 1319833,
       "sha256": "f77c9c263aae3f56bb67cc3766d1accc775ae06cc567a30f7ee97847e27af12a"
-    },
-    {
-      "path": "public/spatialCursor/index.html",
-      "bytes": 599,
-      "sha256": "99fe684a9a5ee33b654185193490331b661319de04d965d06be6ab474d144fe9"
-    },
-    {
-      "path": "public/spatialCursor/index.js",
-      "bytes": 11730,
-      "sha256": "1d0bc2f56419af2a53217b485c2a79313d24bde00cfb9aff7fd396d32c4c7a67"
     },
     {
       "path": "public/spatialCursor/inspo_1.gif",
@@ -835,16 +672,6 @@
       "path": "public/spatialMeasure/fully_synced_ipad.mp4",
       "bytes": 4870560,
       "sha256": "12d5625b3384198ec99684c9bbb4535738c936c899652787977ca977ed2d3473"
-    },
-    {
-      "path": "public/spatialMeasure/index.html",
-      "bytes": 605,
-      "sha256": "163e7344076a22b538968f4e418de285255d091209923f6b87c21ca17acd58ee"
-    },
-    {
-      "path": "public/spatialMeasure/index.js",
-      "bytes": 11520,
-      "sha256": "a4fe4d49fd824156d99429d97ca6abb0ffac630f38a6495ea0b3da3f1306c6ad"
     },
     {
       "path": "public/spatialMeasure/inspo_1.gif",
@@ -1095,16 +922,6 @@
       "path": "public/warpedReality/final.mp4",
       "bytes": 1869725,
       "sha256": "15fd52c9728ca2b20818734708e48f1196a4ba16210088b19d573842d39a1561"
-    },
-    {
-      "path": "public/warpedReality/index.html",
-      "bytes": 599,
-      "sha256": "a68dba16f1f175cb1a89c2a08bc957386b419c8f5dc96965314264cd6e8a4cb3"
-    },
-    {
-      "path": "public/warpedReality/index.js",
-      "bytes": 13268,
-      "sha256": "ca5218c92b1394aa608bdcf49ad7dc45d2497e03f6db2f0150c725662e2a03f4"
     },
     {
       "path": "public/warpedReality/interval_loop.png",

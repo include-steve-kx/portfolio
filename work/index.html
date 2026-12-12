@@ -3,36 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>@view-transition { navigation: auto; }</style>
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Experiments, interfaces, and how they changed while I was building them.">
   <!-- case-study-indexing -->
   <title>Projects — Steve</title>
-  <style id="project-transition">
-    @view-transition { navigation: auto; }
-
-    ::view-transition-group(root),
-    ::view-transition-old(root) { animation: none; }
-
-    ::view-transition-new(root) {
-      animation: project-enter 360ms cubic-bezier(.16, 1, .3, 1) both;
-    }
-
-    @keyframes project-enter {
-      from { opacity: 0; transform: scale(1.1); }
-      to { opacity: 1; transform: scale(1); }
-    }
-  </style>
-  <link rel="stylesheet" href="/htmlElements/project-back.css">
-  <link rel="stylesheet" href="/htmlElements/project-live.css">
+  <!-- case-study-preview -->
+  <link rel="stylesheet" href="/src/work/page-shell.css">
   <link rel="stylesheet" href="/src/work/style.css">
-  <script type="module" src="/src/work/story.js"></script>
+  <link rel="stylesheet" href="/src/work/original-article.css">
+  <link rel="stylesheet" href="/src/site/styles/project-transition.css">
+  <link rel="stylesheet" href="/src/site/styles/project-back.css">
+  <link rel="stylesheet" href="/src/site/styles/project-live.css">
+  <script type="module" src="/src/work/detail.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#story">Skip to project</a>
-  <main id="story" class="story-page">
-    <noscript>
-      <!-- case-study-fallback -->
-      <p><a href="%BASE_URL%lab/?view=grid">Browse the projects</a></p>
-    </noscript>
+  <!-- case-study-back -->
+  <main id="story" class="story-page" data-project-detail tabindex="-1">
+    <!-- case-study-content -->
   </main>
 </body>
 </html>

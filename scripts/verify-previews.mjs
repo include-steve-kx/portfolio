@@ -10,7 +10,7 @@ const previews = await read('src/data/project-previews.json');
 assert.equal(manifest.count, projects.length);
 assert.deepEqual(Object.keys(previews).sort(), projects.map(project => project.id).sort());
 assert.equal(new Set(manifest.recordings.map(record => record.id)).size, projects.length);
-const ffprobe = process.env.FFPROBE || '/opt/homebrew/bin/ffprobe';
+const ffprobe = process.env.FFPROBE || 'ffprobe';
 for (const project of projects) {
   const preview = previews[project.id];
   const record = manifest.recordings.find(record => record.id === project.id);

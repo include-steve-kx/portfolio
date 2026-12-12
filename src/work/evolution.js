@@ -1,9 +1,10 @@
-import { projectDestination } from '../../public/htmlElements/project-navigation.js';
+import { assetUrl, siteBase } from '../site/paths.js';
+import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
 import stories from '../data/stories.json';
 import { createProjectTimelines } from './project-timelines.js';
 
-const base = import.meta.env.BASE_URL;
-const portfolioBase = new URL(base, location.href);
+const portfolioBase = siteBase();
+const urlWriter = createPortfolioUrlWriter();
 const query = new URLSearchParams(location.search);
 const projects = stories.filter(project => project.presentation === 'history');
 const select = document.querySelector('#history-project');
@@ -19,29 +20,42 @@ document.querySelector('#history-context').textContent = editing
   : 'These sequences follow the selected design progression. Dates identify the source code, so a sequence can revisit an earlier revision. Each image records its native camera, starting conditions and demonstration inputs.';
 async function showProject(id, { fromURL = false } = {}) {
   const ticket = ++generation;
-  if (stories.some(project => project.id === id && project.presentation !== 'history')) { location.replace(`${base}work/${encodeURIComponent(id)}/`); return; }
+  if (stories.some(project => project.id === id && project.presentation !== 'history')) {
+    const incoming = urlWriter.current;
+    const destination = new URL(`work/${encodeURIComponent(id)}/`, portfolioBase);
+    destination.search = incoming.search;
+    destination.searchParams.delete('project');
+    destination.searchParams.delete('edit');
+    destination.hash = incoming.hash;
+    location.replace(destination.href);
+    return;
+  }
   const project = projects.find(item => item.id === id) || projects[0];
   if (!project) { mount.textContent = 'The interface capture collection is being prepared.'; return; }
   select.value = project.id;
-  const url = new URL(location.href); url.searchParams.set('project', project.id);
+  const url = urlWriter.current; url.searchParams.set('project', project.id);
   if (!fromURL) { url.searchParams.delete('frame'); url.searchParams.delete('timeline'); url.searchParams.delete('track'); url.hash = ''; }
-  history.replaceState(null, '', url);
+  urlWriter.write(url);
   document.title = `${project.title} — Interface histories`;
   const storyLink = document.querySelector('#history-story-link');
-  const updateStoryLink = () => {
-    storyLink.href = projectDestination(`work/${project.id}/`, portfolioBase, location.href);
+  const updateStoryLink = current => {
+    storyLink.href = projectDestination(`work/${project.id}/`, portfolioBase, current);
   };
-  updateStoryLink();
+  updateStoryLink(url);
   const poolLink = document.querySelector('#history-pool-link');
-  poolLink.href = `${base}evolution/?project=${project.id}${editing ? '' : '&edit=1'}`;
+  poolLink.href = assetUrl(`evolution/?project=${project.id}${editing ? '' : '&edit=1'}`);
   poolLink.textContent = editing ? 'View selected timelines' : 'Arrange selected images';
   mount.firstElementChild?.dispose?.();
   mount.replaceChildren();
-  const onChange = ({ timeline, frame }) => {
-    const active = new URL(location.href); active.searchParams.delete('track');
+  const onChange = ({ timeline, frame }, { immediate = false } = {}) => {
+    if (ticket !== generation) return;
+    const active = urlWriter.current; active.searchParams.delete('track');
     if (timeline) active.searchParams.set('timeline', timeline);
-    active.searchParams.set('frame', frame); history.replaceState(null, '', active);
-    updateStoryLink();
+    if (frame) active.searchParams.set('frame', frame);
+    else active.searchParams.delete('frame');
+    urlWriter.write(active);
+    if (immediate) urlWriter.flush();
+    updateStoryLink(active);
   };
   let view;
   if (editing) {

@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>@view-transition { navigation: auto; }</style>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,24 +20,9 @@
     <meta name="twitter:image" content="https://include-steve-kx.github.io/portfolio/brand/kx-preview.png?v=2">
     <title>Welcome to Steve's World</title>
     <link rel="preload" as="image" href="/src/home/gallery/posters.webp">
-    <style id="project-transition">
-      @view-transition { navigation: auto; }
-
-      ::view-transition-group(root),
-      ::view-transition-new(root) { animation: none; }
-
-      ::view-transition-old(root) {
-        z-index: 1;
-        animation: project-exit 300ms cubic-bezier(.4, 0, .7, 1) both;
-      }
-
-      @keyframes project-exit {
-        from { opacity: 1; transform: scale(1); }
-        to { opacity: 0; transform: scale(1.1); }
-      }
-    </style>
-    <link rel="stylesheet" href="/htmlElements/portfolio-layout.css">
-    <link rel="stylesheet" href="/htmlElements/portfolio-button.css">
+    <link rel="stylesheet" href="/src/site/styles/gallery-transition.css">
+    <link rel="stylesheet" href="/src/site/styles/portfolio-layout.css">
+    <link rel="stylesheet" href="/src/site/styles/portfolio-button.css">
     <link rel="stylesheet" href="/src/home/style.css">
     <script type="module" src="/src/home/main.js"></script>
     <noscript><style>.gallery-home, .skip-link { display: none; }</style></noscript>

@@ -10,7 +10,11 @@ export function createProjectTimelines(project, { initialTrack, initialFrame, on
     const navigation = document.createElement('nav'); navigation.className = 'timeline-contents'; navigation.setAttribute('aria-label', 'Design progressions');
     for (const timeline of timelines) {
       const link = document.createElement('a'); link.href = `#${timeline.id}`; link.textContent = timeline.navLabel || timeline.title;
-      link.addEventListener('click', () => onChange?.({ project: project.id, timeline: timeline.key, frame: root.querySelector(`[data-timeline="${timeline.key}"]`)?.dataset.frame || timeline.frames[0]?.id }));
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const frame = root.querySelector(`[data-timeline="${timeline.key}"]`)?.dataset.frame || timeline.frames[0]?.id;
+        onChange?.({ project: project.id, timeline: timeline.key, frame }, { immediate: true });
+      });
       navigation.append(link);
     }
     root.append(navigation);

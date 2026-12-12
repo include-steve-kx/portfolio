@@ -10,7 +10,7 @@ The baseline contains 228 tracked public files, totaling 303,772,596 bytes. `con
 
 ## How Steve writes
 
-Evidence comes from `index.html`, `src/pages/*/init.js`, `public/*/index.js`, and `public/about/index.html`.
+The original site is in commit `b3b5c7f`. The current writeups are in `src/data/articles/` and `about/index.html`.
 
 - First person and direct: the work begins with something Steve noticed, wanted to understand, or tried. Explanations stay close to the experiment.
 - A question often opens the door: Warped Reality asks what happens when light or a camera behaves differently. This invites curiosity before implementation details.
@@ -37,17 +37,17 @@ The lab uses Steve's existing introduction and project summaries. “Pick a way 
 
 The original architecture is already vanilla JavaScript, Vite 5.4, and three.js r170. The choice of tools is still suitable. A UI framework or server is not needed for this portfolio.
 
-This worktree updates the build to Vite 8.4.0 and the bundled three.js dependency to r187, both checked against npm on December 1, 2026. Node support is `^20.19.0 || >=22.12.0`; the Pages workflow now uses Node 22.12.0. See the [Vite requirements](https://vite.dev/guide/). The original About page's standalone import map still pins its small camera/math dependency to three.js r171; unifying that route with the build can be a later migration after the repair is accepted. Most existing detail pages are static, independent modules under `public/`.
+The project uses Vite 8.4.0 and three.js r187. Vite builds the gallery, About, lab, evolution viewer, and all detail pages. The About portrait uses the same installed three.js dependency and a bundled web worker. Node support is `^20.19.0 || >=22.12.0`. The Pages workflow uses Node 22.12.0. [Vite requirements](https://vite.dev/guide/)
 
 The stronger structural change is one project record shared by the grid, carousel, and sphere. New layouts live at `/portfolio/lab/`, leaving existing URLs available for comparison. The grid has semantic links, the carousel has native horizontal scrolling and arrow controls, and the sphere projects those same links through a lazily loaded three.js view. The sphere has keyboard controls and an automatic grid fallback if WebGL cannot initialize. Previews start paused; video bytes are requested only when playback is enabled and the relevant project is onscreen. Auto-rotation is explicitly started and can be paused. Reduced motion removes transition animation; media and rotation remain deliberate controls.
 
-The homepage now opens in the Halo Lattice glass room. The room loads neighboring projects as visitors browse and shares the active project with the desk monitor. The LED view uses the same project collection.
+The homepage presents the projects in the Halo Lattice room. The room loads neighboring projects as visitors browse and shares the active project with the desk monitor.
 
 ## Project URLs and return navigation
 
 - The original arrow is a compact link at the top of each local detail page. It restores the preceding detail page, the selected gallery exhibit, the lab's view and filter, or the selected screenshot in a timeline. [GOV.UK Back link guidance](https://design-system.service.gov.uk/components/back-link/)
 - The link uses browser Back when the preceding entry can be verified. The destination in the link carries a same-site return location for a new tab or a browser without that history information. A direct visit opens the matching exhibit in the gallery when the visitor uses Back. [React Router history guidance](https://reactrouter.com/api/hooks/useNavigate#navigate-back-or-forward-in-the-history-stack), [Android navigation principles](https://developer.android.com/guide/navigation/principles)
-- The build writes a real `work/<project>/index.html` for each case study with one shared template and script. GitHub Pages can serve a project URL on a cold load or refresh. Original project paths still resolve, and older `work/?project=…` links move to the new URL with their selected timeline and frame. [Open-source portfolio example](https://github.com/me-nayeem/my-portfolio), [Vite multi-page builds](https://vite.dev/guide/build.html#multi-page-app)
+- One template and script render the article data for each detail page. The build writes HTML at every project's existing route, including the original project paths and `work/<project>/`. Older `work/?project=…` links move to their project URL with the selected timeline and frame. [Vite multi-page builds](https://vite.dev/guide/build#multi-page-app)
 
 ## About repair
 

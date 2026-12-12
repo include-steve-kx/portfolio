@@ -2,11 +2,11 @@ import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { hiddenProjects } from '../src/data/projects.js';
-import { projectStudies } from '../src/data/project-studies.js';
 import { projectTimelines } from '../src/work/progression-data.js';
 
 const read = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'));
 const stories = await read('src/data/stories.json');
+const previews = await read('src/data/project-previews.json');
 const manifest = await read('public/work-media/manifest.json');
 assert.deepEqual(stories.map(p => p.id).sort(), ['vertical-transit','buffer-experiments','pond','aer0lith','fieldframe','retarget-lab','cyberia','escher-infinite-2','lookout-aerial'].sort());
 const all = stories.flatMap(project => project.tracks.flatMap(track => track.frames.map(frame => ({ project, track, frame }))));
@@ -17,13 +17,23 @@ assert(!/\/Users\/|\/home\/|127\.0\.0\.1|localhost/.test(JSON.stringify(stories)
 
 for (const project of stories) {
   assert(project.hero && project.sections.length && project.diagram.nodes.length, `${project.id}: incomplete case study`);
-  const study = projectStudies[project.id];
-  assert(study?.year && study.type && study.role && study.previewCaption && study.opening && study.chapters.length, `${project.id}: missing written case study`);
-  const shownFigures = study.chapters.flatMap(chapter => chapter.figures || []);
-  const availableFigures = (project.gallery || []).map(shot => shot.image.split('/').at(-1));
-  if (project.presentation === 'gallery') availableFigures.push('cover');
+  const article = await read(`src/data/articles/${project.id}.json`);
+  const [recording, opening, ...body] = article.blocks;
+  assert.equal(article.layout, 'study');
+  assert.deepEqual(article.metadata.map(field => field.term), ['Year', 'Type', 'Role']);
+  assert.ok(article.metadata.every(field => field.value));
+  assert.equal(recording.type, 'video');
+  assert.equal(recording.src, previews[project.id].video);
+  assert.equal(recording.poster, previews[project.id].image);
+  assert.ok(recording.caption && opening.type === 'opening' && opening.text, `${project.id}: missing written case study`);
+  const chapters = body.filter(block => block.type === 'chapter');
+  assert.ok(chapters.length, `${project.id}: expected at least one chapter`);
+  const shownFigures = chapters.flatMap(chapter => chapter.blocks.filter(block => block.type === 'grid')
+    .flatMap(grid => grid.items.map(shot => shot.src)));
+  const availableFigures = (project.gallery || []).map(shot => shot.image);
+  if (project.presentation === 'gallery') availableFigures.push(project.hero);
   assert.deepEqual(shownFigures.sort(), availableFigures.sort(), `${project.id}: missing, repeated, or unknown case-study image`);
-  assert.equal(study.chapters.filter(chapter => chapter.timeline).length, project.presentation === 'history' ? 1 : 0);
+  assert.equal(chapters.flatMap(chapter => chapter.blocks.filter(block => block.type === 'timeline')).length, project.presentation === 'history' ? 1 : 0);
   const page = await readFile(new URL(`../dist/work/${project.id}/index.html`, import.meta.url), 'utf8');
   assert.equal(page.includes('<meta name="robots" content="noindex">'), hiddenProjects.has(project.id));
   if (['aer0lith','cyberia','lookout-aerial'].includes(project.id)) {

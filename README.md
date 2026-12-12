@@ -23,6 +23,10 @@ Open [the local preview](http://127.0.0.1:8085/portfolio/). Keep the browser, ho
 
 Run `npm test` for the unit tests. After building, run `npm run verify:content`, `npm run verify:work`, and `npm run verify:previews` to check the shipped files. The recording check uses `ffprobe`.
 
+## Edit a project page
+
+Edit the project's article in `src/data/articles/`. Every local detail page uses the same fields for its title, metadata, and ordered content blocks. The article's layout keeps its existing presentation. Add or update its gallery entry and route in `src/data/projects.js` or `src/data/new-projects.js`. Capture records for diagrams and timelines live in `src/data/stories.json`. Static media files live in `public/`.
+
 - [Project inventory](docs/project-inventory.md)
 - [Content, voice, and migration notes](docs/content-and-voice.md)
 - [Interface histories](docs/interface-histories.md)

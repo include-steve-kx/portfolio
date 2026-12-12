@@ -1,11 +1,8 @@
 {
   "name": "steve-portfolio",
+  "private": true,
   "version": "1.0.0",
   "description": "Steve's portfolio",
-  "main": "src/index.js",
-  "directories": {
-    "lib": "lib"
-  },
   "scripts": {
     "build": "vite build",
     "preview": "vite preview --port 8081",
@@ -23,7 +20,6 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "process": "^0.11.10",
     "vite": "^8.4.0"
   },
   "type": "module",

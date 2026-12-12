@@ -1,0 +1,95 @@
+@import '../site/styles/original-page.css';
+
+.temp-container-popup {
+    position: fixed;
+    display: flex;
+    gap: 3%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: min(5%, 5px);
+    width: calc(100vw - 2 * min(5%, 5px));
+    height: calc(100vh - 2 * min(5%, 5px));
+    z-index: 11;
+    backdrop-filter: blur(64px);
+}
+
+.temp-back-button {
+    position: relative;
+    top: 0;
+    left: 0;
+    padding: 2%;
+    border: 0;
+    width: max(5%, 30px);
+    /* height: max(5%, 30px); */
+    cursor: pointer;
+
+    color: white;
+    background-color: transparent;
+    transition: all 0.2s ease-out;
+}
+
+.temp-back-button:hover {
+    color: #333333;
+    background-color: white;
+}
+
+.temp-quote {
+    font-size: 30px;
+    font-weight: 100;
+    width: max(50%, 300px);
+    font-style: italic;
+}
+
+.temp-link {
+    color: yellow;
+}
+
+.temp-img {
+    object-fit: contain;
+    /* width: max(min(100%, 50vw), 100px);
+    max-height: max(min(100%, 50vh), 100px); */
+    width: min(100%, 50vw);
+    max-height: min(100%, 50vh);
+
+    cursor: pointer;
+}
+
+.temp-img-popup {
+    object-fit: contain;
+    width: max(100vw, 100px);
+    max-height: max(80vh, 100px);
+}
+
+.temp-video {
+    object-fit: contain;
+    width: max(min(100%, 50vw), 100px);
+    max-height: max(min(100%, 50vh), 100px);
+}
+
+.temp-video-full {
+    width: max(min(100%, 100vw), 100px);
+    max-height: max(min(100%, 50vh), 100px);
+}
+
+.temp-section-title {
+    font-size: 30px;
+}
+
+.temp-sub-section-title {
+    font-size: 20px;
+}
+
+.temp-text {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.temp-grid-gallery {
+    display: inline-grid;
+    grid-template-columns: auto auto; /* Adjust as needed */
+    grid-auto-rows: auto;             /* Adjust as needed */
+    gap: 3%;
+    place-items: center;
+    padding: 0 2% 2% 2%;
+}

@@ -1,0 +1,13 @@
+:root[data-project-layout="original"] body {
+    margin: 0;
+    height: 100vh;
+    width: 100vw;
+    font-family: monospace;
+    font-weight: 100;
+    background: #232323;
+    color: #cccccc;
+
+    overflow-x: hidden;
+    overflow-y: hidden;
+    overscroll-behavior: none;
+}

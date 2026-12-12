@@ -1,8 +1,8 @@
-import { readPool, savePool, normalizePool, moveImage, poolRows, storeImage, readImage, imageDataURL } from './image-pool.js';
+import { element as node } from '../site/element.js';
+import { assetUrl } from '../site/paths.js';
+import { readPool, savePool, normalizePool, moveImage, poolRows, storeImage, storeImages, readImage, imageDataURL } from './image-pool.js';
+import { createTimelineImageCache } from './timeline-image-cache.js';
 
-const base = import.meta.env.BASE_URL;
-const mediaURL = path => /^(https?:|blob:|data:)/.test(path) ? path : `${base}${path}`;
-const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };
 const button = (text, action, label) => { const el = node('button', '', text); el.type = 'button'; if (label) el.setAttribute('aria-label', label); el.addEventListener('click', action); return el; };
 const rasterType = /^image\/(png|jpeg|webp|gif|avif)$/;
 
@@ -13,8 +13,8 @@ export function createTimeline(project, { review = false, initialShot, onChange 
   const sourceById = new Map(sourceFrames.map(frame => [frame.id, frame]));
   let pool;
   try { pool = readPool(project, localStorage); } catch { pool = normalizePool(project.id, [...sourceById.keys()]); }
-  let frames = [], index = -1, request = 0, dragging = null;
-  const cache = new Map(), objectURLs = new Map(), rows = new Map();
+  let frames = [], index = -1, request = 0, dragging = null, disposed = false;
+  const cache = createTimelineImageCache(), objectURLs = new Map(), rows = new Map();
 
   const toolbar = node('div', 'progress-toolbar');
   const toolbarName = node('span', '', review ? 'One image pool. Your order.' : 'Interface history');
@@ -65,33 +65,47 @@ export function createTimeline(project, { review = false, initialShot, onChange 
   editor.append(editorTools, saved, poolCount, list, removed);
   const announcement = node('p', 'sr-only'); announcement.setAttribute('role', 'status');
   root.append(toolbar, figure, instruction, fullImage, conditions, editor, announcement);
-  root.dispose = () => { request++; for (const url of objectURLs.values()) URL.revokeObjectURL(url); objectURLs.clear(); };
+  root.dispose = () => {
+    disposed = true;
+    request++;
+    cache.clear();
+    for (const id of objectURLs.keys()) releaseUpload(id);
+  };
 
   function persist() {
     try { savePool(pool, localStorage); saved.textContent = 'Order, use choices, removals, and current image saved in this browser.'; return true; }
     catch { saved.textContent = 'Browser storage is unavailable or full. Export the image pool before leaving to keep this session’s choices.'; return false; }
   }
+  function setFileActionsBusy(busy) {
+    fileInput.disabled = importInput.disabled = exportButton.disabled = busy;
+  }
   function frameFor(id) {
     return sourceById.get(id) || pool.custom.find(frame => frame.id === id);
   }
-  async function imageSource(frame) {
-    if (!frame.id.startsWith('upload-')) return mediaURL(frame.image);
-    if (objectURLs.has(frame.id)) return objectURLs.get(frame.id);
-    const blob = await readImage(frame.id);
-    if (!blob) throw new Error('Added image is missing from browser storage');
-    const url = URL.createObjectURL(blob); objectURLs.set(frame.id, url); return url;
+  function releaseUpload(id) {
+    const pending = objectURLs.get(id);
+    objectURLs.delete(id);
+    pending?.then(url => URL.revokeObjectURL(url), () => {});
+  }
+  function imageSource(frame) {
+    const existing = objectURLs.get(frame.id);
+    if (existing) return existing;
+    const pending = readImage(frame.id).then(blob => {
+      if (disposed || objectURLs.get(frame.id) !== pending) throw new DOMException('Image pool closed', 'AbortError');
+      if (!blob) throw new Error('Added image is missing from browser storage');
+      return URL.createObjectURL(blob);
+    });
+    objectURLs.set(frame.id, pending);
+    pending.catch(() => { if (objectURLs.get(frame.id) === pending) objectURLs.delete(frame.id); });
+    return pending;
   }
   function loadThumbnail(el, frame) {
     if (frame.id.startsWith('upload-')) imageSource(frame).then(url => { if (el.isConnected) el.src = url; }).catch(() => { el.alt = 'Added image is unavailable'; });
-    else el.src = mediaURL(frame.thumbnail || frame.image);
+    else el.src = assetUrl(frame.thumbnail || frame.image);
   }
-  function preload(frame) {
-    if (!frame) return Promise.reject(new Error('No image'));
-    if (cache.has(frame.id)) return cache.get(frame.id);
-    const promise = imageSource(frame).then(src => new Promise((resolve, reject) => {
-      const asset = new Image(); asset.onload = () => asset.decode().catch(() => {}).then(() => resolve(asset)); asset.onerror = reject; asset.src = src;
-    }));
-    cache.set(frame.id, promise); promise.catch(() => cache.delete(frame.id)); return promise;
+  function preload(frame, priority) {
+    const source = frame.id.startsWith('upload-') ? () => imageSource(frame) : assetUrl(frame.image);
+    return cache.load(frame.id, source, priority);
   }
   function addCondition(label, value) {
     if (!value) return;
@@ -106,7 +120,7 @@ export function createTimeline(project, { review = false, initialShot, onChange 
   }
   async function show(nextIndex, { scroll = false, announce = false } = {}) {
     const validIndex = Math.max(0, Math.min(frames.length - 1, Number(nextIndex)));
-    if (!frames[validIndex]) return;
+    if (!frames[validIndex] || disposed) return;
     index = validIndex;
     const frame = frames[index], ticket = ++request;
     pool.selectedId = frame.id; persist();
@@ -127,7 +141,7 @@ export function createTimeline(project, { review = false, initialShot, onChange 
     addCondition('Fixture', frame.conditions?.fixture); addCondition('Comparison note', frame.comparisonNote);
     error.hidden = true; empty.hidden = true; fullImage.removeAttribute('href'); fullImage.setAttribute('aria-disabled', 'true'); loading.hidden = false; stage.setAttribute('aria-busy', 'true');
     try {
-      const asset = await preload(frame);
+      const asset = await preload(frame, 'high');
       if (ticket !== request || !root.isConnected) return;
       image.src = asset.src; image.hidden = false; image.alt = frame.alt || `${project.title}: ${frame.label}`;
       fullImage.href = asset.src; fullImage.removeAttribute('aria-disabled');
@@ -135,7 +149,9 @@ export function createTimeline(project, { review = false, initialShot, onChange 
       if (scroll) revealThumbnail();
       if (announce) announcement.textContent = `${frame.label}. ${frame.description || ''}`;
       onChange?.({ project: project.id, track: 'all-images', frame: frame.id });
-      preload(frames[index - 1]).catch(() => {}); preload(frames[index + 1]).catch(() => {});
+      for (const neighbor of [frames[index - 1], frames[index + 1]]) {
+        if (neighbor) preload(neighbor, 'low').catch(() => {});
+      }
     } catch {
       if (ticket !== request || !root.isConnected) return;
       loading.hidden = true; error.hidden = false; image.hidden = true; stage.setAttribute('aria-busy', 'false');
@@ -215,20 +231,21 @@ export function createTimeline(project, { review = false, initialShot, onChange 
     if (focus) rows.get(focus.id)?.querySelector(`[data-control="${focus.control}"]`)?.focus({ preventScroll: true });
   }
   async function exportPool() {
-    exportButton.disabled = true;
+    setFileActionsBusy(true);
     try {
+      const exported = structuredClone(pool);
       const images = poolRows(pool).map(row => ({ ...row, label: frameFor(row.id)?.label, image: frameFor(row.id)?.image, sourceFilename: frameFor(row.id)?.filename, commit: frameFor(row.id)?.commit }));
       const uploads = [];
-      for (const frame of pool.custom) { const blob = await readImage(frame.id); if (!blob) throw new Error(`Added image “${frame.label}” is missing. Restore its file before exporting.`); uploads.push({ id: frame.id, dataURL: await imageDataURL(blob) }); }
-      const payload = { schemaVersion: 2, project: project.id, exportedAt: new Date().toISOString(), pool, images, uploads };
+      for (const frame of exported.custom) { const blob = await readImage(frame.id); if (!blob) throw new Error(`Added image “${frame.label}” is missing. Restore its file before exporting.`); uploads.push({ id: frame.id, dataURL: await imageDataURL(blob) }); }
+      const payload = { schemaVersion: 2, project: project.id, exportedAt: new Date().toISOString(), pool: exported, images, uploads };
       const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       const link = node('a'); link.href = url; link.download = `portfolio-${project.id}-image-pool.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       saved.textContent = 'Exported the order, use choices, and added image files. This file can build the changelog timeline.';
     } catch (failure) { saved.textContent = `Export failed: ${failure.message}`; }
-    finally { exportButton.disabled = false; }
+    finally { setFileActionsBusy(false); }
   }
   fileInput.addEventListener('change', async () => {
-    fileInput.disabled = true; const failures = []; let added = 0;
+    setFileActionsBusy(true); const failures = []; let added = 0;
     for (const file of fileInput.files) {
       try {
         if (!rasterType.test(file.type)) throw new Error(`${file.name}: use PNG, JPEG, WebP, GIF, or AVIF.`);
@@ -239,23 +256,37 @@ export function createTimeline(project, { review = false, initialShot, onChange 
         pool.order.push(id); pool.used[id] = true; pool.selectedId = id; added++;
       } catch (failure) { failures.push(failure.message); }
     }
-    usedOnly.checked = false; const stored = persist(); refresh(); fileInput.value = ''; fileInput.disabled = false;
+    usedOnly.checked = false; const stored = persist(); if (!disposed) refresh(); fileInput.value = ''; setFileActionsBusy(false);
     if (failures.length) saved.textContent = `Added ${added} images. ${failures.join(' ')}`;
     else if (stored) saved.textContent = `Added ${added} images. Image files and pool choices are saved in this browser.`;
   });
   importInput.addEventListener('change', async () => {
-    importInput.disabled = true;
+    setFileActionsBusy(true);
     try {
       const data = JSON.parse(await importInput.files[0].text());
       if (data.schemaVersion !== 2 || data.project !== project.id || !data.pool || data.pool.projectId !== project.id) throw new Error('Choose an image-pool export for this project.');
-      for (const frame of data.pool.custom || []) {
-        const upload = (data.uploads || []).find(item => item.id === frame.id);
+      const imported = normalizePool(project.id, [...sourceById.keys()], data.pool);
+      const uploadsById = new Map((data.uploads || []).map(upload => [upload.id, upload]));
+      const images = [];
+      for (const frame of imported.custom) {
+        const upload = uploadsById.get(frame.id);
         if (!upload || !/^data:image\/(png|jpeg|webp|gif|avif);base64,/.test(upload.dataURL)) throw new Error('The export is missing an added image file.');
-        const response = await fetch(upload.dataURL); const blob = await response.blob(); const bitmap = await createImageBitmap(blob); bitmap.close(); await storeImage(frame.id, blob);
+        const response = await fetch(upload.dataURL);
+        const blob = await response.blob();
+        const bitmap = await createImageBitmap(blob);
+        bitmap.close();
+        images.push([frame.id, blob]);
       }
-      pool = normalizePool(project.id, [...sourceById.keys()], data.pool); persist(); refresh();
+      await storeImages(images);
+      for (const [id] of images) {
+        cache.discard(id);
+        releaseUpload(id);
+      }
+      pool = imported;
+      persist();
+      if (!disposed) refresh();
     } catch (failure) { saved.textContent = `Import failed: ${failure.message}`; }
-    finally { importInput.value = ''; importInput.disabled = false; }
+    finally { importInput.value = ''; setFileActionsBusy(false); }
   });
   usedOnly.addEventListener('change', () => refresh());
   editLink.addEventListener('click', () => { editor.open = true; });

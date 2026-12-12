@@ -1,9 +1,9 @@
-import { projectDestination } from '../../public/htmlElements/project-navigation.js';
+import { assetUrl, siteBase } from '../site/paths.js';
+import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
 import { categoryNames } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
 
-const base = import.meta.env.BASE_URL;
-const portfolioBase = new URL(base, location.href);
+const portfolioBase = siteBase();
 const el = id => document.getElementById(id);
 const home = el('gallery-home');
 const venue = el('venue');
@@ -18,16 +18,14 @@ const debug = new URLSearchParams(location.search).has('debug');
 const first = galleryProjects.find(project => project.id === openingProject);
 const categories = Object.keys(categoryNames).filter(category => galleryProjects.some(project => project.category === category));
 const filterButtons = new Map();
+const galleryUrl = createPortfolioUrlWriter();
 let activeCategories = new Set();
 let list = galleryProjects;
 let current;
 let gallery;
 let motion = true;
-let historyTimer;
-let pendingGalleryUrl;
-let lastHistoryWrite = -Infinity;
 
-function setLink(link, project, from = location.href) {
+function setLink(link, project, from = galleryUrl.current) {
   const external = /^https?:\/\//.test(project.href);
   link.href = projectDestination(project.href, portfolioBase, from);
   if (external) {
@@ -62,38 +60,19 @@ function applyFilters(selected, preferred) {
   if (home.dataset.state === 'fallback') renderFlatList();
 }
 
-function commitGalleryUrl() {
-  clearTimeout(historyTimer);
-  const url = pendingGalleryUrl;
-  pendingGalleryUrl = null;
-  if (!url) return;
-  lastHistoryWrite = performance.now();
-  try {
-    history.replaceState(history.state, '', url);
-  } catch (error) {
-    // History may be rate-limited or inactive. The gallery and project links still use the current selection.
-    if (error.name !== 'SecurityError') console.warn('Could not update the gallery URL.', error);
-  }
-}
-
-function writeGalleryUrl(url) {
-  clearTimeout(historyTimer);
-  pendingGalleryUrl = location.hash === url.hash ? null : url;
-  if (!pendingGalleryUrl) return;
-  const delay = lastHistoryWrite + 150 - performance.now();
-  if (delay > 0) historyTimer = setTimeout(commitGalleryUrl, delay);
-  else commitGalleryUrl();
-}
-
-function updateUrl() {
-  const url = new URL(location.href);
+function galleryProjectUrl(project) {
+  const url = galleryUrl.current;
   const hash = new URLSearchParams(url.hash.slice(1));
-  if (current !== first) hash.set('project', current.id);
+  if (project !== first) hash.set('project', project.id);
   else hash.delete('project');
   if (activeCategories.size) hash.set('category', [...activeCategories].join(','));
   else hash.delete('category');
   url.hash = hash.toString();
-  writeGalleryUrl(url);
+  return url;
+}
+
+function writeUrl(url) {
+  galleryUrl.write(url);
   if (debug) {
     const publicUrl = new URL(url);
     publicUrl.searchParams.delete('debug');
@@ -122,7 +101,7 @@ function showProject(project, slot) {
     }
   }
   position.textContent = `${list.indexOf(project) + 1}/${list.length}`;
-  setLink(projectLink, project, updateUrl());
+  setLink(projectLink, project, writeUrl(galleryProjectUrl(project)));
   if (home.dataset.state !== 'fallback') layerStatus(slot?.layer, slot?.error);
 }
 
@@ -149,7 +128,7 @@ function renderFlatList() {
     const poster = document.createElement('img');
     poster.loading = 'lazy';
     poster.alt = '';
-    poster.src = base + (project.image || `lab-previews/${project.id}.jpg`);
+    poster.src = assetUrl(project.image || `lab-previews/${project.id}.jpg`);
     const title = document.createElement('h3');
     title.textContent = project.title;
     const copy = document.createElement('p');
@@ -165,7 +144,8 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   el(home.dataset.state === 'fallback' ? 'flat-title' : 'project-intro').focus();
 });
 addEventListener('keydown', event => {
-  if (!gallery || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('a, button, input, select, summary')) return;
+  if (!gallery || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.closest?.('a, button, input, textarea, select, summary, [contenteditable]')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
     event.preventDefault();
     gallery.step(['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key) ? 1 : -1);
@@ -188,7 +168,7 @@ function setMotion(enabled) {
 motionButton.addEventListener('click', () => setMotion(!motion));
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
-projectLink.addEventListener('click', commitGalleryUrl);
+projectLink.addEventListener('click', galleryUrl.flush);
 addEventListener('hashchange', useRoute);
 
 for (const category of ['all', ...categories]) {

@@ -1,5 +1,6 @@
 import { recentProjects } from './new-projects.js';
 import previews from './project-previews.json' with { type: 'json' };
+import { pagePath } from '../site/paths.js';
 
 // The original project records and destinations remain intact below the additions.
 const projectRecords = [
@@ -25,6 +26,9 @@ export const allProjects = projectRecords.map(project => {
 });
 
 export const projects = allProjects.filter(project => !hiddenProjects.has(project.id));
+export const detailRoutes = new Map(allProjects
+  .filter(project => !/^https?:/.test(project.href))
+  .map(project => [pagePath(project.href), project]));
 
 export const categoryNames = {
   all: 'Everything',

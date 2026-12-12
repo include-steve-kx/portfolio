@@ -73,19 +73,30 @@ function openImages() {
     request.onupgradeneeded = () => request.result.createObjectStore('images');
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+  }).catch(error => {
+    database = undefined;
+    throw error;
   });
   return database;
 }
-export async function storeImage(id, blob) {
+export async function storeImages(entries) {
+  if (!entries.length) return;
   const db = await openImages();
   await new Promise((resolve, reject) => {
     const transaction = db.transaction('images', 'readwrite');
-    transaction.objectStore('images').put(blob, id);
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);
+    try {
+      const store = transaction.objectStore('images');
+      for (const [id, blob] of entries) store.put(blob, id);
+    } catch (error) {
+      transaction.abort();
+      reject(error);
+    }
   });
 }
+export function storeImage(id, blob) { return storeImages([[id, blob]]); }
 export async function readImage(id) {
   const db = await openImages();
   return new Promise((resolve, reject) => {

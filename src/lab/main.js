@@ -1,13 +1,14 @@
-import { projectDestination } from '../../public/htmlElements/project-navigation.js';
+import { assetUrl, siteBase } from '../site/paths.js';
+import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
+import { configureInlineLoop } from '../site/project-video.js';
 import { allProjects, projects, categoryNames, hiddenProjects } from '../data/projects.js';
 import allCandidates from '../data/project-candidates.json';
 
 const withheldCandidates = new Set(allProjects.filter(project => hiddenProjects.has(project.id)).map(project => project.selectionId));
 const candidates = allCandidates.filter(candidate => !withheldCandidates.has(candidate.id));
 
-const base = import.meta.env.BASE_URL;
-const portfolioBase = new URL(base, location.href);
-const asset = path => `${base}${path}`;
+const portfolioBase = siteBase();
+const selectionUrl = createPortfolioUrlWriter();
 const collection = document.querySelector('#collection');
 const projectList = document.querySelector('#projects');
 const help = document.querySelector('#layout-help');
@@ -54,7 +55,7 @@ const observer = new IntersectionObserver(entries => {
 }, { threshold: .25 });
 
 function labLocation(projectId) {
-  const url = new URL(location.href);
+  const url = selectionUrl.current;
   url.searchParams.set('view', view);
   if (category === 'all') url.searchParams.delete('category');
   else url.searchParams.set('category', category);
@@ -67,11 +68,11 @@ function createCard(project) {
   const link = document.createElement('a');
   link.className = 'project';
   link.dataset.id = project.id;
-  link.href = /^https?:/.test(project.href) ? project.href : asset(project.href);
+  link.href = projectDestination(project.href, portfolioBase, labLocation(project.id));
   const media = document.createElement('div');
   media.className = 'project-media';
   const image = document.createElement('img');
-  image.src = asset(project.image || `lab-previews/${project.id}.jpg`);
+  image.src = assetUrl(project.image || `lab-previews/${project.id}.jpg`);
   image.alt = `${project.title} — project preview`;
   image.width = project.preview?.width || 960;
   image.height = project.preview?.height || 600;
@@ -80,12 +81,9 @@ function createCard(project) {
   media.append(image);
   if (project.video) {
     const video = document.createElement('video');
-    video.dataset.src = asset(project.video);
+    video.dataset.src = assetUrl(project.video);
     video.poster = image.src;
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = 'none';
+    configureInlineLoop(video);
     video.setAttribute('aria-hidden', 'true');
     video.addEventListener('playing', () => video.classList.add('is-playing'));
     video.addEventListener('pause', () => video.classList.remove('is-playing'));
@@ -129,6 +127,7 @@ function createCard(project) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     currentId = project.id;
     setCurrent();
+    selectionUrl.flush();
   });
   observer.observe(link);
   return link;
@@ -147,8 +146,7 @@ function renderProjects() {
 
 function setCurrent() {
   const index = visibleProjects.findIndex(project => project.id === currentId);
-  const url = labLocation(currentId);
-  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  selectionUrl.write(labLocation(currentId));
   document.querySelector('#position').textContent = `${index + 1} / ${visibleProjects.length}`;
   projectList.querySelectorAll('.project').forEach(card => card.classList.toggle('is-current', card.dataset.id === currentId));
   updateMedia();
@@ -197,7 +195,9 @@ async function setView(nextView) {
     card.href = projectDestination(project.href, portfolioBase, labLocation(project.id));
   });
   if (view === 'carousel') {
-    requestAnimationFrame(() => navigate(0, false));
+    requestAnimationFrame(() => {
+      if (request === sphereRequest) navigate(0, false);
+    });
   } else projectList.scrollLeft = 0;
   if (view === 'sphere' && visibleProjects.length) {
     try {
@@ -210,6 +210,7 @@ async function setView(nextView) {
       });
       sphere.setPaused(!isVisible || document.hidden);
     } catch (error) {
+      if (request !== sphereRequest) return;
       console.error(error);
       await setView('grid');
       help.textContent = 'The sphere couldn’t start in this browser. You can explore every project in the grid.';

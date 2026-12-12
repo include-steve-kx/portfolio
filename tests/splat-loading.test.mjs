@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
 import { after, before, test } from 'node:test';
-import { readSplatResponse } from '../public/about/readSplatResponse.js';
+import { readSplatResponse } from '../src/about/readSplatResponse.js';
 
 const portrait = new Uint8Array(32 * 310257).fill(42);
 let server;
