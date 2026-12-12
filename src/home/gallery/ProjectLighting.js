@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+export const projectLightCount = 3;
+
 export function projectLightIntensity(offset, side, center) {
   const distance = Math.abs(offset);
   if (distance <= 1) return THREE.MathUtils.lerp(center, side, THREE.MathUtils.smoothstep(distance, 0, 1));
@@ -16,7 +18,7 @@ export class ProjectLighting {
     this.gain = 1;
     this.hazeGlow = 5;
     this.intensity = { side: 50, center: 100 };
-    this.fixtures = Array.from({ length: 3 }, (_, index) => {
+    this.fixtures = Array.from({ length: projectLightCount }, (_, index) => {
       const light = new THREE.PointLight(0xffffff, 0, 22, 2);
       light.name = `Exhibit light ${index + 1}`;
       scene.add(light);

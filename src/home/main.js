@@ -268,7 +268,9 @@ async function boot() {
     return;
   }
   const revealGallery = () => {
-    if (gallery) showCameraStatus(gallery.cameraView);
+    if (!gallery) return;
+    gallery.revealRoom();
+    showCameraStatus(gallery.cameraView);
   };
   const guideOpen = showFirstVisitGuide({
     page: 'gallery',

@@ -27,7 +27,7 @@ vec3 railColor(float u) {
 const paneFragment = /* glsl */`
 ${railPalette}
 uniform sampler2D uRoughness, uPebbles;
-uniform float uFront, uSeams, uPanelGap, uFrontOpacity, uRearOpacity, uReflection, uRoughnessBias;
+uniform float uFront, uSeams, uPanelGap, uFrontOpacity, uRearOpacity, uReflection, uRoughnessBias, uRoomGlow;
 uniform float uTextureScale, uStains, uSmudges, uGrain, uSmudgeSoftness, uPebbleScale, uTextureDepth;
 uniform float uWireStrength, uWirePitch;
 uniform vec3 uTint;
@@ -105,22 +105,22 @@ void main() {
     throughGlass += (texture2D(uSceneColor, refracted - blur).rgb + texture2D(uSceneColor, refracted + blur).rgb) * 0.17;
     vec3 transmitted = throughGlass * (1.0 - clamp(absorption + wire * 0.14, 0.0, 0.82));
     transmitted += uTint * (absorption * 0.33 + wire * 0.06);
-    gl_FragColor = vec4(transmitted + reflection, 1.0);
+    gl_FragColor = vec4(transmitted + reflection * uRoomGlow, 1.0);
   #else
     float alpha = clamp(absorption + wire * 0.18 + bevel * 0.20 + max(reflection.r, max(reflection.g, reflection.b)), 0.0, 0.78);
-    gl_FragColor = vec4(uTint * 0.38 + reflection / max(alpha, 0.01), alpha);
+    gl_FragColor = vec4(uTint * 0.38 + reflection * uRoomGlow / max(alpha, 0.01), alpha);
   #endif
 }`;
 
 const railFragment = /* glsl */`
 ${railPalette}
-uniform float uRailStrength, uRailWidth, uBeamWidth;
+uniform float uRailStrength, uRailWidth, uBeamWidth, uRoomGlow;
 varying vec2 vUv;
 void main() {
   float width = uBeamWidth * uRailWidth;
   float beam = 1.0 - smoothstep(width * 0.13, width, vUv.y);
-  if (beam < 0.002 || uRailStrength < 0.001) discard;
-  gl_FragColor = vec4(railColor(vUv.x) * uRailStrength, beam * 0.78);
+  if (beam < 0.002 || uRailStrength * uRoomGlow < 0.001) discard;
+  gl_FragColor = vec4(railColor(vUv.x) * uRailStrength, beam * 0.78 * uRoomGlow);
 }`;
 
 function makePebbles() {
@@ -212,11 +212,11 @@ export class PaneTransmission extends Pass {
 }
 
 export class PaneSurface {
-  constructor(roughness, layout, lighting, span) {
+  constructor(roughness, layout, lighting, span, roomGlow) {
     this.span = span;
     this.uniforms = {
       uRoughness: { value: roughness }, uPebbles: { value: makePebbles() },
-      uPalette: lighting.palette, uPaletteCount: lighting.count,
+      uPalette: lighting.palette, uPaletteCount: lighting.count, uRoomGlow: roomGlow,
       uStopAngles: { value: layout.angles }, uRailStart: { value: 0 }, uArcSpan: { value: span },
       uRailStrength: { value: 0.5 }, uRailWidth: { value: 0.15 }, uSeams: { value: 0 }, uPanelGap: { value: 0.036 },
       uFrontOpacity: { value: 0.014 }, uRearOpacity: { value: 0.055 },

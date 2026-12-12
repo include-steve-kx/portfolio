@@ -32,6 +32,7 @@ vec3 hazeInscatter(vec3 ro, vec3 rd, float L) {
 `;
 
 let installed = false;
+const steadyHaze = { value: 1 };
 /** Replace three's fog chunks (call before the first render). Scene must use THREE.FogExp2. */
 export function installHaze() {
   if (installed) return;
@@ -56,6 +57,7 @@ export function installHaze() {
 #endif`;
   C.fog_pars_fragment = `#ifdef USE_FOG
   uniform vec3 fogColor;
+  uniform float uHazeGain;
   varying float vFogDepth;
   varying vec3 vHazeWorld;
   #ifdef FOG_EXP2
@@ -75,14 +77,18 @@ export function installHaze() {
     #else
       float hzT = 1.0 - smoothstep( fogNear, fogFar, vFogDepth );
     #endif
-    gl_FragColor.rgb = gl_FragColor.rgb * hzT + fogColor * ( 1.0 - hzT ) + hazeInscatter( cameraPosition, hzD / max( hzL, 1e-4 ), hzL );
+    gl_FragColor.rgb = gl_FragColor.rgb * hzT + fogColor * ( 1.0 - hzT ) + uHazeGain * hazeInscatter( cameraPosition, hzD / max( hzL, 1e-4 ), hzL );
   }
 #endif`;
 }
 
 /** Give a built-in material the shared haze uniforms (without this the haze term is just zero). */
-export function hazeMaterial(m) {
+export function hazeMaterial(m, gain = steadyHaze) {
   const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, HAZE); prev?.call(m, sh, r); };
+  m.onBeforeCompile = (sh, r) => {
+    Object.assign(sh.uniforms, HAZE);
+    sh.uniforms.uHazeGain = gain;
+    prev?.call(m, sh, r);
+  };
   return m;
 }

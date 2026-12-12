@@ -214,7 +214,7 @@ class GallerySlot {
 }
 
 export class Gallery {
-  constructor(floorRoughness, lighting, camera) {
+  constructor(floorRoughness, lighting, camera, roomGlow) {
     this.scene = new THREE.Scene();
     this.scene.name = 'Exhibits';
     this.screenPixels = loadScreenPixels(() => this.refreshScreens());
@@ -235,7 +235,7 @@ export class Gallery {
       const width = Math.min(this.artworkSize.y * aspect, this.artworkSize.x);
       return Math.atan2(width * 0.55, this.radius - this.artworkSize.y * 0.13);
     });
-    this.panes = new PaneSurface(floorRoughness, this.layout, lighting, halfSpan);
+    this.panes = new PaneSurface(floorRoughness, this.layout, lighting, halfSpan, roomGlow);
     this.surface = this.panes.uniforms;
     this.transmission = new PaneTransmission(this.panes.pane(frontRadius, centreZ, bottom, top, true), camera);
     this.scene.add(

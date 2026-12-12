@@ -101,6 +101,7 @@ function lowFrequencyRoughness(W = 24, size = 256, seed = 7) {
 }
 
 const KEEP = new Set(['Floor', 'Laptop_Screen', 'Desk_Screen', 'Blink_LEDs']);    // meshes the app talks to; the rest is merged
+const equipmentLights = new Set(['WEB_led_blue', 'WEB_console_screen', 'WEB_LaptopScreen']);
 
 function signature(m) {
   return [m.type, m.color?.getHexString(), m.roughness?.toFixed(2), m.metalness?.toFixed(2), m.emissive?.getHexString(),
@@ -114,7 +115,7 @@ function cheapen(m) {
     emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, side: m.side });
 }
 
-export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
+export async function loadVenue(url, renderer, roomLighting, { roomWidth = 48 } = {}) {
   const gltf = await new GLTFLoader().loadAsync(url);
   const root = gltf.scene;
   root.updateMatrixWorld(true);
@@ -138,8 +139,12 @@ export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
       floorSrc = m;
       m.roughnessMap = null; m.roughness = 0.85; m.metalness = 0;
     }
-    const key = signature(m);
-    if (!canon.has(key)) canon.set(key, hazeMaterial(cheapen(m)));
+    const steady = equipmentLights.has(m.name);
+    const key = `${steady}|${signature(m)}`;
+    if (!canon.has(key)) {
+      const material = cheapen(m);
+      canon.set(key, steady ? hazeMaterial(material) : roomLighting.shade(material));
+    }
     o.material = canon.get(key);
   }
 
@@ -158,7 +163,7 @@ export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
       const s = key === 'lambert' ? new THREE.MeshLambertMaterial({ vertexColors: true })
         : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: +key.split('|')[1], metalness: +key.split('|')[2], envMapIntensity: 0 });
       s.name = 'shared:' + key;
-      shared.set(key, hazeMaterial(s));
+      shared.set(key, roomLighting.shade(s));
     }
     return shared.get(key);
   };

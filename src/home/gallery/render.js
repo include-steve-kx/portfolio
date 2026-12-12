@@ -14,6 +14,7 @@ import { MonitorView } from './Monitor.js';
 import { ParallaxInput } from './Parallax.js';
 import { ProjectLighting } from './ProjectLighting.js';
 import { createProjectMappings } from './ProjectMapping.js';
+import { createRoomLighting } from './RoomLighting.js';
 import { loadVenue } from './Venue.js';
 import { bindGalleryPointer } from './pointer.js';
 import { createProjectExhibit, createProjectPoster, loadProjectPosters } from '../project-media.js';
@@ -40,7 +41,9 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.info.autoReset = false;
-  const venueReady = loadVenue(venueUrl, renderer);
+  const roomLighting = createRoomLighting();
+  const { uRoomReveal, uRoomGlow, uRoomPointLevels } = roomLighting.uniforms;
+  const venueReady = loadVenue(venueUrl, renderer, roomLighting);
   const postersReady = loadProjectPosters().catch(error => {
     console.warn('The gallery poster sheet could not load.', error);
     return null;
@@ -98,7 +101,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   };
 
   const lighting = new ProjectLighting(scene);
-  const gallery = new Gallery(floor.tRough.value, lighting, camera);
+  const gallery = new Gallery(floor.tRough.value, lighting, camera, uRoomGlow);
   scene.add(gallery.scene);
   composer.insertPass(gallery.transmission, 1);
 
@@ -267,6 +270,9 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
       pointer.refresh();
       lighting.update(carousel.list, carousel.pos, dt);
       lighting.placeFixtures(gallery.presented);
+      // The meter would otherwise brighten the exhibits and LEDs to compensate
+      // for the intentionally darker room.
+      autoExposure.hold = roomLighting.update(dt, carousel.motion);
       roomFill.color.setHex(0xaab9db).lerp(lighting.color, lighting.tint);
       roomBounce.color.setHex(0x8fb4ff).lerp(lighting.color, Math.min(1, lighting.tint * 1.25));
       roomFill.intensity = 1.7 * lighting.gain;
@@ -293,8 +299,11 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
           project: carousel.current.id, kind: layer?.kind || 'loading', piece: layer?.state?.(), monitorDraws,
           monitorPresent: Boolean(venue.laptopScreen), position: carousel.pos, frameMs: average,
           roomColor: '#' + lighting.color.getHexString(),
-          projectLights: lighting.fixtures.map(({ slot, light }) => ({
-            project: slot?.entry.id, intensity: Math.round(light.intensity * 10) / 10, color: '#' + light.color.getHexString(),
+          roomLightLevel: uRoomGlow.value,
+          projectLights: lighting.fixtures.map(({ slot, light }, index) => ({
+            project: slot?.entry.id,
+            intensity: Math.round(light.intensity * uRoomReveal.value * uRoomPointLevels.value[index] * 10) / 10,
+            color: '#' + light.color.getHexString(),
           })),
           fps: Math.round(1000 / average), drawCalls: renderer.info.render.calls,
           blackKey: layer?.blackKey?.value.x, camera: view.preset, pixelRatio: renderer.getPixelRatio(),
@@ -314,6 +323,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   doc.addEventListener('visibilitychange', visibilityChanged, listenerOptions);
   doc.defaultView.addEventListener('pageshow', event => {
     if (!event.persisted || dead) return;
+    roomLighting.rewind();
     if (doc.hidden) return;
     cancelAnimationFrame(raf);
     reflector.forceUpdate = true;
@@ -322,11 +332,12 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   }, listenerOptions);
   visibilityChanged();
   carousel.setList(list, selected);
-  if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls, parallax };
+  if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, roomLighting, monitor, gallery, controls, parallax };
   return {
     get cameraView() { return view.preset; },
     selectCamera: cameraViews.select,
     cycleCamera: cameraViews.cycle,
+    revealRoom: roomLighting.reveal,
     setProjects(entries, selected) {
       gestures.cancel();
       carousel.setList(entries, selected);
