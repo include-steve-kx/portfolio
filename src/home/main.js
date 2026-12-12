@@ -2,6 +2,7 @@ import { assetUrl, siteBase } from '../site/paths.js';
 import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
 import { categoryNames } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
+import { createProjectPagePrefetcher } from './project-page-prefetch.js';
 
 const portfolioBase = siteBase();
 const el = id => document.getElementById(id);
@@ -19,8 +20,10 @@ const first = galleryProjects.find(project => project.id === openingProject);
 const categories = Object.keys(categoryNames).filter(category => galleryProjects.some(project => project.category === category));
 const filterButtons = new Map();
 const galleryUrl = createPortfolioUrlWriter();
+const prefetchProjectPages = createProjectPagePrefetcher();
 let activeCategories = new Set();
 let list = galleryProjects;
+let nearbyProjects = [];
 let current;
 let gallery;
 let motion = true;
@@ -71,6 +74,12 @@ function galleryProjectUrl(project) {
   return url;
 }
 
+function prefetchNearbyProjects() {
+  if (home.dataset.state !== 'ready') return;
+  prefetchProjectPages(() => nearbyProjects.map(project =>
+    projectDestination(project.href, portfolioBase, galleryProjectUrl(project))));
+}
+
 function writeUrl(url) {
   galleryUrl.write(url);
   if (debug) {
@@ -86,7 +95,8 @@ function layerStatus(layer, error) {
   status.textContent = error ? 'Preview unavailable. The project link is available.' : layer ? '' : 'Loading the exhibit…';
 }
 
-function showProject(project, slot) {
+function showProject(project, slot, visible = []) {
+  nearbyProjects = visible;
   if (project !== current) {
     current = project;
     home.dataset.project = project.id;
@@ -102,6 +112,7 @@ function showProject(project, slot) {
   }
   position.textContent = `${list.indexOf(project) + 1}/${list.length}`;
   setLink(projectLink, project, writeUrl(galleryProjectUrl(project)));
+  prefetchNearbyProjects();
   if (home.dataset.state !== 'fallback') layerStatus(slot?.layer, slot?.error);
 }
 
@@ -109,6 +120,7 @@ function showFallback(error) {
   console.warn('The gallery is unavailable.', error);
   gallery = null;
   home.dataset.state = 'fallback';
+  prefetchProjectPages(() => []);
   venue.replaceChildren();
   status.classList.remove('visually-hidden');
   status.textContent = 'The gallery couldn’t start on this browser. You can open any project below.';
@@ -170,6 +182,7 @@ tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
 projectLink.addEventListener('click', galleryUrl.flush);
 addEventListener('hashchange', useRoute);
+document.addEventListener('visibilitychange', prefetchNearbyProjects);
 
 for (const category of ['all', ...categories]) {
   const button = document.createElement('button');
@@ -217,6 +230,7 @@ async function boot() {
     });
     home.dataset.state = 'ready';
     tiltButton.hidden = !gallery.needsTiltAction();
+    prefetchNearbyProjects();
   } catch (error) {
     showFallback(error);
   }

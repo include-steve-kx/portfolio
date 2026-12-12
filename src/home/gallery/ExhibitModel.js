@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { disposeModelResources } from './dispose-model.js';
 
 /** One native model and its animation, shared by the gallery and the desk monitor. */
 export class ExhibitModel {
@@ -79,18 +80,7 @@ export class ExhibitModel {
 
   dispose() {
     this.mixer?.stopAllAction();
-    const geometries = new Set(), materials = new Set(), textures = new Set();
-    this.object.traverse(mesh => {
-      if (mesh.geometry) geometries.add(mesh.geometry);
-      if (mesh.material) for (const material of [].concat(mesh.material)) materials.add(material);
-      if (mesh.isInstancedMesh) mesh.dispose();
-    });
-    for (const material of materials) {
-      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
-      for (const uniform of Object.values(material.uniforms || {})) if (uniform.value?.isTexture) textures.add(uniform.value);
-      material.dispose();
-    }
-    for (const texture of textures) texture.dispose();
-    for (const geometry of geometries) geometry.dispose();
+    this.mixer?.uncacheRoot(this.object);
+    disposeModelResources(this.object);
   }
 }

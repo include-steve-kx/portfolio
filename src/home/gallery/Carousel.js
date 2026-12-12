@@ -156,7 +156,11 @@ export class Carousel {
       slot.playRequest = null;
     }
     if (video) {
-      if (slot.pendingVideo) video.preload = play ? 'auto' : 'metadata';
+      if (slot.pendingVideo) {
+        // A video with no poster still needs its first frame when previews are paused.
+        const needsStill = !this.suspended && !slot.recording && this.visible.has(slot);
+        video.preload = play || needsStill ? 'auto' : 'metadata';
+      }
       if (play && video.paused && !slot.playRequest && (retry || slot.blockedVideo !== video)) {
         const request = slot.playRequest = { video };
         const finish = error => {
@@ -174,10 +178,7 @@ export class Carousel {
 
   _loadRecording(slot, layer, preload) {
     const controller = slot.recording = new AbortController();
-    layer.activateRecording(controller.signal, video => {
-      slot.pendingVideo = video;
-      this._syncVideo(slot);
-    }, preload).then(() => {
+    layer.activateRecording(controller.signal, video => this._setPendingVideo(slot, video), preload).then(() => {
       if (slot.dead) return;
       slot.frame.applyMediaView();
       this._syncVideo(slot);
@@ -187,13 +188,24 @@ export class Carousel {
       layer.loadRecording = null;
       console.warn(`${slot.entry.title}: showing the poster after a recording error.`, error);
     }).finally(() => {
-      if (slot.playRequest?.video === slot.pendingVideo && slot.pendingVideo !== layer.video) slot.playRequest = null;
-      if (slot.blockedVideo === slot.pendingVideo && slot.pendingVideo !== layer.video) slot.blockedVideo = null;
-      slot.pendingVideo = null;
+      this._clearPendingVideo(slot);
       slot.recording = null;
       if (controller.signal.aborted && !slot.dead) this._syncVideo(slot);
       this._reportPlayback();
     });
+  }
+
+  _setPendingVideo(slot, video) {
+    slot.pendingVideo = video;
+    this._syncVideo(slot);
+  }
+
+  _clearPendingVideo(slot) {
+    const video = slot.pendingVideo;
+    slot.pendingVideo = null;
+    if (!video || video === slot.layer?.video) return;
+    if (slot.playRequest?.video === video) slot.playRequest = null;
+    if (slot.blockedVideo === video) slot.blockedVideo = null;
   }
 
   /** Keep pos small (the mapping repeats every n projects, so this changes nothing on the display). */
@@ -214,14 +226,22 @@ export class Carousel {
     if (poster) s.layer = s.frame.add(poster);
     // A recording promotes its poster in place when the first frame is ready.
     if (poster?.loadRecording) return s;
-    this.create(entry, s.abort.signal, poster).then((layer) => {
+    let initialVideo;
+    this.create(entry, s.abort.signal, poster, video => {
+      initialVideo = video;
+      this._setPendingVideo(s, video);
+    }).then((layer) => {
       if (s.dead) { layer.dispose?.(); return; }
       s.layer = s.frame.add(layer);
       this._syncVideo(s);
       this.onLoad(entry, s);
     }).catch((e) => {
+      if (s.dead) return;
       s.error = e;
-      if (!s.dead) this.onError(entry, e);
+      this.onError(entry, e);
+    }).finally(() => {
+      if (initialVideo && s.pendingVideo === initialVideo) this._clearPendingVideo(s);
+      this._reportPlayback();
     });
     return s;
   }
@@ -247,7 +267,8 @@ export class Carousel {
       this._syncVideo(s);
     }
     this._warmNext();
-    this.onCurrent(this.entryAt(base), this.slots.get(this.entryAt(base)));
+    const current = this.entryAt(base);
+    this.onCurrent(current, this.slots.get(current), [...this.visible].map(slot => slot.entry));
     this._reportPlayback();
   }
 
@@ -285,11 +306,12 @@ export class Carousel {
     if (Math.round(this.pos) !== this.base) this._recentre();
     else this._warmNext();
     let changed = this.pos !== this._lastPos;
+    const current = this.current;
     for (const slot of this.visible) {
       const layer = slot.layer;
       if (!layer) continue;
       layer.motion = this.motion;
-      layer.advance?.(dt * (layer.opts?.animSpeed ?? 1), { centered: slot.entry === this.current, motion: this.motion });
+      layer.advance?.(dt * (layer.opts?.animSpeed ?? 1), { centered: slot.entry === current, motion: this.motion });
       slot.frame.update(dt);
       changed ||= slot.frame.updated;
     }
@@ -307,5 +329,7 @@ export class Carousel {
 
   dispose() {
     for (const s of [...this.slots.values()]) this._dispose(s);
+    this.visible.clear();
+    this._reportPlayback();
   }
 }

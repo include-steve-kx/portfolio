@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { assetUrl } from '../../site/paths.js';
 import { AutoExposure } from './AutoExposure.js';
 import { Carousel } from './Carousel.js';
 import { ScrollGestures } from './Gestures.js';
@@ -16,8 +17,9 @@ import { loadVenue } from './Venue.js';
 import { bindGalleryPointer } from './pointer.js';
 import { createProjectExhibit, createProjectPoster, loadProjectPosters } from '../project-media.js';
 
-const venueUrl = import.meta.env.BASE_URL + 'gallery/venue.glb';
+const venueUrl = assetUrl('gallery/venue.glb');
 const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
+
 const start = new THREE.Vector3(0.28, 7.808, 22.931);
 const pitch = THREE.MathUtils.degToRad(-8);
 const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch), 0.968);
@@ -43,17 +45,20 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.info.autoReset = false;
-  let venue, posters;
+  const venueReady = loadVenue(venueUrl, renderer);
+  const postersReady = loadProjectPosters().catch(error => {
+    console.warn('The gallery poster sheet could not load.', error);
+    return null;
+  });
+  let venue, posters, settingsModule;
   try {
-    [venue, posters] = await Promise.all([
-      loadVenue(venueUrl, renderer),
-      loadProjectPosters().catch(error => {
-        console.warn('The gallery poster sheet could not load.', error);
-        return null;
-      }),
+    [venue, posters, settingsModule] = await Promise.all([
+      venueReady, postersReady, settingsMount ? import('./GallerySettings.js') : null,
     ]);
     if (posters) renderer.initTexture(posters);
   } catch (error) {
+    void venueReady.then(loaded => loaded.dispose(), () => {});
+    void postersReady.then(loaded => loaded?.dispose());
     renderer.dispose();
     throw error;
   }
@@ -69,7 +74,6 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const rig = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
   const parallax = new ParallaxInput({ onGyroscopeState });
   const canTilt = parallax.supported && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
-  const settingsModule = settingsMount ? await import('./GallerySettings.js') : null;
   const view = { preset: 'Start', mode: 'parallax', parallax: 2.32, fitPortrait: true };
   const cameraTarget = aim.clone();
   const cameraPresets = { Start: null, ...venue.cameras };
@@ -118,13 +122,14 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   scene.add(venue.root, roomFill, roomBounce);
   const monitorWidth = compact ? 512 : 768;
   const monitor = new MonitorView(monitorWidth, Math.round(monitorWidth / 4.5918367347));
+  const monitorStrip = () => gallery.stripParts();
   if (venue.laptopScreen) venue.laptopScreen.material = hazeMaterial(monitor.screenMaterial(1.4));
   const { list, selected, motion } = getSelection();
   const localFiles = new Map();
   const mappings = createProjectMappings();
-  const carousel = new Carousel(list, (entry, signal, poster) => {
+  const carousel = new Carousel(list, (entry, signal, poster, onVideo) => {
     const file = localFiles.get(entry);
-    return file ? settingsModule.createFileExhibit(file, signal) : createProjectExhibit(entry, signal, poster);
+    return file ? settingsModule.createFileExhibit(file, signal, onVideo) : createProjectExhibit(entry, signal, poster, onVideo);
   }, {
     createSlotFrame: entry => gallery.createSlot(mappings.forExhibit(entry.id, localFiles.get(entry))),
     createPoster: entry => localFiles.has(entry) ? null : createProjectPoster(entry, posters),
@@ -132,9 +137,12 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     keep: compact ? 2 : 3, motion,
   });
   if (canTilt && !parallax.requiresPermission) void parallax.enableGyroscope();
-  const gestures = new ScrollGestures(renderer.domElement, carousel, { wheelTarget: mount.ownerDocument });
+  const doc = mount.ownerDocument;
+  const listeners = new AbortController();
+  const listenerOptions = { signal: listeners.signal };
+  const gestures = new ScrollGestures(renderer.domElement, carousel, { wheelTarget: doc });
   const pointer = bindGalleryPointer(renderer.domElement, camera, gallery, carousel, onOpenProject);
-  renderer.domElement.addEventListener('pointerup', () => carousel.retryPlayback());
+  renderer.domElement.addEventListener('pointerup', () => carousel.retryPlayback(), listenerOptions);
 
   const drawingSize = new THREE.Vector2();
   function resize() {
@@ -229,7 +237,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     dead = true;
     cancelAnimationFrame(raf);
     resizeObserver.disconnect();
-    document.removeEventListener('visibilitychange', visibilityChanged);
+    listeners.abort();
     gestures.dispose();
     carousel.dispose();
     posters?.dispose();
@@ -239,8 +247,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     parallax.dispose();
     lighting.dispose();
     monitor.target.dispose();
-    floor.tRough.value.dispose();
-    reflector.dispose();
+    venue.dispose();
     autoExposure.dispose();
     bloom.dispose();
     outputPass.dispose();
@@ -252,11 +259,11 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   }
 
   function visibilityChanged() {
-    carousel.setMotion(carousel.motion, document.hidden);
+    carousel.setMotion(carousel.motion, doc.hidden);
     parallax.resetGyroscope();
     cancelAnimationFrame(raf);
     lastTime = 0;
-    if (!dead && !document.hidden) raf = requestAnimationFrame(loop);
+    if (!dead && !doc.hidden) raf = requestAnimationFrame(loop);
   }
 
   function tuneResolution(dt) {
@@ -276,7 +283,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   }
 
   function loop(ts) {
-    const elapsed = lastTime ? (ts - lastTime) / 1000 : 1 / 60;
+    const elapsed = lastTime ? Math.max(0, (ts - lastTime) / 1000) : 1 / 60;
     const dt = Math.min(elapsed, 0.05);
     lastTime = frameTime = ts;
     try {
@@ -295,7 +302,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
       for (const column of HAZE.uHazeCol.value) column.set(lighting.color.r * glow, lighting.color.g * glow, lighting.color.b * glow);
       controls?.background.update(carousel.motion ? dt : 0);
       if (venue.laptopScreen && monitor.update(
-        renderer, changed || gallery.layout.changed, gallery.stripParts(), ts, reflectionDue(),
+        renderer, changed || gallery.layout.changed, monitorStrip, ts, reflectionDue(),
       )) monitorDraws++;
       if (venue.blinkTime && carousel.motion) venue.blinkTime.value += dt;
       floor.uFogDensity.value = scene.fog.density;
@@ -329,11 +336,20 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     raf = requestAnimationFrame(loop);
   }
 
-  renderer.domElement.addEventListener('webglcontextlost', () => stop(new Error('The gallery lost its graphics connection.')), { once: true });
-  document.addEventListener('visibilitychange', visibilityChanged);
+  renderer.domElement.addEventListener('webglcontextlost', () => stop(new Error('The gallery lost its graphics connection.')),
+    { ...listenerOptions, once: true });
+  doc.addEventListener('visibilitychange', visibilityChanged, listenerOptions);
+  doc.defaultView.addEventListener('pageshow', event => {
+    if (!event.persisted || dead) return;
+    if (doc.hidden) return;
+    cancelAnimationFrame(raf);
+    reflector.forceUpdate = true;
+    lastTime = 0;
+    loop(performance.now());
+  }, listenerOptions);
+  visibilityChanged();
   carousel.setList(list, selected);
   if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls, parallax };
-  visibilityChanged();
   return {
     setProjects(entries, selected) {
       gestures.cancel();

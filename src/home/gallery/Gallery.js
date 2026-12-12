@@ -217,7 +217,7 @@ export class Gallery {
   constructor(floorRoughness, lighting, camera) {
     this.scene = new THREE.Scene();
     this.scene.name = 'Exhibits';
-    this.screenPixels = loadScreenPixels(import.meta.env.BASE_URL, () => this.refreshScreens());
+    this.screenPixels = loadScreenPixels(() => this.refreshScreens());
     this.enclosure = galleryEnclosure;
     this.size = new THREE.Vector3(19.35, 7.938, 7.35);
     const { centreY, centreZ, radius, rearRadius, frontRadius, halfSpan, bottom, top } = this.enclosure;

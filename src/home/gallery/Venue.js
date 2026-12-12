@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { disposeModelResources } from './dispose-model.js';
 import { fitGalleryRig } from './GalleryEnclosure.js';
 import { hazeMaterial } from './Haze.js';
 
@@ -228,7 +229,16 @@ export async function loadVenue(url, renderer, { roomWidth = 48 } = {}) {
 
   const stats = { draws: merged.children.length + kept.length, materials: new Set(merged.children.map((m) => m.material)).size + kept.length,
     sourcePrimitives: meshes.length, sourceMaterials: canon.size };
-  return { root: scene, cameras, floor, laptopScreen, blinkTime, reflector, stats, floorSrc };
+  return { root: scene, cameras, floor, laptopScreen, blinkTime, reflector, stats, floorSrc,
+    dispose() {
+      scene.removeFromParent();
+      reflector.removeFromParent();
+      reflector.geometry.dispose();
+      reflector.material.uniforms.tRough.value.dispose();
+      reflector.dispose();
+      disposeModelResources(scene);
+    },
+  };
 }
 
 /**

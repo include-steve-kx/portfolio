@@ -13,7 +13,7 @@ export function fileKind(file) {
   return '';
 }
 
-export async function createFileExhibit(file, signal) {
+export async function createFileExhibit(file, signal, onVideo) {
   const kind = fileKind(file);
   signal.throwIfAborted();
   if (kind === 'model') {
@@ -30,7 +30,7 @@ export async function createFileExhibit(file, signal) {
 
   const url = URL.createObjectURL(file);
   try {
-    const texture = kind === 'video' ? await openVideo(url, signal) : await new THREE.TextureLoader().loadAsync(url);
+    const texture = kind === 'video' ? await openVideo(url, signal, onVideo, 'metadata') : await new THREE.TextureLoader().loadAsync(url);
     const layer = new ExhibitMedia(texture);
     texture.addEventListener('dispose', () => URL.revokeObjectURL(url), { once: true });
     return layer;

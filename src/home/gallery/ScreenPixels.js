@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { assetUrl } from '../../site/paths.js';
 
 /** RGB cell texture used by the original homepage's background reel. */
-export function loadScreenPixels(base, onReady) {
+export function loadScreenPixels(onReady) {
   const ready = { value: false };
-  const texture = new THREE.TextureLoader().load(base + 'imgs/rgb.jpg', () => {
+  const texture = new THREE.TextureLoader().load(assetUrl('imgs/rgb.jpg'), () => {
     ready.value = true;
     onReady();
   });

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { assetUrl } from '../site/paths.js';
+import { configureInlineLoop } from '../site/project-video.js';
 import { ExhibitMedia } from './gallery/ExhibitMedia.js';
 import posterFrames from './gallery/poster-frames.json';
 import postersUrl from './gallery/posters.webp';
 
-const base = import.meta.env.BASE_URL;
 const liveFactories = {
-  dora: async signal => (await import('./pieces/dora.js')).createDora(base, signal),
+  dora: async signal => (await import('./pieces/dora.js')).createDora(signal),
   clothSimulation: async () => (await import('./pieces/cloth.js')).createCloth(),
   comicBook: async () => (await import('./pieces/comic.js')).createComic(),
   reer: async () => (await import('./pieces/reer.js')).createReer(),
@@ -21,7 +22,7 @@ function exhibitOptions(entry) {
   const path = galleryRecordings[entry.id] ?? entry.video;
   return {
     keyThreshold: keyedRecordings.has(entry.id) ? 0.029 : 0,
-    loadRecording: !entry.interactive && path ? (signal, onVideo, preload) => openVideo(base + path, signal, onVideo, preload) : null,
+    loadRecording: !entry.interactive && path ? (signal, onVideo, preload) => openVideo(assetUrl(path), signal, onVideo, preload) : null,
   };
 }
 
@@ -56,9 +57,8 @@ export function openVideo(url, signal, onVideo, preload = 'auto') {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const video = document.createElement('video');
-    video.muted = video.defaultMuted = true;
-    video.playsInline = video.loop = true;
-    video.preload = preload;
+    configureInlineLoop(video, preload);
+    video.crossOrigin = 'anonymous';
 
     function clean() {
       signal.removeEventListener('abort', abort);
@@ -87,13 +87,17 @@ export function openVideo(url, signal, onVideo, preload = 'auto') {
     video.addEventListener('loadeddata', ready);
     video.addEventListener('playing', ready);
     video.addEventListener('error', error, { once: true });
-    video.src = url;
-    // Safari can wait for playback before decoding the first frame.
-    onVideo?.(video);
+    try {
+      video.src = url;
+      // Safari can wait for playback before decoding the first frame.
+      onVideo?.(video);
+    } catch (error) {
+      fail(error);
+    }
   });
 }
 
-export async function createProjectExhibit(entry, signal, poster) {
+export async function createProjectExhibit(entry, signal, poster, onVideo) {
   signal.throwIfAborted();
   if (entry.interactive) {
     try {
@@ -106,11 +110,11 @@ export async function createProjectExhibit(entry, signal, poster) {
   }
   const { keyThreshold, loadRecording } = exhibitOptions(entry);
   try {
-    const poster = await new THREE.TextureLoader().loadAsync(base + (entry.image || `lab-previews/${entry.id}.jpg`));
+    const poster = await new THREE.TextureLoader().loadAsync(assetUrl(entry.image || `lab-previews/${entry.id}.jpg`));
     return new ExhibitMedia(poster, { keyThreshold, loadRecording });
   } catch (error) {
     if (!loadRecording) throw error;
     signal.throwIfAborted();
-    return new ExhibitMedia(await loadRecording(signal), { keyThreshold });
+    return new ExhibitMedia(await loadRecording(signal, onVideo, 'metadata'), { keyThreshold });
   }
 }

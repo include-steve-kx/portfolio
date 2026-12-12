@@ -25,13 +25,7 @@ export class ExhibitMedia {
     this.video = texture.isVideoTexture ? texture.image : null;
     this.kind = this.video ? 'video' : 'image';
     this.dirty = true;
-    if (this.video?.requestVideoFrameCallback) {
-      const decoded = () => {
-        this.dirty = true;
-        this.callback = this.video.requestVideoFrameCallback(decoded);
-      };
-      this.callback = this.video.requestVideoFrameCallback(decoded);
-    }
+    this.videoVersion = texture.version;
   }
 
   async activateRecording(signal, onVideo, preload) {
@@ -44,13 +38,16 @@ export class ExhibitMedia {
     this.loadRecording = null;
   }
 
-  needsUpdate() { return this.dirty || Boolean(this.video && !this.callback && !this.video.paused); }
+  needsUpdate() {
+    if (!this.video) return this.dirty;
+    if (!this.video.requestVideoFrameCallback) return this.dirty || !this.video.paused;
+    // VideoTexture already tracks decoded frames. The monitor can reuse its revision.
+    const changed = this.videoVersion !== this.texture.version;
+    this.videoVersion = this.texture.version;
+    return this.dirty || changed;
+  }
 
   dispose() {
-    if (this.callback) {
-      this.video.cancelVideoFrameCallback(this.callback);
-      this.callback = null;
-    }
     if (!this.region) disposeTexture(this.texture);
   }
 }

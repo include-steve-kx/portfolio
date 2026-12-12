@@ -239,6 +239,56 @@ test('Safari can start a recording before the first frame and retry when playbac
   }
 });
 
+test('a video without a poster can start before its first frame', async () => {
+  const entry = { id: 'recording' };
+  const texture = makeRecording();
+  const video = texture.image;
+  let firstFrame;
+  video.play = () => {
+    video.paused = false;
+    video.plays++;
+    firstFrame();
+    return Promise.resolve();
+  };
+  const carousel = new Carousel([entry], async (_entry, _signal, _poster, onVideo) => {
+    await new Promise(resolve => {
+      firstFrame = resolve;
+      onVideo(video);
+    });
+    return new ExhibitMedia(texture);
+  }, {
+    createSlotFrame: () => ({
+      add(layer) { this.layer = layer; return layer; },
+      dispose() { this.layer?.dispose(); },
+    }),
+  });
+  try {
+    carousel.setList([entry], entry);
+    await nextTask();
+    assert.equal(carousel.currentSlot.layer.kind, 'video');
+    assert.equal(carousel.currentSlot.pendingVideo, null);
+    assert.equal(video.plays, 1);
+  } finally {
+    carousel.dispose();
+  }
+});
+
+test('monitor redraws follow the texture revision without a second video frame listener', () => {
+  const texture = makeRecording();
+  texture.image.requestVideoFrameCallback = () => assert.fail('VideoTexture already listens for frames');
+  const media = new ExhibitMedia(texture);
+  try {
+    assert.equal(media.needsUpdate(), true);
+    media.dirty = false;
+    assert.equal(media.needsUpdate(), false);
+    texture.needsUpdate = true;
+    assert.equal(media.needsUpdate(), true);
+    assert.equal(media.needsUpdate(), false);
+  } finally {
+    media.dispose();
+  }
+});
+
 test('all visible recordings play and offscreen requests cancel', async () => {
   const entries = ['First', 'Second', 'Third', 'Fourth', 'Fifth'].map(title => ({ title }));
   const requests = new Map();

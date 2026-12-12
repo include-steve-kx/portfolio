@@ -13,7 +13,7 @@ export class MonitorView {
     this.pending = true;
   }
 
-  update(renderer, changed, strip, time, reflectionDue) {
+  update(renderer, changed, getStrip, time, reflectionDue) {
     this.pending ||= changed;
     const age = time - this.lastDraw;
     // Give the reflection and monitor separate frames when there is room to do so.
@@ -29,7 +29,7 @@ export class MonitorView {
     renderer.setClearColor(0x000000, 1);
     renderer.clear(true, true, false);
     renderer.autoClear = false;
-    for (const p of strip) {
+    for (const p of getStrip()) {
       const x0 = Math.round(p.x0 * W), x1 = Math.round(p.x1 * W);
       const s0 = Math.max(0, x0), s1 = Math.min(W, x1);
       if (s1 <= s0) continue;
