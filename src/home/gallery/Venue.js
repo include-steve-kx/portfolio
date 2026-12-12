@@ -102,6 +102,10 @@ function lowFrequencyRoughness(W = 24, size = 256, seed = 7) {
 
 const KEEP = new Set(['Floor', 'Laptop_Screen', 'Desk_Screen', 'Blink_LEDs']);    // meshes the app talks to; the rest is merged
 const equipmentLights = new Set(['WEB_led_blue', 'WEB_console_screen', 'WEB_LaptopScreen']);
+const shadowExcludedNodes = [
+  'Floor', 'Floor_Tape', 'Ceiling', 'Wall_Back', 'Wall_Front', 'Wall_Left', 'Wall_Right',
+  'Blink_LEDs', 'Laptop_Screen', 'Desk_Screen',
+];
 
 function signature(m) {
   return [m.type, m.color?.getHexString(), m.roughness?.toFixed(2), m.metalness?.toFixed(2), m.emissive?.getHexString(),
@@ -127,6 +131,16 @@ export async function loadVenue(url, renderer, roomLighting, { roomWidth = 48 } 
     if (o.isMesh) meshes.push(o);
   });
 
+  const nonCasters = new Set();
+  for (const name of shadowExcludedNodes) {
+    root.getObjectByName(name)?.traverse(object => nonCasters.add(object));
+  }
+  for (const name of ['Floor', 'Floor_Tape', 'Desk']) {
+    root.getObjectByName(name)?.traverse(object => {
+      if (object.isMesh) object.receiveShadow = true;
+    });
+  }
+
   // ---- materials: front faces only, no env, dedupe identical ones, cheap shading where it does not show
   const canon = new Map();
   let floorSrc = null;
@@ -146,6 +160,7 @@ export async function loadVenue(url, renderer, roomLighting, { roomWidth = 48 } 
       canon.set(key, steady ? hazeMaterial(material) : roomLighting.shade(material));
     }
     o.material = canon.get(key);
+    o.castShadow = !nonCasters.has(o) && !o.material.transparent;
   }
 
   // ---- merge every static mesh into as few draws as possible (118 primitives -> ~35 draws):
@@ -175,13 +190,14 @@ export async function loadVenue(url, renderer, roomLighting, { roomWidth = 48 } 
     const want = pk ? ['position', 'normal'] : ['position', 'normal', 'uv'];
     const attrs = Object.keys(o.geometry.attributes).filter((k) => want.includes(k)).sort();
     if (pk) attrs.push('color');
-    const key = material.uuid + '|' + attrs.join(',');
-    if (!groups.has(key)) groups.set(key, { material, attrs, list: [] });
+    const { castShadow, receiveShadow } = o;
+    const key = `${material.uuid}|${attrs.join(',')}|${castShadow}|${receiveShadow}`;
+    if (!groups.has(key)) groups.set(key, { material, attrs, castShadow, receiveShadow, list: [] });
     groups.get(key).list.push(o);
   }
   const merged = new THREE.Group();
   merged.name = 'VenueMerged';
-  for (const { material, attrs, list } of groups.values()) {
+  for (const { material, attrs, castShadow, receiveShadow, list } of groups.values()) {
     const geos = list.map((o) => {
       let g = o.geometry.clone();
       for (const k of Object.keys(g.attributes)) if (!attrs.includes(k)) g.deleteAttribute(k);
@@ -199,6 +215,8 @@ export async function loadVenue(url, renderer, roomLighting, { roomWidth = 48 } 
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, material);
     mesh.name = 'merged:' + material.name;
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = receiveShadow;
     mesh.matrixAutoUpdate = false;
     merged.add(mesh);
   }

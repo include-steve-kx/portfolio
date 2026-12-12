@@ -41,6 +41,8 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const roomLighting = createRoomLighting();
   const { uRoomReveal, uRoomGlow, uRoomPointLevels } = roomLighting.uniforms;
   const venueReady = loadVenue(venueUrl, renderer, roomLighting);
@@ -113,7 +115,20 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
     );
   }
   const roomFill = new THREE.DirectionalLight(0xaab9db, 1.7);
-  roomFill.position.set(9, 18, 13);
+  // Keep the light angle and back up its shadow camera to include the overhead rig.
+  roomFill.position.set(18, 36, 26);
+  roomFill.castShadow = true;
+  const roomShadow = roomFill.shadow;
+  roomShadow.mapSize.setScalar(compact ? 1024 : 2048);
+  Object.assign(roomShadow.camera, { left: -30, right: 30, bottom: -22, top: 22, near: 18, far: 69 });
+  roomShadow.camera.updateProjectionMatrix();
+  roomShadow.bias = -0.00015;
+  roomShadow.normalBias = 0.012;
+  roomShadow.radius = 1.6;
+  roomShadow.intensity = 0.85;
+  // Only the static venue casts shadows. Camera motion and light color reuse this depth map.
+  roomShadow.autoUpdate = false;
+  roomShadow.needsUpdate = true;
   const roomBounce = new THREE.HemisphereLight(0x8fb4ff, 0x0a0c10, 0.48);
   scene.add(venue.root, roomFill, roomBounce);
   const monitorWidth = compact ? 512 : 768;
@@ -222,6 +237,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
     pointer.dispose();
     parallax.dispose();
     lighting.dispose();
+    roomShadow.dispose();
     monitor.target.dispose();
     venue.dispose();
     autoExposure.dispose();
