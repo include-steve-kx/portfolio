@@ -2,6 +2,8 @@
 .idea
 node_modules
 dist/
+dist-cloudflare/
+.wrangler/
 .capture-work/
 .parcel-cache/
 __pycache__/

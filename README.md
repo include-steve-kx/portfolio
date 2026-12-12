@@ -29,6 +29,18 @@ Run `npm test` for the unit tests. After building, run `npm run verify:content`,
 
 Edit the project's article in `src/data/articles/`. Every local detail page uses the same fields for its title, metadata, and ordered content blocks. The article's layout keeps its existing presentation. Add or update its gallery entry and route in `src/data/projects.js` or `src/data/new-projects.js`. Capture records for diagrams and timelines live in `src/data/stories.json`. Static media files live in `public/`.
 
+## Preview the Cloudflare build locally
+
+```sh
+npm run build:cloudflare
+npm run verify:cloudflare
+npm run preview:cloudflare -- --host 127.0.0.1 --strictPort
+```
+
+Open [the root-path preview](http://127.0.0.1:8086/). The standard build uses `/portfolio/`. Both builds use Vite for all page scripts and styles, including the About worker. Production bundles are minified and have no public source maps.
+
+Workers Builds can use `npm run build:cloudflare` followed by `npx wrangler deploy`. `wrangler.jsonc` publishes `dist-cloudflare/`. Set `PORTFOLIO_SITE_ORIGIN` to the chosen HTTPS site origin for sharing metadata. Set `PORTFOLIO_MEDIA_ORIGIN` to the HTTPS R2 media origin for deployment. Upload the video files to R2 with their paths under `public/` as object keys, and allow the site origin in the bucket's CORS configuration. The build then keeps their existing URLs as redirects to R2. With no media origin configured, the local preview uses the original videos from `public/`.
+
 - [Project inventory](docs/project-inventory.md)
 - [Content, voice, and migration notes](docs/content-and-voice.md)
 - [Interface histories](docs/interface-histories.md)

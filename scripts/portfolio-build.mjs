@@ -1,11 +1,59 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, rm } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
+export const portraitArchive = 'models/me.ply';
+export const isVideoFile = path => /\.(mp4|mov|m4v|webm|ogv)$/i.test(path);
 export const isScript = path => /\.[cm]?js$/i.test(path);
+
+export function httpsOrigin(variable) {
+    const value = process.env[variable];
+    if (!value) return '';
+    const url = URL.canParse(value) ? new URL(value) : null;
+    if (!url || url.protocol !== 'https:' || url.href !== `${url.origin}/`) {
+        throw new Error(`${variable} must be an HTTPS origin without a path, query, or fragment.`);
+    }
+    return url.origin;
+}
 
 export async function assetPaths(directory) {
     const entries = await readdir(directory, { recursive: true, withFileTypes: true });
     return entries.filter(entry => entry.isFile())
         .map(entry => relative(directory, join(entry.parentPath, entry.name)).split(sep).join('/'))
         .sort();
+}
+
+const objectPath = file => '/' + file.split('/').map(encodeURIComponent).join('/');
+
+export function mediaRedirects(files, origin) {
+    return files.map(file => {
+        const path = objectPath(file);
+        return `${path} ${origin}${path} 307\n`;
+    }).join('');
+}
+
+export function cloudflareAssets(mediaOrigin) {
+    let publicDir;
+    let videos = [];
+
+    return {
+        name: 'portfolio-cloudflare-assets',
+        apply: 'build',
+        configResolved(config) {
+            publicDir = config.publicDir;
+        },
+        async generateBundle() {
+            this.emitFile({
+                type: 'asset', fileName: '_headers',
+                source: '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n',
+            });
+            if (mediaOrigin) {
+                videos = (await assetPaths(publicDir)).filter(isVideoFile);
+                this.emitFile({ type: 'asset', fileName: '_redirects', source: mediaRedirects(videos, mediaOrigin) });
+            }
+        },
+        async writeBundle({ dir }) {
+            // Only remove generated copies. The original files remain available for local builds and R2 uploads.
+            await Promise.all([portraitArchive, ...videos].map(file => rm(join(dir, file), { force: true })));
+        },
+    };
 }

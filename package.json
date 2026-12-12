@@ -5,10 +5,13 @@
   "description": "Steve's portfolio",
   "scripts": {
     "build": "vite build",
+    "build:cloudflare": "vite build --mode cloudflare",
     "preview": "vite preview --port 8081",
+    "preview:cloudflare": "vite preview --mode cloudflare --port 8086",
     "dev": "vite --port 8080",
     "test": "node --test tests/*.test.mjs",
     "verify:content": "node scripts/verify-content.mjs",
+    "verify:cloudflare": "node scripts/verify-content.mjs --cloudflare",
     "verify:work": "node scripts/verify-work.mjs",
     "verify:previews": "node scripts/verify-previews.mjs"
   },

@@ -1,19 +1,28 @@
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { allProjects, detailRoutes, hiddenProjects } from '../src/data/projects.js';
-import { assetPaths, isScript } from './portfolio-build.mjs';
+import { assetPaths, httpsOrigin, isScript, isVideoFile, mediaRedirects, portraitArchive } from './portfolio-build.mjs';
 import { escapeHtml } from './project-article.mjs';
 
-const base = '/portfolio/';
+const cloudflare = process.argv.includes('--cloudflare');
+const base = cloudflare ? '/' : '/portfolio/';
 const publicDir = new URL('../public/', import.meta.url);
-const buildDir = new URL('../dist/', import.meta.url);
+const buildDir = new URL(cloudflare ? '../dist-cloudflare/' : '../dist/', import.meta.url);
 const read = url => readFile(url, 'utf8');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const publicFiles = await assetPaths(fileURLToPath(publicDir));
+const relocated = new Set(cloudflare ? [portraitArchive] : []);
+const mediaOrigin = cloudflare ? httpsOrigin('PORTFOLIO_MEDIA_ORIGIN') : '';
 const isPageCode = path => isScript(path) || /\.(css|html)$/i.test(path);
 assert.deepEqual(publicFiles.filter(isPageCode), [], 'Website code belongs in the Vite source tree');
+
+if (mediaOrigin) {
+  const videos = publicFiles.filter(isVideoFile);
+  assert.equal(await read(new URL('_redirects', buildDir)), mediaRedirects(videos, mediaOrigin));
+  for (const video of videos) relocated.add(video);
+}
 
 const { files, originalArticles, aboutBodySha256 } =
   JSON.parse(await read(new URL('../docs/content-manifest.json', import.meta.url)));
@@ -21,16 +30,23 @@ for (const file of files) {
   const bytes = await readFile(new URL(`../${file.path}`, import.meta.url));
   assert.equal(sha256(bytes), file.sha256, `${file.path} was changed`);
   const publicPath = file.path.replace(/^public\//, '');
-  assert.equal(sha256(await readFile(new URL(publicPath, buildDir))), file.sha256, file.path + ' differs from the built copy');
+  if (!relocated.has(publicPath)) {
+    assert.equal(sha256(await readFile(new URL(publicPath, buildDir))), file.sha256, `${file.path} differs from the built copy`);
+  }
+}
+for (const file of relocated) {
+  await assert.rejects(access(new URL(file, buildDir)), { code: 'ENOENT' }, `${file} should stay outside the Cloudflare site bundle`);
 }
 
 const about = await read(new URL('../about/index.html', import.meta.url));
 assert.equal(sha256(about.slice(about.indexOf('<body>')).trimEnd()), aboutBodySha256, 'About content changed');
 
 const builtFiles = await assetPaths(fileURLToPath(buildDir));
+if (cloudflare) assert.ok(builtFiles.length <= 20_000, 'Cloudflare Workers Free supports up to 20,000 static files');
 const entries = new Map();
 for (const file of builtFiles) {
   const url = new URL(file, buildDir);
+  if (cloudflare) assert.ok((await stat(url)).size <= 25 * 1024 ** 2, `${file}: exceeds Cloudflare's 25 MiB limit`);
   assert.ok(!/\.map$/i.test(file), `${file}: public source map`);
   if (!isPageCode(file)) continue;
   const code = await read(url);

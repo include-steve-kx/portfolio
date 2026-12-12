@@ -5,9 +5,12 @@ import { pageIcons } from './src/site/page-icons.js';
 import { pagePath } from './src/site/paths.js';
 import { returnArrow } from './src/site/project-navigation.js';
 import { detailRoutes, projects, hiddenProjects } from './src/data/projects.js';
+import { cloudflareAssets, httpsOrigin } from './scripts/portfolio-build.mjs';
 import { escapeHtml, renderProjectArticle } from './scripts/project-article.mjs';
 
-function portfolioHead() {
+const githubPagesUrl = 'https://include-steve-kx.github.io/portfolio/';
+
+function portfolioHead(cloudflare, siteOrigin) {
     let base;
     return {
         name: 'portfolio-head',
@@ -15,6 +18,11 @@ function portfolioHead() {
             base = config.base;
         },
         transformIndexHtml(html) {
+            if (cloudflare) {
+                // Leave the social URL unset on local previews that do not have a public domain yet.
+                if (siteOrigin) html = html.replaceAll(githubPagesUrl, new URL(base, siteOrigin).href);
+                else html = html.replace(/^ +<meta (?:property|name)="(?:og:url|og:image[^" ]*|twitter:image)"[^>]*>\n/gm, '');
+            }
             return {
                 html,
                 tags: pageIcons.map(({ file, ...attrs }) => ({ tag: 'link', attrs: { ...attrs, href: base + 'brand/' + file } })),
@@ -118,17 +126,23 @@ function projectPages(base) {
     };
 }
 
-export default defineConfig(() => {
-    const base = '/portfolio/';
+export default defineConfig(({ mode }) => {
+    const cloudflare = mode === 'cloudflare';
+    const base = cloudflare ? '/' : '/portfolio/';
+    const mediaOrigin = cloudflare ? httpsOrigin('PORTFOLIO_MEDIA_ORIGIN') : '';
+    const siteOrigin = cloudflare ? httpsOrigin('PORTFOLIO_SITE_ORIGIN') : '';
+    if (mediaOrigin && mediaOrigin === siteOrigin) {
+        throw new Error('Use a different hostname for R2 media so video redirects do not point back to the site.');
+    }
 
     return {
         base,
         appType: 'mpa',
-        plugins: [portfolioHead(), staticProjectLinks, projectPages(base)],
+        plugins: [portfolioHead(cloudflare, siteOrigin), staticProjectLinks, projectPages(base), ...(cloudflare ? [cloudflareAssets(mediaOrigin)] : [])],
         worker: { format: 'es' },
         server: { watch: { ignored: ['**/.capture-work/**'] } },
         build: {
-            outDir: 'dist',
+            outDir: cloudflare ? 'dist-cloudflare' : 'dist',
             minify: 'oxc',
             sourcemap: false,
             rolldownOptions: {
