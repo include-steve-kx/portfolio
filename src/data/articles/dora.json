@@ -1,0 +1,86 @@
+{
+  "title": "Dora's Firefly",
+  "documentTitle": "Dora's Firefly",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2021-2022",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Game",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Game Developer (Unreal Engine 5) <br> Interactive Designer",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"How do we deal with past trauma?\""
+    },
+    {
+      "type": "video",
+      "src": "dora.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "Dora's Firefly is a story about loss & found of inner peace after trauma. Made in Unreal Engine 5 with Niagara particle system, animation system, and blueprints. All 3D objects modeled in Blender.<br><a class='temp-link' href='https://youtu.be/BdNWF7vcaNc' target=\"_blank\" rel=\"noopener noreferrer\">Check out the full gameplay here.</a>"
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "doras_firefly_1.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_2.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_3.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_4.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_5.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_6.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_7.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_8.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_9.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_10.PNG"
+        },
+        {
+          "type": "image",
+          "src": "doras_firefly_11.PNG"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "title": "Pond",
+  "documentTitle": "Pond — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Simulation"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · Water Simulation & 3D Graphics"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/pond.mp4",
+      "poster": "project-previews/pond.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "Look at the water just behind the fish. The ripples keep moving after the fish has passed.",
+      "label": "Pond: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "I wanted the fish, the plants and the rain to move the same little patch of water."
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Watch what happens after a fish swims past"
+            },
+            {
+              "type": "paragraph",
+              "text": "A fish leaves a wake. A leaf drifts through it and carries on with the current. Rooted plants bend with the flow. I put those things in the same water field, so a disturbance can travel from one part of the pond to another."
+            },
+            {
+              "type": "paragraph",
+              "text": "Try the same pond in the rain. The drops draw small circles across the surface while the fish keep moving underneath."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/pond/current-neutral8.jpg",
+              "alt": "Pond",
+              "caption": "The pond in clear weather, before I turn on the rain."
+            },
+            {
+              "type": "image",
+              "src": "work-media/pond/current-rain8.jpg",
+              "alt": "Rain on the same pond",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Rain adds ripples and a darker weather treatment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Hold it like a tray"
+            },
+            {
+              "type": "paragraph",
+              "text": "Tilting the phone changes both the view and the direction the water wants to move. It feels a bit like looking through a window while tipping the pond. I can go back to the same seed to test the tilt with the same plants and stones."
+            },
+            {
+              "type": "paragraph",
+              "text": "The shader reads a view of what is underwater and another view for reflections. It bends the underwater image around the ripples and uses depth to keep things above the surface where they belong."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/pond/current-tilt8.jpg",
+              "alt": "Tilting the window",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The off-axis window and water respond to a controlled tilt."
+            },
+            {
+              "type": "image",
+              "src": "work-media/pond/current-settings8.jpg",
+              "alt": "Light, water, life, and generation",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The settings panel exposes the systems that compose the pond."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "title": "Vertical Transit — Elevator Simulator",
+  "documentTitle": "Vertical Transit — Elevator Simulator — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Simulation"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · Simulation & 3D Graphics"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/vertical-transit.mp4",
+      "poster": "project-previews/vertical-transit.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "Watch the dots in the bank map as a car picks up its next passengers. I let this run for 45 seconds before pressing record.",
+      "label": "Vertical Transit — Elevator Simulator: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "What happens when everyone in a fifteen-floor building wants an elevator at the same time?"
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Follow one car"
+            },
+            {
+              "type": "paragraph",
+              "text": "I built a bank of six elevators, then gave it people with places to go. I can follow a car, see its next stops, or pull back and watch the queues form across the building."
+            },
+            {
+              "type": "paragraph",
+              "text": "The dots are people. They wait on a floor, get on when a car stops, and get off when they reach their destination. The bank map and the 3D view read the same simulation, so I can follow a call from the floor to the car that takes it."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/vertical-transit/current-selected-a.jpg",
+              "alt": "Vertical Transit — Elevator Simulator",
+              "caption": "The elevator bank mid-run. Each dot has somewhere to go."
+            },
+            {
+              "type": "image",
+              "src": "work-media/vertical-transit/current-empty.jpg",
+              "alt": "The inspectable elevator bank",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The same empty bank now has car materials, doors, floor indicators, telemetry, and a bank map."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "When the lobby starts to fill"
+            },
+            {
+              "type": "paragraph",
+              "text": "I wanted to see what changes when I turn up the traffic. Keep the random seed fixed, change how often people arrive, and watch the doors, the queues and the wait times together. Adding more passengers also makes it easier to see how a car can make several stops on one run."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/vertical-transit/current-activity.jpg",
+              "alt": "Traffic across fifteen floors",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Queues, car loads, completed journeys, and waits share the same simulated state."
+            },
+            {
+              "type": "image",
+              "src": "work-media/vertical-transit/current-parameters.jpg",
+              "alt": "Traffic and equipment controls",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Arrival rate changes live; equipment settings and seed apply on restart."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "How a call gets assigned"
+            },
+            {
+              "type": "paragraph",
+              "text": "Each car has a route it can update. The dispatcher uses the calls and the state of the whole bank to decide which car goes where. I split the simulation from the view so I could inspect that decision while the cars were still moving."
+            }
+          ]
+        },
+        {
+          "type": "diagram"
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "Quaternius: Animated Human Low Poly. Licence: CC0."
+      ],
+      "links": []
+    }
+  ]
+}

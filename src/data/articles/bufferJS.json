@@ -1,0 +1,78 @@
+{
+  "title": "buffer.js",
+  "documentTitle": "buffer.js",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2023-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Experiment",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Creative Developer <br> 2D / 3D Graphics",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"A library to generate ASCII motion graphics with a few lines of code\""
+    },
+    {
+      "type": "video",
+      "src": "4d_cube_2.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Introduction"
+    },
+    {
+      "type": "paragraph",
+      "html": "I’m always fascinated by computer terminals and vintage game consoles. Driven by an urge to re-create such aesthetics, I did a series of experiments, and finally made <a class='temp-link' href='https://github.com/include-steve-kx/buffer.js' target=\"_blank\" rel=\"noopener noreferrer\">buffer.js</a> --- a tool that renders ASCII-style motion graphics with a few lines of code."
+    },
+    {
+      "type": "section",
+      "html": "Design"
+    },
+    {
+      "type": "paragraph",
+      "html": "I designed a buffer-like system consisting of a 2D array of cells. By specifying the position, text, and color of the cell, one can easily create static or interactive graphics with it.<br>👇Here are some demos I made using this library."
+    },
+    {
+      "type": "video",
+      "src": "3d_cube.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Making a console-shooter game"
+    },
+    {
+      "type": "paragraph",
+      "html": "Here’s a game I created using this library. Notice something cool? <b>You can even run it from the console!!!!!</b><br><a class='temp-link' href='https://include-steve-kx.github.io/console-shooter/' target=\"_blank\" rel=\"noopener noreferrer\">Try it yourself</a> or <a class='temp-link' href='https://github.com/include-steve-kx/console-shooter' target=\"_blank\" rel=\"noopener noreferrer\">take a look at the code</a>."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "console_shooter_window.mp4"
+        },
+        {
+          "type": "video",
+          "src": "console_shooter_console.mp4"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "I take immense joy in creating my own tools to visualize ideas and solve problems. Simply watching pixels dance across the screen gives me the most satisfaction."
+    }
+  ]
+}

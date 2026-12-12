@@ -1,0 +1,218 @@
+{
+  "title": "Fieldframe",
+  "documentTitle": "Fieldframe — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Spatial Interface"
+    },
+    {
+      "term": "Role",
+      "value": "iOS Developer · Camera & Map Interface"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/fieldframe.mp4",
+      "poster": "project-previews/fieldframe.jpg",
+      "width": 588,
+      "height": 1280,
+      "caption": "I enlarged the map beside the viewfinder so I could watch the weather treatment. The location, rain and camera image come from the app’s demo mode on the iPhone simulator.",
+      "label": "Fieldframe: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "When I look back at a photo, I also want to remember where I was pointing the camera."
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "The map beside the viewfinder"
+            },
+            {
+              "type": "paragraph",
+              "text": "I put a map beside the camera so I could see where I was standing and which way I was facing. I can shrink it to a corner or give it half the screen. The little 3D figure turns with the phone."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/landscape-split.jpg",
+              "alt": "Fieldframe"
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/landscape-minimap.jpg",
+              "alt": "Landscape minimap",
+              "width": 1800,
+              "height": 830,
+              "caption": "A compact MapLibre view beside the native capture controls, using the demo fixture."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/portrait-minimap.jpg",
+              "alt": "Portrait minimap",
+              "width": 830,
+              "height": 1800,
+              "caption": "The native camera and MapLibre minimap, shown with a synthetic camera image and demo location."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/portrait-split.jpg",
+              "alt": "Portrait split",
+              "width": 830,
+              "height": 1800,
+              "caption": "The camera and map share the screen. This archived iPhone simulator capture uses a synthetic demo fixture."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Play it back and watch the route"
+            },
+            {
+              "type": "paragraph",
+              "text": "The video and sensor samples share a clock. I can scrub through a recording and see the route, camera direction and recorded weather move with the playhead. I drew the part I have already travelled in blue so I can tell where the current frame sits along the route."
+            },
+            {
+              "type": "paragraph",
+              "text": "GPS sometimes goes quiet. I keep the raw observations and show the estimated position with its uncertainty until another fix comes in. There is a sample gap in the screenshots below."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/playback-split.jpg",
+              "alt": "Synchronized playback",
+              "width": 830,
+              "height": 1800,
+              "caption": "Video, position, orientation and recorded weather share a playback clock. This is a synthetic twelve-second clip."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/playback-route.jpg",
+              "alt": "Traveled and upcoming route",
+              "width": 830,
+              "height": 1800,
+              "caption": "A recorded demo route distinguishes traveled and upcoming portions as the playhead moves."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/playback-gps-gap.jpg",
+              "alt": "A visible GPS gap",
+              "width": 830,
+              "height": 1800,
+              "caption": "The demo playback shows an estimated position and its ±14 m uncertainty during a simulated GPS gap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "The weather belongs to that moment"
+            },
+            {
+              "type": "paragraph",
+              "text": "The weather tint belongs to the map in the viewer. The photo or video stays clean, so I can export the original and keep the sensor record alongside it. Here is the same demo view with a few different weather snapshots."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-clear.jpg",
+              "alt": "Weather: clear",
+              "width": 830,
+              "height": 1800,
+              "caption": "The clear weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-cloud.jpg",
+              "alt": "Weather: cloud",
+              "width": 830,
+              "height": 1800,
+              "caption": "The cloud weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-fog.jpg",
+              "alt": "Weather: fog",
+              "width": 830,
+              "height": 1800,
+              "caption": "The fog weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-rain.jpg",
+              "alt": "Weather: rain",
+              "width": 830,
+              "height": 1800,
+              "caption": "The rain weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-snow.jpg",
+              "alt": "Weather: snow",
+              "width": 830,
+              "height": 1800,
+              "caption": "The snow weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            },
+            {
+              "type": "image",
+              "src": "work-media/fieldframe/weather-thunder.jpg",
+              "alt": "Weather: thunder",
+              "width": 830,
+              "height": 1800,
+              "caption": "The thunder weather fixture changes only the weather treatment in the map glass. Camera media stays untouched. Synthetic demo scene."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "Map data © OpenStreetMap contributors; cartography OpenFreeMap.",
+        "OpenFreeMap: Positron vector basemap.",
+        "Open-Meteo: Model-derived weather context.",
+        "The UI captures use the app’s synthetic demonstration media and location scenarios. They show the interface and saved-data states, not physical-camera or GPS qualification."
+      ],
+      "links": []
+    }
+  ]
+}

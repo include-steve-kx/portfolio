@@ -1,0 +1,262 @@
+{
+  "title": "Spatial Cursor",
+  "documentTitle": "Spatial Cursor",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2022-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Professional",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Project Lead <br> Spatial Interaction Designer <br> 3D Graphics Engineer",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"Re-imagine traditional mouse cursors, in 3D space\""
+    },
+    {
+      "type": "video",
+      "src": "spatial_cursor_design.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Introduction & Challenge"
+    },
+    {
+      "type": "paragraph",
+      "html": "Mouse cursor is an integral part in any interface --- it’s an extension of our physical hands and abstraction of our virtual identities. We do almost everything with a cursor --- select objects, press a button, navigate in a 3D scene, represent ourselves in a multi-user collaboration app, etc. However, it feels pretty unintuitive to use a 2D cursor in a 3D scene, because the cursor exists outside of the spatial context. There’s no easy way to “feel” the 3D space and objects with a 2D cursor. Moreover, in a multi-user session, users want to see each others’ presence. To address these questions, I built the spatial cursor --- a tool that allows intuitive spatial navigation and collaboration."
+    },
+    {
+      "type": "section",
+      "html": "Inspiration"
+    },
+    {
+      "type": "paragraph",
+      "html": "In some AR apps, users need to interact with their surrounding physical space, such as placing an object on the floor or measuring the distance between 2 points. A recurring motif is a planar / circular indicator that adapts to the surface where the AR content shows up. Unlike a typical 2D cursor, where the arrow visually indicates the direction of selection, a 3D cursor directly hovers on the floor / scene, eliminating the need for an arrow-like design. Therefore, a circular design is perfect for such use case, due to its simplicity and non-directional nature."
+    },
+    {
+      "type": "grid",
+      "columns": 3,
+      "items": [
+        {
+          "type": "image",
+          "src": "inspo_1.gif"
+        },
+        {
+          "type": "image",
+          "src": "inspo_2.gif"
+        },
+        {
+          "type": "video",
+          "src": "inspo_3.mp4"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Design"
+    },
+    {
+      "type": "paragraph",
+      "html": "The spatial cursor is a double-layered circle object that travels in a 3D space, smoothly adjusting its orientation to align with mesh surfaces, allowing users to know the exact location and objects they’re hovering on. By reimagining the mouse cursor as a 3D element, users can <u><b>reach into the space and feel the object contours without physically touching them</u></b>. It runs on both AR and desktop platforms, and allows users in the same session to intuitively navigate and collaborate in 3D space."
+    },
+    {
+      "type": "video",
+      "src": "final.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Collaborate"
+    },
+    {
+      "type": "section",
+      "html": "Easy to identify across multiple users"
+    },
+    {
+      "type": "paragraph",
+      "html": "To identify different users in a 3D scene, the spatial cursor took inspiration from 2D collaboration tools, such as Figma and Miro."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "figma_reference.png"
+        },
+        {
+          "type": "image",
+          "src": "miro_reference.webp"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "Each user is assigned a unique color for their cursor, same as their user profile color. The position of cursors are synced across all users in the session, making it easy to identify specific areas each user is working on."
+    },
+    {
+      "type": "video",
+      "src": "user_colors.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Call for attention"
+    },
+    {
+      "type": "paragraph",
+      "html": "In a collaborative session, users might call for everyone’s attention when there is something worth taking a look. With a simple click / touch, they can trigger a laser beam, drawn from their profile to the cursor, attracting everyone’s attention to that spot. This design eliminates the need to verbally describe and instruct all users to said location. It is especially useful when navigating complex 3D environments in a factory setting."
+    },
+    {
+      "type": "video",
+      "src": "sync_cursor.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇My colleagues and I having too much fun playing with this feature..."
+    },
+    {
+      "type": "video",
+      "src": "multiple_avatar_pointers.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Versatility"
+    },
+    {
+      "type": "paragraph",
+      "html": "The spatial cursor is a multi-tool for spatial interactions. Inspired by various 2D cursor styles, the spatial cursor changes its looks to reflect changes in its function / environment."
+    },
+    {
+      "type": "image",
+      "src": "inspo_4.png"
+    },
+    {
+      "type": "section",
+      "html": "Out of bound"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇When a cursor goes out of bound in the 3D environment, its bottom layer disappears. The top white circle changes to the user’s profile color, indicating this user’s status."
+    },
+    {
+      "type": "video",
+      "src": "cursor_out_of_range.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Smooth adapt to 3D surface"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇When traveling on 3D objects, instead of immediately changing / snapping to the surfaces, the cursor smoothly changes its direction to adapt to the normal direction of the surface / object. This provides a better visual experience for the users."
+    },
+    {
+      "type": "video",
+      "src": "cursor_smooth.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "To achieve this smoothing effect, I implemented a simple interval-based method. In the left picture, I defined an cursorDirections[] array holding two directions at max. Every 200 ms, the system deletes the old direction, checks current surface / object normal vector, and put in this new direction. In the right picture, the cursor interpolates between the two directions in the array, on every frame. This effectively makes the cursor gradually “adapt” to align with object surfaces."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "smooth_code_1.png"
+        },
+        {
+          "type": "image",
+          "src": "smooth_code_2.png"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Change looks based on the spatial apps"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇There are several different spatial apps in the Vuforia Spatial Toolbox. Spatial cursor is able to change its looks based on what app is currently in use. For example, when opening the <a class='temp-link' href='../spatialMeasure/index.html' target=\"_blank\" rel=\"noopener noreferrer\">Spatial Measurement Tool</a>, the center of the cursor smoothly changes into a white cross, prompting the user to add a measure point at this location.<br>Morphing between center shapes is done with SDF functions. See <a class='temp-link' href='https://www.shadertoy.com/view/DtjyzW' target=\"_blank\" rel=\"noopener noreferrer\">ShaderToy link</a> for a demo."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "measure_cross.mp4"
+        },
+        {
+          "type": "video",
+          "src": "shader_cross.mov"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👇Similarly, when measuring an area / volume, a small circle appears near the starting point, indicating  the user to click and create a closed loop of the area / volume they want to measure.<br>See <a class='temp-link' href='https://www.shadertoy.com/view/ml2cDR' target=\"_blank\" rel=\"noopener noreferrer\">ShaderToy link</a> for a demo."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "measure_circle.mp4"
+        },
+        {
+          "type": "video",
+          "src": "shader_circle.mov"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Click"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇When user clicks with the cursor, the center circle shows a “pulse” animation, providing a visual feedback to all users in the session."
+    },
+    {
+      "type": "video",
+      "src": "pulse_click.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Togetherness"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇My colleagues and I had fun doodling in a spatial session, on AR and desktop."
+    },
+    {
+      "type": "image",
+      "src": "togetherness.png"
+    },
+    {
+      "type": "section",
+      "html": "Achievements"
+    },
+    {
+      "type": "paragraph",
+      "html": "The spatial cursor was presented in ACM CHI 2024 as part of our research group project --- <a class='temp-link' href='https://youtu.be/WoMku70HFiM?si=-RWTM3f_Uk-ctiVw' target=\"_blank\" rel=\"noopener noreferrer\">The Popup Metaverse</a>."
+    },
+    {
+      "type": "video",
+      "src": "ACM_CHI_2024.mp4"
+    }
+  ]
+}

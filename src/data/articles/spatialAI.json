@@ -1,0 +1,62 @@
+{
+  "title": "Spatial AI",
+  "documentTitle": "Spatial AI",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2023-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Professional",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Project Lead <br> AI Interface Designer <br> 3D Graphics Engineer",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"Communicate with digital twin with Spatial AI, textually and visually.\""
+    },
+    {
+      "type": "video",
+      "src": "gs_chatbot_1.mp4"
+    },
+    {
+      "type": "grid",
+      "columns": 1,
+      "items": [
+        {
+          "type": "image",
+          "src": "A4 - 18.jpg"
+        },
+        {
+          "type": "image",
+          "src": "A4 - 19.jpg"
+        },
+        {
+          "type": "image",
+          "src": "A4 - 20.jpg"
+        },
+        {
+          "type": "image",
+          "src": "A4 - 21.jpg"
+        },
+        {
+          "type": "image",
+          "src": "A4 - 22.jpg"
+        },
+        {
+          "type": "image",
+          "src": "A4 - 23.jpg"
+        }
+      ]
+    }
+  ]
+}

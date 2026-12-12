@@ -1,0 +1,68 @@
+{
+  "title": "LOOKOUT — Aerial view",
+  "documentTitle": "LOOKOUT — Aerial view — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Spatial Interface · Team Project"
+    },
+    {
+      "term": "Role",
+      "value": "3D Graphics & Spatial Interface · LOOKOUT Aerial View"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/lookout-aerial.mp4",
+      "poster": "project-previews/lookout-aerial.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "Skyview follows just behind the boat. I ran the full Aerial view with real chart data and sample boats, hazards, wind and tide.",
+      "label": "LOOKOUT — Aerial view: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "What does a chart look like when I can see it from just above the boat?"
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "A shoreline, from the boat"
+            },
+            {
+              "type": "paragraph",
+              "text": "On a chart I can read the numbers, marks and shapes. In Aerial I can see those things in relation to the boat. Depth gives the bottom a shape. Docks and marinas need to leave a place for water between them, and the channel markers need to read while the view is moving."
+            },
+            {
+              "type": "paragraph",
+              "text": "The other two things I wanted to see clearly were what showed up on the water and how a bridge crossed the view. A camera detection, an AIS vessel and a reported hazard come from different sources. A bridge needs a shape and a readable indication of clearance. I kept those as three sequences so each has room to tell its own story."
+            }
+          ]
+        },
+        {
+          "type": "timeline"
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "My work is part of the LOOKOUT V2 team. These examples describe selected Aerial-view contributions, not sole authorship of the product.",
+        "The historical captures run the complete native application with real chart data and labelled synthetic telemetry, vessels or environmental inputs. They are interface demonstrations rather than recorded voyages."
+      ],
+      "links": [],
+      "editHistory": true
+    }
+  ]
+}

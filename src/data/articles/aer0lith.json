@@ -1,0 +1,88 @@
+{
+  "title": "Aer0lith",
+  "documentTitle": "Aer0lith — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Flight Experiment"
+    },
+    {
+      "term": "Role",
+      "value": "Game Developer · Procedural Worlds & 3D Graphics"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/aer0lith.mp4",
+      "poster": "project-previews/aer0lith.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "I put the original flight build on autopilot and switched to chase camera 2. Watch the rock when the scan passes.",
+      "label": "Aer0lith: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "What if the terrain could wrap all the way around the plane?"
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Finding a way through the rock"
+            },
+            {
+              "type": "paragraph",
+              "text": "I made the world from a 3D density field so I could fly under an arch or right through a cave. A terrain worker samples the field and turns it into chunks of rock. The route planner can ask the same field whether there is room to fly through."
+            },
+            {
+              "type": "paragraph",
+              "text": "A scan makes the walls visible for a moment. I can see the next bend, then fly into the dark again. I added wind, flocks and a glass-like boost wake to give the plane and the cave more ways to react to each other."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "The same chase camera, a different build"
+            },
+            {
+              "type": "paragraph",
+              "text": "I started the plane in the same place with camera 2 for these captures. Drag through the frames and look around the plane while the scan, HUD, crystals, and trails change. It makes the smaller experiments easier to see one at a time."
+            }
+          ]
+        },
+        {
+          "type": "timeline"
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/include-steve-kx/aer0lith"
+        }
+      ],
+      "editHistory": true
+    }
+  ]
+}

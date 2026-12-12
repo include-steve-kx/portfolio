@@ -1,0 +1,118 @@
+{
+  "title": "Escher infinite 2",
+  "documentTitle": "Escher infinite 2 — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Experiment"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · 2D Graphics & GLSL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/escher-infinite-2.mp4",
+      "poster": "project-previews/escher-infinite-2.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "Follow the zoom from the source image to the spiral. The two views in the middle show how I got there.",
+      "label": "Escher infinite 2: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "I wanted to stop the spiral halfway through and see the picture before it folds back into itself."
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Unroll one ring of the picture"
+            },
+            {
+              "type": "paragraph",
+              "text": "I started from the Droste image used to explain Escher’s Print Gallery. Pick a ring and take it into log space. The ring opens into a rectangle, and a zoom turns into a sideways shift. Now it is much easier to see where the repeats come from."
+            },
+            {
+              "type": "paragraph",
+              "text": "I put the original, the log view, the rotated log view and the final image next to each other. The middle two are the parts I used to skip over when I looked at the finished spiral."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/escher-infinite-2/four-spaces.jpg",
+              "alt": "Four views of the same mapping",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Original, log, rotated log, and final image appear together."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Move the pivot and see what bends"
+            },
+            {
+              "type": "paragraph",
+              "text": "The shader traces each screen pixel back through the spiral and into the repeating rectangle. Moving the pivot gives the spiral a new center. Changing the complex parameter changes the twist. The curved grid lets me see those changes before I look at the picture again."
+            },
+            {
+              "type": "paragraph",
+              "text": "Near the center the repeats get smaller than a pixel. I use the texture’s lower-resolution levels to keep that part readable while zooming."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/escher-infinite-2/curved-grid.jpg",
+              "alt": "The coordinate grid bends with the image",
+              "width": 1600,
+              "height": 1000,
+              "caption": "A curved grid makes the inverse mapping visible; grid opacity .75."
+            },
+            {
+              "type": "image",
+              "src": "work-media/escher-infinite-2/hero.jpg",
+              "alt": "Escher infinite 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "M.C. Escher: Print Gallery / Prentententoonstelling.",
+        "B. de Smit and H.W. Lenstra Jr.: The Mathematical Structure of Escher’s Print Gallery (source README reference).",
+        "3Blue1Brown: How (and why) to take a logarithm of an image; rectified example images (source README reference)."
+      ],
+      "links": []
+    }
+  ]
+}

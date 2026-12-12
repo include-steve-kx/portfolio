@@ -1,0 +1,302 @@
+{
+  "title": "Warped Reality",
+  "documentTitle": "Warped Reality",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2022-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Experiment",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Creative Developer <br> 3D Graphics & Shader Developer",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"What if light doesn’t travel on a straight path? What if camera doesn’t take pictures the way it used to?\""
+    },
+    {
+      "type": "video",
+      "src": "final.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Introduction"
+    },
+    {
+      "type": "paragraph",
+      "html": "I’m always fascinated about artworks that defy the reality. This fascination peaked when I saw David Hockney and M.C. Escher’s work, where lights are distorted and reality is warped --- they look like they were captured from different perspectives and stitched together in one frame. I came across a book analyzing the ideas behind M.C. Escher’s drawing, and came to realize that his drawing techniques is similar to the medieval artists --- they don’t follow the principals of perspectives. The paintings often have multiple vanishing points, and they don’t converge together. I was tempted to create something like this on my computer."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "david_hockney.png"
+        },
+        {
+          "type": "image",
+          "src": "david_hockney_2.jpeg"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0082.jpg"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Modify ray distribution"
+    },
+    {
+      "type": "paragraph",
+      "html": "The warping effect has to do with the uneven distribution of generated light rays. For my first attempt, I decided to leverage ray-marching to easily control how light rays are distributed. Ray-marching is a technique, where for every pixel on the screen, a light ray is generated and shot into the screen, and we color the pixel depending on the objects the ray hits. I wanted to try something that was fast and easy to manipulate, therefore I made the center part of the screen generate sparser light rays & edge part of the screen generate denser light rays over time, and got an inflation effect similar to M.C. Escher’s Balcony, 1945.<br>You can try it out in my <a class='temp-link' href='https://www.shadertoy.com/view/lflGRs' target=\"_blank\" rel=\"noopener noreferrer\">ShaderToy</a>."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "IMG_0079.jpg"
+        },
+        {
+          "type": "video",
+          "src": "non_uniform_ray.MP4"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Modify ray travel direction"
+    },
+    {
+      "type": "paragraph",
+      "html": "M.C. Escher also tried to manipulate light rays directly, which can be seen in Paint Gallery, 1956. I wanted to create a similar effect with ray-marching. For every light ray, instead of traveling through space in a straight line, I made them travel in a 3D sin wave pattern, achieving this funky effect👇.<br>You can try it out in my <a class='temp-link' href='https://www.shadertoy.com/view/XcBGzz' target=\"_blank\" rel=\"noopener noreferrer\">ShaderToy</a>."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "IMG_0081.jpg"
+        },
+        {
+          "type": "video",
+          "src": "sin_wave_ray.MP4"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Ray-tracing"
+    },
+    {
+      "type": "paragraph",
+      "html": "To have more control over the directions of generated light rays, I modified Garrett Johnson’s <a class='temp-link' href='https://github.com/gkjohnson/three-gpu-pathtracer' target=\"_blank\" rel=\"noopener noreferrer\">three-gpu-pathtracer</a>. Using a procedurally generated curve controlled by the sliders, I gained more control over the light ray’s bending factor (with individual control over camera-space x & y directions), light path’s length, and the relative position of the final light ray along the light path. These factors allowed me to gain more intuition on how warping light can affect the final outcome, by controlling variables.<br>Images on the left visualize how the rays travel through the space --- blue arrows indicates ray starting positions & directions, green curve indicates the entire ray travel paths, and yellow arrow indicates ray final positions & directions. In a typical ray tracer, all the rays are generated from the blue arrows. I would like to generate rays from non-traditional positions & directions, hence images on the right shows the rendering results of shooting rays from the yellow arrows."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "0.01_5_30_1_rays.png"
+        },
+        {
+          "type": "image",
+          "src": "0.01_5_30_1_render.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👆Using the overall curve bend 0.01, x-axis curve bend 5, curve length 30, and generating rays at the end of the curve, I used the rendered image as a control group, adjust one variable at a time, and explore how different parameters affect the final rendered image."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "0.02_5_30_1_rays.png"
+        },
+        {
+          "type": "image",
+          "src": "0.02_5_30_1_render.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👆If the overall curve bend increases to 0.02, the final image looks more warped. The center of the image appears flipped in the x & y axes. because when the bending factor becomes larger, the final directions of the rays divert from their final position --- as illustrated in the ray visualization image, yellow arrows on the left point to the right, especially among rays close to the center."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "0.01_100_30_1_rays.png"
+        },
+        {
+          "type": "image",
+          "src": "0.01_100_30_1_render.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👆Adjusting only the x-axis bend factor to 100 yields an unexpected result --- it appears as if the domain is repeating and the rays originating from left & right sides hit the same objects. Upon closer inspection, it made sense because making the big x-axis bend factor eliminates the y-axis bending factor, making the left & right side of rays converge to the same objects."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "0.01_5_60_1_rays.png"
+        },
+        {
+          "type": "image",
+          "src": "0.01_5_60_1_render.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👆The result of larger curve lengths is easily explainable --- longer curve lengths lead to 1) generated rays closer to objects; 2) generated “more bended” rays. Therefore we got an image with larger objects and more dramatic fish-eye lenses effect. Notice that this can be an alternative way of achieving the inflation effect similar to M.C. Escher’s Balcony, 1945, other than modifying initial ray distribution mentioned earlier."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "0.01_5_30_0_rays.png"
+        },
+        {
+          "type": "image",
+          "src": "0.01_5_30_0_render.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👆Of course, in the control group, we generate the rays exactly from the blue arrows (the yellow arrows exactly overlap the blue arrows), resulting in an undistorted image, with no effects, as seen in traditional ray tracers.<br><br><br>👇Here’s a video where we can observe how different parameters affect the final rendered image, in a continuous way."
+    },
+    {
+      "type": "video",
+      "src": "ray_tracing.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Final results --- build my custom slit-scan renderer"
+    },
+    {
+      "type": "paragraph",
+      "html": "With these previous knowledge, I’m finally confident to build my own renderer to achieve a warped reality effect. I wanted to build something that can instantly give me the warping effect in real time, and can produce something really cool. The ray tracing method above takes too long to render. And ray marching doesn’t give me full control over the camera position. I have to build something from the ground up. I was inspired by slit-scan photography, where an image is divided into smaller grids, and each grid is captured with slightly different angle or time offsets. This results in a counter-intuitive warping effect, that is both mesmerizing to look at, and hard to make up the behind-the-scene technique."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "slit_scan_1.gif"
+        },
+        {
+          "type": "image",
+          "src": "slit_scan_2.gif"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0083.jpg"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0084.jpg"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "Digging deeper in the M.C. Escher book, I found out that Escher used exactly this method to draw his amazing High and Low, 1947 --- my favorite work!!!<br>So the solution is simple --- on every frame, I need to animate the camera around a certain region, capture a portion of the image from slightly different angles, and then stitch them together to create a final image. I’ve had a lot of experiences animating the camera, so that’s no a problem at all. The left image shows how to animate the camera around an object to take pictures from different angles on every frame. The right image shows how to orbit the camera around a point."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "interval_loop.png"
+        },
+        {
+          "type": "image",
+          "src": "orbit_function.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "Putting everything together, I used this technique on a car model. The bottom left screen shows the original model, and the center image shows the warping effect."
+    },
+    {
+      "type": "video",
+      "src": "car_warp.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "I’d say that’s pretty darn trippy! Now let’s try something more abstract. I picked out this hollow cube."
+    },
+    {
+      "type": "video",
+      "src": "cube_warp.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "It’s fascinating to see cube dynamically warping when rotating the camera --- couldn’t quite predict how it would look unless seeing the results.<br><br><br>Finally, I threw in some animations and produced this:"
+    },
+    {
+      "type": "video",
+      "src": "final.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "P.S. some behind-the-scene sketches:"
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "IMG_0086.jpg"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0087.jpg"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0088.jpg"
+        },
+        {
+          "type": "image",
+          "src": "IMG_0089.jpg"
+        }
+      ]
+    }
+  ]
+}

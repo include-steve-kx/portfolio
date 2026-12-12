@@ -1,0 +1,83 @@
+{
+  "title": "Cyberia",
+  "documentTitle": "Cyberia — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Interactive Experiment"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · WebGPU, Shaders & Interaction"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/cyberia.mp4",
+      "poster": "project-previews/cyberia.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "Here is the warehouse in third person with my saved settings. The dancers and lights follow the music in the app. This clip is silent.",
+      "label": "Cyberia: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "I wanted to edit a shader and see it on the wall without leaving the club."
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Making the warehouse move"
+            },
+            {
+              "type": "paragraph",
+              "text": "I built the room, then put a crowd and a screen in it. The beat, bass and other parts of the audio drive the lights, dancers and screen together. Each dancer can move differently and still look like they heard the same beat."
+            },
+            {
+              "type": "paragraph",
+              "text": "I can write WGSL in the room and see it play on the screen. After that I started playing with the whole image. I tried a lens that pulls the dancers in and out of focus, head boxes that become moving text, and brush strokes that follow the shapes in the room."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Back to the same spot in the warehouse"
+            },
+            {
+              "type": "paragraph",
+              "text": "I kept the camera in third person in the warehouse for these comparisons. Look at how the same stage and crowd read as the bodies, lighting and image effects change."
+            }
+          ]
+        },
+        {
+          "type": "timeline"
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [],
+      "links": [],
+      "editHistory": true
+    }
+  ]
+}

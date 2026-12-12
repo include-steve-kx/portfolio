@@ -1,0 +1,204 @@
+{
+  "title": "Customized 3D Gaussian Splatting viewer",
+  "documentTitle": "Customized 3D Gaussian Splatting viewer",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2023-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Professional",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Project Lead <br> 3D Graphics Engineer <br> WebGL and GLSL shader",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"Customized splat viewer with raycasting, segmentation labels, and multi-scene editing support\""
+    },
+    {
+      "type": "video",
+      "src": "gs_viewer_final.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Introduction & Challenge"
+    },
+    {
+      "type": "paragraph",
+      "html": "Our spatial collaboration platform generates a 3D model of the space using photogrammetry. However, the visual fidelity is sometimes quite low --- holes, blurry edges, artifacts due to reflective surfaces, etc. Remote users on a desktop doesn’t get an accurate sense of the space they’re working in. To improve the reconstruction quality, 3D Gaussian Splatting is the best choice. Not only does it capture high visual fidelity of the original scene, but it also renders in real-time --- perfect for our platform!<br>We took the pictures taken during photogrammetry, trained the GS models, and adopted <a class='temp-link' href='https://github.com/antimatter15/splat/tree/b2cf38cf4f29f705a55d8684cb18bc252c36b74b' target=\"_blank\" rel=\"noopener noreferrer\">Kevin Kwok’s splat viewer</a> as our web viewer. However, one question remains: there’s no way to raycast against the splats in Kevin’s GS viewer (add bold type). This is a big deal because our entire spatial collaboration platform relies on the spatial cursor (add link), which NEEDS raycasting to navigate the scene, measure objects, and collaborate with other users.<br>So basically I spent the next 6 months, indulging in WebGL & shaders, and figured out how to raycast against the splats. Here’s my process:"
+    },
+    {
+      "type": "section",
+      "html": "Adding raycast to Kevin’s splat viewer"
+    },
+    {
+      "type": "subsection",
+      "html": "Attempt 1: Transform Feedback"
+    },
+    {
+      "type": "paragraph",
+      "html": "My first idea was pretty simple. To make raycasting work, I just need the position of each splat. Transform feedback is a convenient way to directly get splat information from vertex shader. After getting all splat positions, I can sort them out and pick the closest one to the mouse cursor."
+    },
+    {
+      "type": "image",
+      "src": "transform_feedback_2.png"
+    },
+    {
+      "type": "paragraph",
+      "html": "However, this is super slow --- running at ~15 FPS on my Macbook Pro (M1 Pro, 32 GB of Ram). The original splat viewer can easily run at ~120 FPS. I need better solutions."
+    },
+    {
+      "type": "subsection",
+      "html": "Attempt 2: write splat positions to a FrameBuffer"
+    },
+    {
+      "type": "paragraph",
+      "html": "Transform Feedback failed because of 2 reasons:<br>1. hit bottleneck when sending information from GPU to CPU<br>2. too much post-processing (sorting a large array) on the CPU, to determine which splat is selected<br>I figured I should offload all the intensive calculations to GPU --- rendering all splat positions to an off-screen FrameBuffer texture. On every frame, I can just read the pixel (4 bytes) that’s closest to the mouse cursor. And voila --- we know the position of the splat that our mouse cursor intersects with!<br>The solution boosts the FPS to the 40-50 range. Still a long way to go, but huge improvements!"
+    },
+    {
+      "type": "video",
+      "src": "gs_shader_info.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "Notice the spatial cursor raycasts against the splats and draw little red cubes. To really prove the point, I turned off the splat viewer, revealing a hole in the original scan. I enabled raycasting on the splats, while maintaining an acceptable frame rate."
+    },
+    {
+      "type": "video",
+      "src": "gs_shader_info_drawing.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "To calculate accurate mouse collision position with a splat, some simple but interesting math is involved. I came up with a method to figure out the collision position along both x and y axes of a splat. Here’s my diagram and the final shader."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "gs_shader_info_shader.png"
+        },
+        {
+          "type": "image",
+          "src": "gs_accurate_collision_note.jpg"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "During the render loop, we first render all the splat position to an off-screen FrameBuffer. We can then read the pixel that is closest to the mouse cursor, and get the splat position we desire."
+    },
+    {
+      "type": "image",
+      "src": "gs_shader_info_render.png"
+    },
+    {
+      "type": "subsection",
+      "html": "Attempt 3: skipping frames"
+    },
+    {
+      "type": "paragraph",
+      "html": "While Attempt 2 results in a huge performance leap compared to the Attempt 1, accessing texture information on every frame is still pretty heavy on the CPU. To further increase the frame rate, I tried alternating renders --- instead of rendering to both the FrameBuffer and the screen on every frame, only render to one of them, and render to the other texture on the next frame.<br>The result is....well less than optimal. Although it has a much higher frame rate (80 ~ 90 FPS), I observed a choppy render, because it only renders to the screen once every 2 frames. Visually it’s almost the same as Attempt 2."
+    },
+    {
+      "type": "video",
+      "src": "gs_skip_frames.mp4"
+    },
+    {
+      "type": "subsection",
+      "html": "Attempt 4: compute splat position based on camera depth"
+    },
+    {
+      "type": "paragraph",
+      "html": "My previous methods have a subtle bug: when computing the position where mouse and splats intersect, the 2 code blocks below is inaccurate and will result in slight jitters of the cursor when moving across the scene. This is because offset1 & offset2 is inverse-proportional to the square of viewport --- a non-linear relationship. When the screen aspect ratio is extreme (far from 1:1), the jittering effect becomes pretty obvious and the raycasting is unusable."
+    },
+    {
+      "type": "image",
+      "src": "gs_shader_bug_1.png"
+    },
+    {
+      "type": "image",
+      "src": "gs_shader_bug_2.png"
+    },
+    {
+      "type": "paragraph",
+      "html": "I need to find a new way to compute raycast splat positions. One method I came up with is based on the camera. In the FrameBuffer pass, I render the camera space z position of all splats. In the render loop, I read the FrameBuffer on cursor position and get the z depth of the closest splat to the camera (I also changed the render order from back to front --- so that whichever splat I get is guaranteed to be the closest to the camera). Based on the current camera world position and the camera-space z depth of the splat, I can do some math and compute the world position of desired splat.<br>Below is my diagram and notes for computing splat raycast position, based on camera position & splat depth."
+    },
+    {
+      "type": "grid",
+      "columns": 3,
+      "items": [
+        {
+          "type": "image",
+          "src": "gs_accurate_camera_note_1.jpg"
+        },
+        {
+          "type": "image",
+          "src": "gs_accurate_camera_note_2.jpg"
+        },
+        {
+          "type": "image",
+          "src": "gs_accurate_camera_note_3.jpg"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "As shown in the video below, now the spatial cursor travels smoothly across the splat scene, free of jitters, regardless of the screen aspect ratio!"
+    },
+    {
+      "type": "video",
+      "src": "gs_accurate_raycast.mp4"
+    },
+    {
+      "type": "subsection",
+      "html": "Final Attempt: taking advantage of user logic"
+    },
+    {
+      "type": "paragraph",
+      "html": "Did I mention subway is one of the best places to think about work? One day on the way home, this idea suddenly came to my mind: I don’t have to raycast all the time!!! (add bold) The spatial cursor needs to raycast only when the user is moving it. When the user is idle or orbiting around an object, their pivot point doesn’t change, nor does the spatial cursor.<br>This is quite a pleasant finding. It doesn’t involve any specific WebGL or shader optimization. Just taking advantage of the user logic. Very simple but effective.<br>Now when the user is idle or navigating in the space, they got a 80~90 FPS, pretty close to the original splat viewer! And when they move the mouse, it occasionally drops to ~50 FPS. Still acceptable. Notice we can still raycast against the scene --- drawing on the splats works pretty smooth."
+    },
+    {
+      "type": "video",
+      "src": "gs_user_logic.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Adding more features to the GS viewer"
+    },
+    {
+      "type": "paragraph",
+      "html": "Now that I have a GS viewer that supports real-time raycasting, what more features can be added to it? One research I looked into was <a class='temp-link' href='https://github.com/Jumpat/SegAnyGAussians' target=\"_blank\" rel=\"noopener noreferrer\">Seg Any Gaussians</a>. After training a Gaussian Splatting model, it uses Meta’s <a class='temp-link' href='https://segment-anything.com/' target=\"_blank\" rel=\"noopener noreferrer\">Segment Anything Model</a> to generate object masks on all input images. The 2D masks are then re-projected onto 3D splats, essentially segmenting the splats based on their categories.<br>This is a pretty interesting research because it “bakes” category / segmentation information into the splats. After a small change in the splat viewer’s data structure, I can visualize clusters of splats that belong to the same object category."
+    },
+    {
+      "type": "video",
+      "src": "gs_saga.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "To add more spatial context / information to the system, I added a custom label feature --- users can select an object / cluster and input their own information."
+    },
+    {
+      "type": "video",
+      "src": "gs_custom_labels.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "I’ve also added support for:<br>1. Loading multiple GS regions trained from different pipelines (the system is compatible with both vanilla and segmented GS scenes)<br>2. Editing GS regions with an interactive bounding box, adjusting their position / rotation / scale<br>3. Selecting & removing individual splats<br>See the demo video below for details."
+    },
+    {
+      "type": "video",
+      "src": "gs_viewer_editing.mp4"
+    }
+  ]
+}

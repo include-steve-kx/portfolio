@@ -1,0 +1,189 @@
+{
+  "title": "buffer.js — new experiments",
+  "documentTitle": "buffer.js — new experiments — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Experiment"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · 2D / 3D Graphics & Interface Design"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/buffer-experiments.mp4",
+      "poster": "project-previews/buffer-experiments.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "The torus and the terrarium are both running on my little character desktop. I filled the disk with sample files for this run.",
+      "label": "buffer.js — new experiments: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "I started with a grid of characters. At some point I wanted it to have a desktop, too."
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "A desktop made of characters"
+            },
+            {
+              "type": "paragraph",
+              "text": "The original Buffer.js drew shapes and motion graphics with text. I kept the character buffer and started drawing windows, menus and cursors into it. Now I can open a piece from the Playroom, move it around the screen, and draw on the same grid."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/desktop.jpg",
+              "alt": "Character-rendered desktop with a CPU-projected torus, Draw and Files windows, presented through WebGL2.",
+              "caption": "The WebGL2 desktop, with the windows, menus and artwork sharing one character grid."
+            },
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/playroom.jpg",
+              "alt": "A Playroom inside the computer",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Playroom lists 27 native character pieces. Wire Garden opens beside it, with clocks, switches and logic gates drawn on the same grid."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "What happens when I save a file?"
+            },
+            {
+              "type": "paragraph",
+              "text": "Once I could open a drawing, I wanted it to be an actual file. So I built a little disk in the browser. The apps use the same Save dialog and file picker. A file can move to a folder while it is open, or go to Trash and be brought back later."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/save.jpg",
+              "alt": "Saving a fresh draft",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The shared Save dialog browses the virtual disk, chooses a name and offers New folder. This notebook contains sample text."
+            },
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/disk.jpg",
+              "alt": "A desktop folder and recoverable Trash",
+              "width": 1600,
+              "height": 1000,
+              "caption": "A sample folder appears on the desktop and in Files. A discarded draft is selected in Trash, where Restore is available."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "The same grid under everything"
+            },
+            {
+              "type": "paragraph",
+              "text": "The torus is projected on the CPU. Wire Garden steps through its cells one generation at a time. Photo Booth samples an image and picks a character for each cell. They each do something different, but they all hand characters and colors to the same buffer."
+            },
+            {
+              "type": "paragraph",
+              "text": "I can switch between HTML and WebGL2 while the desktop is running. HTML updates text lines. WebGL2 keeps a texture full of glyphs and uploads the cells that changed. Then I can add the scan lines, RGB bulbs or fisheye and see the whole desktop through them."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/cpu3d.jpg",
+              "alt": "CPU 3D, presented through WebGL2",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The torus is projected and shaded on the CPU. Its characters, annotations and controls are then presented by the WebGL2 backend."
+            },
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/automata.jpg",
+              "alt": "A sparse automata world",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The built-in Wireworld clocks after exactly 34 generations, paused and zoomed to show both circuits beside the inspector."
+            },
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/photobooth.jpg",
+              "alt": "Photo Booth, still made of text",
+              "width": 1600,
+              "height": 1000,
+              "caption": "Nine effects sample the app’s generated demonstration portrait. The WebGL2 stage presents the resulting characters; no camera feed is in use."
+            },
+            {
+              "type": "image",
+              "src": "work-media/buffer-experiments/about.jpg",
+              "alt": "About This Computer, in characters",
+              "width": 1600,
+              "height": 1000,
+              "caption": "The About panel reports the source revision, branch, browser and active WebGL2 renderer. Local changes refers to the isolated capture adapter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "Andreas Gysin: play.core rendering optimization inspiration.",
+        "Golly: Rule notation and named-rule references.",
+        "Kenney: CC0 pixel cursor icons.",
+        "xterm.js: Glyph atlas and WebGL renderer reference.",
+        "The still-image feature studies use the experimental WebGL branch at c4b224b, from December 3, 2026. Motion is paused in those images and the desktop uses sample files; Photo Booth uses its generated demo portrait."
+      ],
+      "links": [
+        {
+          "label": "Original buffer.js write-up",
+          "href": "bufferJS/index.html"
+        },
+        {
+          "label": "Source repository",
+          "href": "https://github.com/include-steve-kx/buffer.js"
+        }
+      ]
+    }
+  ]
+}

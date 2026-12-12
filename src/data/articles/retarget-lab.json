@@ -1,0 +1,132 @@
+{
+  "title": "Retarget Lab",
+  "documentTitle": "Retarget Lab — Steve's experiments",
+  "layout": "study",
+  "metadata": [
+    {
+      "term": "Year",
+      "value": "2026"
+    },
+    {
+      "term": "Type",
+      "value": "Experiment / Creative Tool"
+    },
+    {
+      "term": "Role",
+      "value": "Creative Developer · WebGPU & Interface Design"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "src": "project-previews/retarget-lab.mp4",
+      "poster": "project-previews/retarget-lab.jpg",
+      "width": 1280,
+      "height": 800,
+      "caption": "I let the same test clip run in the original and narrowed views. Watch the subject and the shapes around it.",
+      "label": "Retarget Lab: 10-second screen recording"
+    },
+    {
+      "type": "opening",
+      "text": "Take a wide video and make it fit a phone. What do you cut, and what do you bend?"
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Use the same frame"
+            },
+            {
+              "type": "paragraph",
+              "text": "I put the original beside the result so I could watch what each method does to a moving subject. A crop can cut off part of the scene. A warp can leave the subject in view and bend the objects around it. Seam carving can remove paths between things I want to keep."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/retarget-lab/workspace-desktop.jpg",
+              "alt": "Retarget Lab"
+            },
+            {
+              "type": "image",
+              "src": "work-media/retarget-lab/workspace-mobile.jpg",
+              "alt": "The workspace on a small screen",
+              "width": 249,
+              "height": 1800,
+              "caption": "The same app arranged for a narrow viewport, using the local synthetic video fixture. Read exact settings from the retained original screenshot."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "blocks": [
+        {
+          "type": "copy",
+          "blocks": [
+            {
+              "type": "section",
+              "text": "Look at the rail and the circle"
+            },
+            {
+              "type": "paragraph",
+              "text": "I made a test clip with a moving subject, a straight rail and a circle. The rail makes bending easy to spot. The circle shows when part of the image has been stretched. I can scrub the results together and turn on a heatmap or a grid to see where the method decided it had room to move."
+            },
+            {
+              "type": "paragraph",
+              "text": "For the side-by-side comparison I run each method at explicit video timestamps. That gives the same moving subject to the shader-based methods and the ones that use pretrained importance or mesh estimates."
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "work-media/retarget-lab/method-comparison.jpg",
+              "alt": "One timestamp, fifteen outputs",
+              "width": 1800,
+              "height": 1787,
+              "caption": "A frame from the labeled comparison montage at2.00s,frame48/144 of the synthetic clip. Timing labels describe this recorded run and configuration."
+            },
+            {
+              "type": "image",
+              "src": "work-media/retarget-lab/rectilinear-output.jpg",
+              "alt": "An isolated rectilinear output",
+              "width": 1800,
+              "height": 1510,
+              "caption": "An archived output image from the earlier240px/128px-analysis verification configuration. It is a solver output, not a new UI release."
+            },
+            {
+              "type": "image",
+              "src": "work-media/retarget-lab/method-gallery.jpg",
+              "alt": "All methods in one gallery",
+              "width": 1144,
+              "height": 1800,
+              "caption": "The app's actual synchronized output gallery for the synthetic clip. These are method variants from one source revision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sources",
+      "notes": [
+        "Avidan & Shamir; Rubinstein et al.: Seam carving objectives.",
+        "Greisen et al.: Rectilinear scale solver adaptation.",
+        "U²-Net / Object-IR authors: Pretrained saliency and deformation models.",
+        "Mediabunny / ONNX Runtime: Media and inference runtimes.",
+        "The comparison clip is a generated test scene. Learned methods use attributed pretrained models; the browser workbench does not claim to reproduce every upstream research system in full."
+      ],
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "title": "Spatial Measurement Tool",
+  "documentTitle": "Spatial Measure Tool",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2022-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Professional",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Project Lead <br> Spatial Interaction Designer <br> 3D Graphics & Shader",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"How do we measure a space? How can we visualize spatial properties?\""
+    },
+    {
+      "type": "video",
+      "src": "final_minimized.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Introduction"
+    },
+    {
+      "type": "paragraph",
+      "html": "<a class='temp-link' href='https://spatialtoolbox.vuforia.com/' target=\"_blank\" rel=\"noopener noreferrer\">Vuforia Spatial Toolbox</a> is a research platform I worked on at PTC Reality Lab. It allows users to scan an environment with LiDAR-enabled iPhone / iPad and perform spatial computing tasks on the generated meshes. I developed a spatial measurement app, aiming to make measuring objects around us (in everyday / research / factory settings) easily.<br>Throughout the development process, I added in more features on geospatial analysis. This app allows users to: <br><br> 1. make measurements: measure length, area, cloth-simulated volume of objects; <br><br> 2. calculate optimal path from point A to point B; <br><br> 3. visualize height / steepness map of the 3D environment using GLSL shaders; <br><br> All features can be used on AR & desktop platforms."
+    },
+    {
+      "type": "image",
+      "src": "measure.png"
+    },
+    {
+      "type": "section",
+      "html": "Measure length & area"
+    },
+    {
+      "type": "paragraph",
+      "html": "Of course it can measure length and area of 3D space --- just like the Apple Measure app. One extra thing it can do is syncing the measure results across all devices in the session.<br>The iPad (AR app, video on the left, green cursor) and desktop (desktop app, video on the right, purple cursor) is using the spatial measure app in the same session. Notice all the measures are synced across the two devices."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "fully_synced_ipad.mp4"
+        },
+        {
+          "type": "video",
+          "src": "fully_synced_computer.mp4"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Measure volume --- cloth simulation"
+    },
+    {
+      "type": "paragraph",
+      "html": "The app measures volume based on a 3D scan of the space. Rough scans often contains holes and irregular shapes. Neither direct volume computation nor hole-filling algorithms give accurate volume results, because these methods make assumptions on whether part of the mesh should be counted towards its volume.<br>On the contrary, cloth simulation is a good way to estimate the volume of an irregular shape, such as a chair or a robot arm."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "volume.mp4"
+        },
+        {
+          "type": "video",
+          "src": "volume_2.mp4"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "I reused my <a class='temp-link' href='../clothSimulation/index.html' target=\"_blank\" rel=\"noopener noreferrer\">interactive cloth project</a>. The algorithm simulates a cloth influenced by several wind forces directed towards the center, gradually wrapping around the object of interest, and computes the volume of the cloth."
+    },
+    {
+      "type": "video",
+      "src": "volume_prototype.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Path Planning"
+    },
+    {
+      "type": "paragraph",
+      "html": "Given the navmesh of the space, I used the A* algorithm to find the shortest path between 2 points."
+    },
+    {
+      "type": "video",
+      "src": "path_finding_demo.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "Something to look into in the future will be: 1. use Web Workers to put this calculation to another thread; 2. use WebGL / WebGPU shaders to compute the path on GPUs; 3. not only calculate path length on a 2D plane & add height information to compute 3D path length."
+    },
+    {
+      "type": "video",
+      "src": "path_finding.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Geospatial Visualization"
+    },
+    {
+      "type": "paragraph",
+      "html": "Several GLSL shaders were implemented to visualize the height & steepness maps of 3D environment. In an agriculture / land planning / moon mission planning session, users can visualize features of the 3D environment they just scanned / imported."
+    },
+    {
+      "type": "video",
+      "src": "map_visualization.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Color mode"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇Visualize the actual colored rendering"
+    },
+    {
+      "type": "video",
+      "src": "map_visualization_color.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Height mode"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇Visualize the height map of the 3D environment. Color ranges from purple (lowest) to red (highest). GLSL shader for this effect is shown below."
+    },
+    {
+      "type": "video",
+      "src": "map_visualization_height.mp4"
+    },
+    {
+      "type": "image",
+      "src": "map_height_shader.png"
+    },
+    {
+      "type": "section",
+      "html": "Steepness mode"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇Visualize the steepness distribution of the 3D space. Color ranges from purple (completely flat, 0 degrees to the ground) to red (completely vertical, 90 degrees to the ground).<br> One cool thing is that users can adjust the slider to control how they want to display the steepness color. GLSL shader for this effect is shown below."
+    },
+    {
+      "type": "video",
+      "src": "map_visualization_steepness.mp4"
+    },
+    {
+      "type": "image",
+      "src": "map_gradient_shader.png"
+    },
+    {
+      "type": "paragraph",
+      "html": "In a geo-analysis / planning scenario, users might be interested in certain regions. For example, regions with steepness <= 45 degrees is walkable. They can toggle on “highlight regions” to have a glimpse of which part satisfies this requirement."
+    },
+    {
+      "type": "video",
+      "src": "map_visualization_walkable.mp4"
+    },
+    {
+      "type": "section",
+      "html": "Collaboration with MIT Media Lab and NASA"
+    },
+    {
+      "type": "paragraph",
+      "html": "During a collaboration between PTC Reality Lab, MIT Media Lab Space Exploration Initiative, and NASA, this app was used to perform measurements and geospatial analysis of a moon surface. Before a moon landing mission, geologists and astronauts can use this tool to measure the length, area, and volume of craters, visualize the height and steepness distribution of the moon's surface, and plan the optimal routes for astronauts and rovers, taking into account the steepness range the vehicle is able to operate within."
+    },
+    {
+      "type": "video",
+      "src": "moon.mp4"
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "moon_height_map.png"
+        },
+        {
+          "type": "image",
+          "src": "moon_steepness_map.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "Me presenting this project during the MIT Media Lab Members Week😄"
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "poster.png"
+        },
+        {
+          "type": "image",
+          "src": "me.jpg"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "html": "Achievements"
+    },
+    {
+      "type": "paragraph",
+      "html": "The spatial measurement app was presented at <a class='temp-link' href='https://youtu.be/iJ6mjTuNPnA?t=658' target=\"_blank\" rel=\"noopener noreferrer\">Augmented World Expo 2024</a>.<br>It was also featured in MIT Media Lab Dava Newman’s Siggraph 2024 keynotes!"
+    },
+    {
+      "type": "image",
+      "src": "dava_siggraph.jpg"
+    }
+  ]
+}

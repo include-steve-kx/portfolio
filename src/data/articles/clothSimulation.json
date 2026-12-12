@@ -1,0 +1,178 @@
+{
+  "title": "Interactive Cloth",
+  "documentTitle": "Interactive Cloth",
+  "layout": "original",
+  "metadata": [
+    {
+      "term": "Time ",
+      "value": " 2022-2024",
+      "html": true
+    },
+    {
+      "term": "Type ",
+      "value": " Experiment",
+      "html": true
+    },
+    {
+      "term": "Role ",
+      "value": " Creative Developer <br> 3D Graphics & Shader",
+      "html": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "html": "\"A series of experiments studying & exploring cloth simulation\""
+    },
+    {
+      "type": "video",
+      "src": "cloth_hand.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "<a class='temp-link' href='https://include-steve-kx.github.io/A-hand-cloth-experience/' target=\"_blank\" rel=\"noopener noreferrer\">Try it yourself</a> or <a class='temp-link' href='https://github.com/include-steve-kx/A-hand-cloth-experience' target=\"_blank\" rel=\"noopener noreferrer\">take a look at the code</a>."
+    },
+    {
+      "type": "section",
+      "html": "Introduction & Challenge"
+    },
+    {
+      "type": "paragraph",
+      "html": "This project started as an initial research for my <a class='temp-link' href='../spatialMeasure/index.html' target=\"_blank\" rel=\"noopener noreferrer\">Spatial Measurement Tool</a>, where users can measure length, area, and volume of 3D objects, based a 3D scan of the space. Measuring length and area is fairly straightforward, but volume requires a little design thinking."
+    },
+    {
+      "type": "paragraph",
+      "html": "To compute the volume of an object, we have 3 methods: <br><br>1. Just compute the volume as-is: (spoiler: it doesn’t work!) A photogrammetry scan often contains holes and irregular shapes --- not compatible with any closed-shape volume calculation algorithms, as they will give out negative results. <br><br>2. Fill out the holes and use method 1:  Still doesn’t work. Hole-filling algorithms make heavy assumptions on whether part of the mesh should be counted towards its volume. These assumptions led to problems when filling holes on objects with weird shapes (eg: a chair, a cup, a ladder). There’s no easy way to tell the algorithm “please don’t fill in the gaps between the ladder”. Maybe in the future, when AI knows the semantic meaning of 3D objects, we can revisit this method.<br><br>3. Wrap a cloth around the object, and compute the volume of the cloth: After eliminating the first 2 methods, this is the only way left. Although cannot produce the exact volume of an object, it gives a nice estimation. It’s a good tradeoff between compatibility (works with all 3D objects, whether they have holes or not), complexity (fairly easy to implement), and speed (fairly fast) <br>"
+    },
+    {
+      "type": "section",
+      "html": "Design"
+    },
+    {
+      "type": "paragraph",
+      "html": "The algorithm simulates a cloth influenced by several wind forces directed towards the center, gradually wrapping around the object of interest, and computes the volume of the cloth.<br>See some of the initial demos below."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "cube_volume.mp4"
+        },
+        {
+          "type": "video",
+          "src": "sphere_volume.mp4"
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "duck_volume.mp4"
+        },
+        {
+          "type": "video",
+          "src": "helmet_volume.mp4"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👇I later ported this project to the <a class='temp-link' href='../spatialMeasure/index.html' target=\"_blank\" rel=\"noopener noreferrer\">Spatial Measurement Tool</a>:"
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "video",
+          "src": "../spatialMeasure/volume.mp4"
+        },
+        {
+          "type": "video",
+          "src": "../spatialMeasure/volume_2.mp4"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "👇Some snippets of this cloth simulation algorithm is shown below. The cloth is made from particles, each having its own position, velocity, acceleration, etc."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "cloth_simulation_particle.png"
+        },
+        {
+          "type": "image",
+          "src": "cloth_simulation_particle_methods.png"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "During one simulation pass, each particle is affected by multiple forces: wind, collision with mesh, and spring force from each other. In the end, a Verlet Integration is computed for all particles. Verlet integration produces a more stable / consistent result than Euler integration."
+    },
+    {
+      "type": "image",
+      "src": "cloth_simulation_simulate_pass.png"
+    },
+    {
+      "type": "paragraph",
+      "html": "At the end of the simulation, I computed the volume of the entire cloth by adding up individual triangles volumes."
+    },
+    {
+      "type": "image",
+      "src": "cloth_simulation_compute_volume.png"
+    },
+    {
+      "type": "section",
+      "html": "Touch the cloth"
+    },
+    {
+      "type": "paragraph",
+      "html": "A few weeks later, I revisited this project. I tried out Google MediaPipe’s hand tracking as an input to “touch” and interact with the cloth.<br>Again, <a class='temp-link' href='https://include-steve-kx.github.io/A-hand-cloth-experience/' target=\"_blank\" rel=\"noopener noreferrer\">try it yourself</a> or <a class='temp-link' href='https://github.com/include-steve-kx/A-hand-cloth-experience' target=\"_blank\" rel=\"noopener noreferrer\">take a look at the code</a>."
+    },
+    {
+      "type": "video",
+      "src": "cloth_hand.mp4"
+    },
+    {
+      "type": "section",
+      "html": "GPU Cloth Simulation"
+    },
+    {
+      "type": "paragraph",
+      "html": "For this website, I wanted to create an interactive cloth in a new way. It has to be fast and interactive --- running on the GPU. I have a lot of experiences in shaders, so this wasn’t too hard for me.<br>If you haven’t done so, <a class='temp-link' href='../' target=\"_blank\" rel=\"noopener noreferrer\">try it out on the home page</a>. Scroll to the \"Interactive Cloth\" project, and move your mouse🖱️ or finger👆 across the cloth to make ripples🌊."
+    },
+    {
+      "type": "video",
+      "src": "cloth_gpu.mp4"
+    },
+    {
+      "type": "paragraph",
+      "html": "👇The GLSL shaders for this effect is shown here."
+    },
+    {
+      "type": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "type": "image",
+          "src": "cloth_gpu_vertex_shader.png"
+        },
+        {
+          "type": "image",
+          "src": "cloth_gpu_fragment_shader.png"
+        }
+      ]
+    }
+  ]
+}
