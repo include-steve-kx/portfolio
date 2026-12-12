@@ -1,5 +1,6 @@
 import { assetUrl, siteBase } from '../site/paths.js';
 import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
+import { showFirstVisitGuide } from '../site/first-visit-guide.js';
 import { categoryNames } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
 import { createProjectPagePrefetcher } from './project-page-prefetch.js';
@@ -11,6 +12,14 @@ const venue = el('venue');
 const projectLink = el('project-link');
 const position = el('project-position');
 const status = el('gallery-status');
+const cameraStatus = el('camera-status');
+const cameraLabels = new Map([
+  ['start', 'Wide view'],
+  ['main', 'Front view'],
+  ['desk', 'Desk view'],
+  ['low', 'Low angle'],
+  ['side', 'Side view'],
+]);
 const filters = el('home-filters');
 const motionButton = el('motion-toggle');
 const tiltButton = el('enable-tilt');
@@ -27,6 +36,7 @@ let nearbyProjects = [];
 let current;
 let gallery;
 let motion = true;
+let cameraStatusTimeout;
 
 function setLink(link, project, from = galleryUrl.current) {
   const external = /^https?:\/\//.test(project.href);
@@ -88,6 +98,25 @@ function writeUrl(url) {
     el('exit-settings').href = publicUrl.href;
   }
   return url;
+}
+
+function requestedCamera() {
+  return new URLSearchParams(location.search).get('camera');
+}
+
+function updateCameraUrl(camera) {
+  const url = galleryUrl.current;
+  if (camera === 'start') url.searchParams.delete('camera');
+  else url.searchParams.set('camera', camera);
+  setLink(projectLink, current, writeUrl(url));
+  prefetchNearbyProjects();
+}
+
+function showCameraStatus(camera) {
+  cameraStatus.textContent = cameraLabels.get(camera) ?? camera.replaceAll('-', ' ');
+  cameraStatus.classList.add('is-visible');
+  clearTimeout(cameraStatusTimeout);
+  cameraStatusTimeout = setTimeout(() => cameraStatus.classList.remove('is-visible'), 3000);
 }
 
 function layerStatus(layer, error) {
@@ -161,13 +190,10 @@ addEventListener('keydown', event => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
     event.preventDefault();
     gallery.step(['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key) ? 1 : -1);
-  } else if (event.target === venue.firstElementChild) {
-    if (event.key === 'Enter') projectLink.click();
-    if (event.code === 'Space' && current.interactive) {
-      event.preventDefault();
-      if (!event.repeat) gallery.interact(current.interactive);
-    }
-  }
+  } else if (event.code === 'Space' || event.key === ' ') {
+    event.preventDefault();
+    if (!event.repeat) gallery.cycleCamera();
+  } else if (event.key === 'Enter' && event.target === venue.firstElementChild) projectLink.click();
 });
 
 function setMotion(enabled) {
@@ -182,6 +208,7 @@ tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
 projectLink.addEventListener('click', galleryUrl.flush);
 addEventListener('hashchange', useRoute);
+addEventListener('popstate', () => gallery?.selectCamera(requestedCamera()));
 document.addEventListener('visibilitychange', prefetchNearbyProjects);
 
 for (const category of ['all', ...categories]) {
@@ -214,6 +241,11 @@ async function boot() {
       mount: venue,
       settingsMount: debug ? settingsMount : null,
       getSelection: () => ({ list, selected: current, motion }),
+      initialCamera: requestedCamera(),
+      onCameraChange(camera) {
+        updateCameraUrl(camera);
+        showCameraStatus(camera);
+      },
       onCurrent: showProject,
       onLoad: (project, slot) => { if (project === current) layerStatus(slot.layer); },
       onError: (project, error) => { if (project === current) layerStatus(null, error); },
@@ -230,10 +262,26 @@ async function boot() {
     });
     home.dataset.state = 'ready';
     tiltButton.hidden = !gallery.needsTiltAction();
-    prefetchNearbyProjects();
+    updateCameraUrl(gallery.cameraView);
   } catch (error) {
     showFallback(error);
+    return;
   }
+  const revealGallery = () => {
+    if (gallery) showCameraStatus(gallery.cameraView);
+  };
+  const guideOpen = showFirstVisitGuide({
+    page: 'gallery',
+    title: 'Explore the projects',
+    controls: [
+      ['Scroll, swipe, ←/→', 'Switch projects'],
+      ['Click, tap, Enter', 'Open a project'],
+      ['Space', 'Change camera'],
+    ],
+    focusAfter: venue.firstElementChild,
+    onDismiss: revealGallery,
+  });
+  if (!guideOpen) revealGallery();
 }
 
 boot();

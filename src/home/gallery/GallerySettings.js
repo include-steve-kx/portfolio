@@ -123,11 +123,10 @@ function mediaMapping(folder, { layer, frame }, carousel) {
 }
 
 function rendererFolders(gui, galleryState, copy) {
-  const { lighting, view, cameraPresets, parallax, resize, rig, cameraTarget, quality,
+  const { lighting, view, cameraOptions, parallax, resize, rig, cameraTarget, quality,
     resolution, antialiasing, renderer, autoExposure, bloom, scene } = galleryState;
   const camera = gui.addFolder('Camera');
-  const presets = Object.fromEntries(Object.keys(cameraPresets).map(name => [name.replace('Cam_', ''), name]));
-  camera.add(view, 'preset', presets).name('View').onChange(resize);
+  camera.add(view, 'preset', cameraOptions).name('View').listen();
   camera.add(view, 'mode', ['parallax', 'fixed']).name('Mode');
   camera.add(view, 'parallax', 0, 6, 0.05).name('Parallax amount');
   camera.add(view, 'fitPortrait').name('Fit Start view to screen').onChange(resize);

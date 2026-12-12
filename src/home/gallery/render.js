@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { assetUrl } from '../../site/paths.js';
 import { AutoExposure } from './AutoExposure.js';
+import { createCameraViews } from './CameraViews.js';
 import { Carousel } from './Carousel.js';
 import { ScrollGestures } from './Gestures.js';
 import { Gallery } from './Gallery.js';
@@ -20,13 +21,7 @@ import { createProjectExhibit, createProjectPoster, loadProjectPosters } from '.
 const venueUrl = assetUrl('gallery/venue.glb');
 const resolutionScale = { auto: 1, full: 1, '75%': 0.75, '50%': 0.5 };
 
-const start = new THREE.Vector3(0.28, 7.808, 22.931);
-const pitch = THREE.MathUtils.degToRad(-8);
-const aim = new THREE.Vector3(0.28, start.y + (start.z - 0.968) * Math.tan(pitch), 0.968);
-const startFov = 39.76;
-const minHalfWidth = Math.tan(THREE.MathUtils.degToRad(startFov / 2)) * 1.29;
-
-export async function startGallery({ mount, settingsMount, getSelection, onCurrent, onLoad, onError, onFatal, onOpenProject,
+export async function startGallery({ mount, settingsMount, getSelection, initialCamera, onCameraChange, onCurrent, onLoad, onError, onFatal, onOpenProject,
   onGyroscopeState, onPlaybackBlocked, debug }) {
   installHaze();
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
@@ -70,13 +65,11 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
   scene.fog = new THREE.FogExp2(0x060a10, 0.03);
-  const camera = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
-  const rig = new THREE.PerspectiveCamera(startFov, 1, 0.05, 300);
+  const cameraViews = createCameraViews(venue.cameras, initialCamera, onCameraChange);
+  const { rig, target: cameraTarget, view, options: cameraOptions } = cameraViews;
+  const camera = new THREE.PerspectiveCamera(rig.fov, 1, 0.05, 300);
   const parallax = new ParallaxInput({ onGyroscopeState });
   const canTilt = parallax.supported && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
-  const view = { preset: 'Start', mode: 'parallax', parallax: 2.32, fitPortrait: true };
-  const cameraTarget = aim.clone();
-  const cameraPresets = { Start: null, ...venue.cameras };
   // Only the scene uses multisampling and depth. The pane composite and bloom use resolved color.
   const postBuffer = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const composer = new EffectComposer(renderer, postBuffer);
@@ -158,33 +151,8 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
       reflection.setSize(reflectionWidth, reflectionHeight);
       reflector.forceUpdate = true;
     }
-    const aspect = width / height;
-    const narrow = width < 640;
-    const halfWidthLimit = narrow ? minHalfWidth * 0.84 : minHalfWidth;
-    const requiredFov = THREE.MathUtils.radToDeg(2 * Math.atan(halfWidthLimit / aspect));
-    const maxFov = aspect < 1 ? 78 : 66;
-    rig.aspect = camera.aspect = aspect;
-    const preset = cameraPresets[view.preset];
-    if (preset) {
-      preset.getWorldPosition(rig.position);
-      preset.getWorldDirection(cameraTarget).multiplyScalar(view.preset === 'Cam_Low' ? 5 : 14).add(rig.position);
-      rig.fov = preset.fov;
-    } else {
-      cameraTarget.copy(aim);
-      rig.position.copy(start);
-      rig.fov = view.fitPortrait ? THREE.MathUtils.clamp(requiredFov, narrow ? 31 : startFov, maxFov) : startFov;
-      if (view.fitPortrait && requiredFov > maxFov) {
-        const halfWidth = Math.tan(THREE.MathUtils.degToRad(maxFov / 2)) * aspect;
-        rig.position.copy(aim).lerp(start, halfWidthLimit / halfWidth);
-      }
-      if (aspect > 1 && height < 460) {
-        // Keep the center hoist above the text on short landscape viewports.
-        const shortViewPitch = THREE.MathUtils.degToRad(10 - rig.fov / 2);
-        cameraTarget.y = rig.position.y + (rig.position.z - cameraTarget.z) * Math.tan(shortViewPitch);
-      }
-      rig.position.x = cameraTarget.x = 0;
-    }
-    rig.lookAt(cameraTarget);
+    cameraViews.resize(width, height);
+    camera.aspect = rig.aspect;
     camera.fov = rig.fov;
     camera.updateProjectionMatrix();
   }
@@ -194,8 +162,13 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
 
   const smooth = new THREE.Vector2(), stride = new THREE.Vector3(), up = new THREE.Vector3();
   function updateCamera(dt) {
+    cameraViews.update(dt);
+    if (camera.fov !== rig.fov) {
+      camera.fov = rig.fov;
+      camera.updateProjectionMatrix();
+    }
     const input = parallax.update({ mouse: carousel.motion });
-    const amount = view.mode === 'parallax' ? (compact ? 0.45 : 1) * view.parallax : 0;
+    const amount = view.mode === 'parallax' ? (compact ? 0.45 : 1) * view.parallax * view.parallaxScale : 0;
     const k = 1 - Math.exp(-dt * 7);
     smooth.x += (input.x * amount - smooth.x) * k;
     smooth.y += (input.y * amount - smooth.y) * k;
@@ -216,7 +189,7 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   let monitorDraws = 0;
   const controls = settingsModule?.createGallerySettings(settingsMount, {
     floor, gallery, scene, renderer, carousel, lighting, localFiles, mappings,
-    view, cameraPresets, parallax, rig, cameraTarget, quality, autoExposure, bloom,
+    view, cameraOptions, parallax, rig, cameraTarget, quality, autoExposure, bloom,
     resize,
     resolution() {
       slowFor = fastFor = 0;
@@ -351,6 +324,9 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
   carousel.setList(list, selected);
   if (settingsMount) window.app = { THREE, renderer, scene, camera, rig, carousel, venue, lighting, monitor, gallery, controls, parallax };
   return {
+    get cameraView() { return view.preset; },
+    selectCamera: cameraViews.select,
+    cycleCamera: cameraViews.cycle,
     setProjects(entries, selected) {
       gestures.cancel();
       carousel.setList(entries, selected);
@@ -360,6 +336,5 @@ export async function startGallery({ mount, settingsMount, getSelection, onCurre
     needsTiltAction: () => canTilt && parallax.requiresPermission && ['Off', 'Denied'].includes(parallax.gyro.state),
     enableTilt: () => parallax.enableGyroscope(),
     retryPlayback: () => carousel.retryPlayback(),
-    interact: action => carousel.currentSlot?.layer?.control?.(action),
   };
 }

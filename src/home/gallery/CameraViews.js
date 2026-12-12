@@ -1,0 +1,133 @@
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+
+const preferredOrder = ['Cam_Main', 'Cam_Desk', 'Cam_Low', 'Cam_Side'];
+const startPosition = new Vector3(0, 7.808, 22.931);
+const startPitch = MathUtils.degToRad(-8);
+const startTarget = new Vector3(0, startPosition.y + (startPosition.z - 0.968) * Math.tan(startPitch), 0.968);
+const startFov = 39.76;
+const startHalfWidth = Math.tan(MathUtils.degToRad(startFov / 2)) * 1.29;
+const deskPosition = new Vector3(3.3, 1.22, 5.56);
+const deskTarget = new Vector3(2.95, 1.72, -1);
+const deskPortraitPosition = new Vector3(3.32, 1.22, 5.9);
+const deskPortraitTarget = new Vector3(3.18, 1.72, -1);
+const deskParallaxScale = 0.08;
+
+export function createCameraViews(cameras, initialView, onChange) {
+  const presets = new Map([['start', { label: 'Start', source: null }]]);
+  const cameraNames = new Set([...preferredOrder, ...Object.keys(cameras)]);
+  for (const name of cameraNames) {
+    if (name === 'Cam_Desk') {
+      presets.set('desk', { label: 'Desk', source: null });
+      continue;
+    }
+    if (!Object.hasOwn(cameras, name)) continue;
+    const label = name.replace(/^Cam_/, '');
+    const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (!presets.has(id)) presets.set(id, { label, source: cameras[name] });
+  }
+  const order = [...presets.keys()];
+  const options = Object.fromEntries([...presets].map(([id, { label }]) => [label, id]));
+  const resolve = id => presets.has(id?.toLowerCase()) ? id.toLowerCase() : 'start';
+  let selected = resolve(initialView);
+  let parallaxScale = selected === 'desk' ? deskParallaxScale : 1;
+  let fromParallaxScale = parallaxScale;
+  const view = {
+    get preset() { return selected; },
+    set preset(id) { select(id); },
+    get parallaxScale() { return parallaxScale; },
+    mode: 'parallax',
+    parallax: 2.32,
+    fitPortrait: true,
+  };
+  const rig = new PerspectiveCamera(startFov, 1, 0.05, 300);
+  const target = new Vector3();
+  const fromPosition = new Vector3(), fromTarget = new Vector3();
+  const toPosition = new Vector3(), toTarget = new Vector3();
+  let fromFov = startFov, toFov = startFov;
+  let width = 1, height = 1;
+  let elapsed = 0, duration = 0;
+
+  function fitDestination() {
+    if (selected === 'desk') {
+      const portrait = 1 - MathUtils.smoothstep(rig.aspect, 0.62, 1.4);
+      toPosition.lerpVectors(deskPosition, deskPortraitPosition, portrait);
+      toTarget.lerpVectors(deskTarget, deskPortraitTarget, portrait);
+      // Keep the full monitor in frame as the viewport narrows.
+      const requiredFov = MathUtils.radToDeg(2 * Math.atan(0.5 / rig.aspect));
+      toFov = MathUtils.clamp(requiredFov, 48, 100);
+      return;
+    }
+
+    const { source } = presets.get(selected);
+    if (source) {
+      source.getWorldPosition(toPosition);
+      source.getWorldDirection(toTarget).multiplyScalar(selected === 'low' ? 5 : 14).add(toPosition);
+      toFov = source.fov;
+      return;
+    }
+
+    toPosition.copy(startPosition);
+    toTarget.copy(startTarget);
+    const narrow = width < 640;
+    const halfWidthLimit = narrow ? startHalfWidth * 0.84 : startHalfWidth;
+    const requiredFov = MathUtils.radToDeg(2 * Math.atan(halfWidthLimit / rig.aspect));
+    const maxFov = rig.aspect < 1 ? 78 : 66;
+    toFov = view.fitPortrait ? MathUtils.clamp(requiredFov, narrow ? 31 : startFov, maxFov) : startFov;
+    if (view.fitPortrait && requiredFov > maxFov) {
+      const halfWidth = Math.tan(MathUtils.degToRad(maxFov / 2)) * rig.aspect;
+      toPosition.copy(startTarget).lerp(startPosition, halfWidthLimit / halfWidth);
+    }
+    if (rig.aspect > 1 && height < 460) {
+      // Keep the center hoist above the text on short landscape viewports.
+      const pitch = MathUtils.degToRad(10 - toFov / 2);
+      toTarget.y = toPosition.y + (toPosition.z - toTarget.z) * Math.tan(pitch);
+    }
+  }
+
+  function applyPose(progress) {
+    rig.position.lerpVectors(fromPosition, toPosition, progress);
+    target.lerpVectors(fromTarget, toTarget, progress);
+    rig.fov = MathUtils.lerp(fromFov, toFov, progress);
+    parallaxScale = MathUtils.lerp(fromParallaxScale, selected === 'desk' ? deskParallaxScale : 1, progress);
+    rig.lookAt(target);
+  }
+
+  function transitionToPose() {
+    fromPosition.copy(rig.position);
+    fromTarget.copy(target);
+    fromFov = rig.fov;
+    fromParallaxScale = parallaxScale;
+    fitDestination();
+    elapsed = 0;
+    duration = MathUtils.clamp(fromPosition.distanceTo(toPosition) / 10, 1.15, 1.75);
+  }
+
+  function select(id) {
+    const next = resolve(id);
+    if (next === selected) return;
+    selected = next;
+    transitionToPose();
+    onChange?.(selected);
+  }
+
+  return {
+    rig,
+    target,
+    view,
+    options,
+    select,
+    cycle() { select(order[(order.indexOf(selected) + 1) % order.length]); },
+    resize(nextWidth, nextHeight) {
+      width = nextWidth;
+      height = nextHeight;
+      rig.aspect = width / height;
+      fitDestination();
+      if (elapsed >= duration) applyPose(1);
+    },
+    update(dt) {
+      if (elapsed >= duration) return;
+      elapsed = Math.min(elapsed + dt, duration);
+      applyPose(MathUtils.smootherstep(elapsed, 0, duration));
+    },
+  };
+}

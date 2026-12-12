@@ -2,7 +2,9 @@
 
 ## Run locally
 
-Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. The gallery opens on Vertical Transit. Use the category tags to filter the projects. Scroll, swipe, or use the arrow keys to browse. Click the centered exhibit or its title to open the project. Move a pointer over the cloth to make ripples, or press Space with the gallery canvas focused to activate the live exhibit. The centered exhibit and its visible neighbors play their recordings. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer run live in the gallery and on the desk monitor.
+Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local server. The gallery opens on Vertical Transit. Use the category tags to filter the projects. Scroll, swipe, or use the arrow keys to browse. Click the centered exhibit or its title to open the project. Move a pointer over the cloth to make ripples. The centered exhibit and its visible neighbors play their recordings. Dora's Firefly, Interactive Cloth, GLSL Comic Book, and Reer run live in the gallery and on the desk monitor.
+
+Press Space to cycle through Start, Main, Low, and Side. The gallery starts at Start unless the URL names a camera, for example `?camera=side`. Add `?guide=1` to the gallery or About URL to replay its guide. Use `&guide=1` if the URL already has a query.
 
 The gallery renders at 75% resolution by default. Add `?debug` or `?debug=` to open Gallery settings and change **Venue & render → Resolution**. Use **Project lights** to set side and center intensity, **RGB screen** to tune the original RGB tiles, and **Panes** to adjust refraction, texture, and panel gaps. Drop an image, recording, or self-contained GLB or glTF onto the page to preview it locally. **Restore original exhibit** returns to the project. The mapping and camera folders can copy their values as JSON.
 
