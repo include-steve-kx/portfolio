@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RIPPLE_COUNT, vsClothSource, fsClothSource } from '../../pages/clothSimulation/shader.js';
+import { RIPPLE_COUNT, vsClothSource, fsClothSource } from './shaders/cloth.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
 
 // The gallery keeps the cloth face-on. Give the depth waves a vertical component

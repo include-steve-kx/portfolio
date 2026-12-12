@@ -4,10 +4,10 @@ import {
   draw_points_start_percentage, draw_points_end_percentage,
   draw_full_mesh_start_percentage, draw_full_mesh_end_percentage,
   draw_explosion_start_percentage, draw_explosion_end_percentage,
-} from '../../pages/reer/constants.js';
-import { points, points_fat } from '../../pages/reer/points.js';
-import { vsReerChairSource, fsReerChairSource } from '../../pages/reer/shaders.js';
-import { parabola, remap, remap01, remapCurveEaseIn1, remapCurveEaseOut2 } from '../../pages/reer/mathUtils.js';
+} from './reer/constants.js';
+import { points, points_fat } from './reer/points.js';
+import { vsReerChairSource, fsReerChairSource } from './reer/shaders.js';
+import { parabola, remap, remap01, remapCurveEaseIn1, remapCurveEaseOut2 } from './reer/mathUtils.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
 import { easeToTravelLimit, galleryEnclosure } from '../gallery/GalleryEnclosure.js';
 

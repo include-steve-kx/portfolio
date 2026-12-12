@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { bendComicPages, vsComicBookSource, fsComicBookSource } from '../../pages/comicBook/shader.js';
-import { remapCurveEaseOut2 } from '../../mathUtils.js';
+import { bendComicPages, vsComicBookSource, fsComicBookSource } from './shaders/comic.js';
+import { remapCurveEaseOut2 } from './shaders/math.js';
 import { ExhibitModel } from '../gallery/ExhibitModel.js';
 import pageSheetUrl from './comic-pages.webp';
 

@@ -1,4 +1,4 @@
-import {mathUtilShader, remap, smoothstep} from "../../mathUtils.js";
+import {mathUtilShader, remap, smoothstep} from "./math.js";
 
 export function bendComicPages(pages, progress) {
     const overlap = 27;

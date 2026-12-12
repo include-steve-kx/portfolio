@@ -1,4 +1,4 @@
-import {mathUtilShader} from "../../mathUtils.js";
+import {mathUtilShader} from "./math.js";
 
 const commonShader = `
     ${mathUtilShader}
