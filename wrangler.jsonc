@@ -1,6 +1,12 @@
 {
   "name": "steve-portfolio",
   "compatibility_date": "2026-12-11",
+  "build": {
+    "command": "export PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN=https://media.stevekx.com && npm run build:cloudflare && npm run verify:cloudflare"
+  },
+  "routes": [
+    { "pattern": "stevekx.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist-cloudflare"
   }
