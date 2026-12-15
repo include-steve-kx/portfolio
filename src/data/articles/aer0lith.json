@@ -76,12 +76,7 @@
     {
       "type": "sources",
       "notes": [],
-      "links": [
-        {
-          "label": "Source repository",
-          "href": "https://github.com/include-steve-kx/aer0lith"
-        }
-      ],
+      "links": [],
       "editHistory": true
     }
   ]

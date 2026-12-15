@@ -1143,12 +1143,7 @@
       "caption": "A schematic of the implemented systems. Connections show how their data and behavior link."
     },
     "notes": [],
-    "links": [
-      {
-        "label": "Source repository",
-        "href": "https://github.com/include-steve-kx/aer0lith"
-      }
-    ],
+    "links": [],
     "tracks": [
       {
         "id": "all-images",
