@@ -4,6 +4,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { createCameraViews } from '../src/home/gallery/CameraViews.js';
 import { StartupScan, scanRadius } from '../src/home/gallery/StartupScan.js';
 import { loadScanSettings, saveScanSettings, scanDefaults } from '../src/home/gallery/ScanSettings.js';
+import { createRoomLighting } from '../src/home/gallery/RoomLighting.js';
 
 function fixture(settings = {}) {
   const scan = new StartupScan({ ...scanDefaults, ...settings });
@@ -178,5 +179,22 @@ test('glass only uses a temporary render target during the scan', () => {
   scan.render(renderer, null, buffer);
   assert.equal(draws, 5);
   assert.equal(scan.target, null);
+  scan.dispose();
+});
+
+test('returning from a project keeps the original room fade and clears even a paused scan', () => {
+  const { scan, tick } = fixture();
+  scan.seek(.45);
+  tick(.1);
+  const room = createRoomLighting();
+  scan.finish();
+  room.reveal();
+  room.update(.5, false);
+  tick(.5);
+  assert.ok(room.uniforms.uRoomGlow.value > 0 && room.uniforms.uRoomGlow.value < 1);
+  assert.equal(scan.enabled, false);
+  assert.equal(scan.radius, null);
+  room.update(1, false);
+  assert.equal(room.uniforms.uRoomGlow.value, 1);
   scan.dispose();
 });

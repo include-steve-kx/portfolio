@@ -1,7 +1,7 @@
-import { assetUrl, siteBase } from '../site/paths.js';
+import { assetUrl, pagePath, siteBase } from '../site/paths.js';
 import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
 import { showFirstVisitGuide } from '../site/first-visit-guide.js';
-import { categoryNames } from '../data/projects.js';
+import { categoryNames, detailRoutes } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
 import { createProjectPagePrefetcher } from './project-page-prefetch.js';
 
@@ -37,6 +37,16 @@ let current;
 let gallery;
 let motion = true;
 let cameraStatusTimeout;
+
+// A fresh gallery document can also be a return from a detail page.
+function returningToGallery() {
+  const type = performance.getEntriesByType('navigation')[0]?.type;
+  if (type === 'reload') return false;
+  if (type === 'back_forward') return true;
+  const previous = window.navigation?.activation?.from?.url || document.referrer;
+  return previous?.startsWith(portfolioBase.href) &&
+    detailRoutes.has(pagePath(new URL(previous).pathname.slice(portfolioBase.pathname.length)));
+}
 
 function setLink(link, project, from = galleryUrl.current) {
   const external = /^https?:\/\//.test(project.href);
@@ -265,6 +275,10 @@ async function boot() {
     updateCameraUrl(gallery.cameraView);
   } catch (error) {
     showFallback(error);
+    return;
+  }
+  if (returningToGallery()) {
+    gallery.revealRoom(false);
     return;
   }
   const revealGallery = () => {

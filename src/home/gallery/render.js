@@ -15,6 +15,7 @@ import { ParallaxInput } from './Parallax.js';
 import { ProjectLighting } from './ProjectLighting.js';
 import { createProjectMappings } from './ProjectMapping.js';
 import { createRoomLighting } from './RoomLighting.js';
+import { StartupScan } from './StartupScan.js';
 import { loadVenue } from './Venue.js';
 import { bindGalleryPointer } from './pointer.js';
 import { createProjectExhibit, createProjectPoster, loadProjectPosters } from '../project-media.js';
@@ -90,6 +91,8 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(autoExposure);
   composer.addPass(bloom);
+  const scan = new StartupScan();
+  composer.addPass(scan);
   const outputPass = new OutputPass();
   composer.addPass(outputPass);
 
@@ -200,7 +203,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   let lastDebug = 0;
   let monitorDraws = 0;
   const controls = settingsModule?.createGallerySettings(settingsMount, {
-    floor, gallery, scene, renderer, carousel, lighting, localFiles, mappings,
+    floor, gallery, scene, renderer, carousel, lighting, localFiles, mappings, scan,
     view, cameraOptions, flyCamera, parallax, rig, cameraTarget, quality, autoExposure, bloom,
     resize,
     resolution() {
@@ -236,6 +239,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
     venue.dispose();
     autoExposure.dispose();
     bloom.dispose();
+    scan.dispose();
     outputPass.dispose();
     composer.dispose();
     renderer.dispose();
@@ -296,6 +300,8 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
       if (venue.blinkTime && carousel.motion) venue.blinkTime.value += dt;
       floor.uFogDensity.value = scene.fog.density;
       autoExposure.update(renderer, dt);
+      scan.update(dt, camera, sceneBuffer, cameraViews.startEye);
+      outputPass.enabled = !scan.enabled;
       composer.readBuffer = sceneBuffer;
       composer.writeBuffer = postBuffer;
       composer.render(dt);
@@ -309,6 +315,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
           project: carousel.current.id, kind: layer?.kind || 'loading', piece: layer?.state?.(), monitorDraws,
           monitorPresent: Boolean(venue.laptopScreen), position: carousel.pos, frameMs: average,
           roomColor: '#' + lighting.color.getHexString(),
+          scanRadius: scan.radius,
           roomLightLevel: uRoomGlow.value,
           projectLights: lighting.fixtures.map(({ slot, light }, index) => ({
             project: slot?.entry.id,
@@ -333,6 +340,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   doc.addEventListener('visibilitychange', visibilityChanged, listenerOptions);
   doc.defaultView.addEventListener('pageshow', event => {
     if (!event.persisted || dead) return;
+    scan.finish();
     roomLighting.rewind();
     if (doc.hidden) return;
     cancelAnimationFrame(raf);
@@ -347,7 +355,12 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
     get cameraView() { return view.preset; },
     selectCamera: cameraViews.select,
     cycleCamera: cameraViews.cycle,
-    revealRoom: roomLighting.reveal,
+    revealRoom(startup = true) {
+      roomLighting.reveal();
+      if (startup && scan.settings.enabled) scan.replay();
+      else scan.finish();
+    },
+    replayScan: () => scan.replay(),
     setProjects(entries, selected) {
       gestures.cancel();
       carousel.setList(entries, selected);
