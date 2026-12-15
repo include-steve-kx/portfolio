@@ -42,13 +42,31 @@ export function createCameraViews(cameras, initialView, onChange) {
   };
   const rig = new PerspectiveCamera(startFov, 1, 0.05, 300);
   const target = new Vector3();
+  const startEye = startPosition.clone();
   const fromPosition = new Vector3(), fromTarget = new Vector3();
   const toPosition = new Vector3(), toTarget = new Vector3();
   let fromFov = startFov, toFov = startFov;
   let width = 1, height = 1;
   let elapsed = 0, duration = 0;
 
+  // Compute Start even when a link opens another view. The survey wave
+  // originates here, independent of the live camera and pointer parallax.
+  function fitStart() {
+    startEye.copy(startPosition);
+    if (!view.fitPortrait) return startFov;
+    const narrow = width < 640;
+    const halfWidthLimit = narrow ? startHalfWidth * 0.84 : startHalfWidth;
+    const requiredFov = MathUtils.radToDeg(2 * Math.atan(halfWidthLimit / rig.aspect));
+    const maxFov = rig.aspect < 1 ? 78 : 66;
+    if (requiredFov > maxFov) {
+      const halfWidth = Math.tan(MathUtils.degToRad(maxFov / 2)) * rig.aspect;
+      startEye.copy(startTarget).lerp(startPosition, halfWidthLimit / halfWidth);
+    }
+    return MathUtils.clamp(requiredFov, narrow ? 31 : startFov, maxFov);
+  }
+
   function fitDestination() {
+    const fittedFov = fitStart();
     const pose = poses.get(selected);
     if (pose) {
       toPosition.copy(pose.position);
@@ -75,17 +93,9 @@ export function createCameraViews(cameras, initialView, onChange) {
       return;
     }
 
-    toPosition.copy(startPosition);
+    toPosition.copy(startEye);
     toTarget.copy(startTarget);
-    const narrow = width < 640;
-    const halfWidthLimit = narrow ? startHalfWidth * 0.84 : startHalfWidth;
-    const requiredFov = MathUtils.radToDeg(2 * Math.atan(halfWidthLimit / rig.aspect));
-    const maxFov = rig.aspect < 1 ? 78 : 66;
-    toFov = view.fitPortrait ? MathUtils.clamp(requiredFov, narrow ? 31 : startFov, maxFov) : startFov;
-    if (view.fitPortrait && requiredFov > maxFov) {
-      const halfWidth = Math.tan(MathUtils.degToRad(maxFov / 2)) * rig.aspect;
-      toPosition.copy(startTarget).lerp(startPosition, halfWidthLimit / halfWidth);
-    }
+    toFov = fittedFov;
     if (rig.aspect > 1 && height < 460) {
       // Keep the center hoist above the text on short landscape viewports.
       const pitch = MathUtils.degToRad(10 - toFov / 2);
@@ -122,6 +132,7 @@ export function createCameraViews(cameras, initialView, onChange) {
   return {
     rig,
     target,
+    get startEye() { return poses.get('start')?.position ?? startEye; },
     view,
     options,
     select,
