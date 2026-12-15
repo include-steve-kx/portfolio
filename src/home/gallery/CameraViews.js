@@ -6,10 +6,10 @@ const startPitch = MathUtils.degToRad(-8);
 const startTarget = new Vector3(0, startPosition.y + (startPosition.z - 0.968) * Math.tan(startPitch), 0.968);
 const startFov = 39.76;
 const startHalfWidth = Math.tan(MathUtils.degToRad(startFov / 2)) * 1.29;
-const deskPosition = new Vector3(3.3, 1.22, 5.56);
-const deskTarget = new Vector3(2.95, 1.72, -1);
-const deskPortraitPosition = new Vector3(3.32, 1.22, 5.9);
-const deskPortraitTarget = new Vector3(3.18, 1.72, -1);
+const deskPosition = new Vector3(3.265021, 1.156986, 5.911485);
+const deskTarget = new Vector3(2.113792, 2.356868, -0.463549);
+const deskPortraitPosition = deskPosition.clone().add(new Vector3(0.02, 0, 0.34));
+const deskPortraitTarget = deskTarget.clone().add(new Vector3(0.6, 0, 0));
 const deskParallaxScale = 0.08;
 
 export function createCameraViews(cameras, initialView, onChange) {
@@ -37,7 +37,7 @@ export function createCameraViews(cameras, initialView, onChange) {
     set preset(id) { select(id); },
     get parallaxScale() { return parallaxScale; },
     mode: 'parallax',
-    parallax: 2.32,
+    parallax: 2.5,
     fitPortrait: true,
   };
   const rig = new PerspectiveCamera(startFov, 1, 0.05, 300);

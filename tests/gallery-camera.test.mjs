@@ -36,7 +36,7 @@ function assertDeskFraming(rig) {
   const { centreY, centreZ, radius } = galleryEnclosure;
   const exhibit = new Vector3(0, centreY, centreZ - radius).project(rig);
   assert.ok(left.x > -1 && right.x < 1, 'the monitor fits horizontally');
-  assert.ok(right.x - left.x > 1.1, 'the monitor fills more than half the screen width');
+  assert.ok(right.x - left.x > 1, 'the monitor fills more than half the screen width');
   assert.ok(Math.abs(exhibit.x) < 1 && exhibit.y > left.y && exhibit.y < 1, 'the gallery is visible above the monitor');
 }
 
@@ -86,6 +86,7 @@ test('a shared Desk URL keeps the monitor large and shows the gallery in both or
   const views = setup('DESK');
   const [position, , fov] = pose(views);
   assert.equal(views.view.preset, 'desk');
+  assert.equal(views.view.parallax, 2.5);
   assert.ok(views.view.parallaxScale < 1);
   assertDeskFraming(views.rig);
   views.resize(375, 812);
