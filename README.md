@@ -39,7 +39,13 @@ npm run preview:cloudflare -- --host 127.0.0.1 --strictPort
 
 Open [the root-path preview](http://127.0.0.1:8086/). The standard build uses `/portfolio/`. Both builds use Vite for all page scripts and styles, including the About worker. Production bundles are minified and have no public source maps.
 
-Workers Builds can use `npm run build:cloudflare` followed by `npx wrangler deploy`. `wrangler.jsonc` publishes `dist-cloudflare/`. Set `PORTFOLIO_SITE_ORIGIN` to the chosen HTTPS site origin for sharing metadata. Set `PORTFOLIO_MEDIA_ORIGIN` to the HTTPS R2 media origin for deployment. Upload the video files to R2 with their paths under `public/` as object keys, and allow the site origin in the bucket's CORS configuration. The build then keeps their existing URLs as redirects to R2. With no media origin configured, the local preview uses the original videos from `public/`.
+## Deploy to stevekx.com
+
+Run `npx wrangler deploy` from the repository root. The production configuration in `wrangler.jsonc` builds and verifies `dist-cloudflare/` for `https://stevekx.com`. Workers Static Assets serves the pages and redirects existing video URLs to `https://media.stevekx.com` with HTTP 307. The local preview above still uses the videos in `public/`.
+
+Before deploying a new or changed video, upload it to the Standard R2 bucket `steve-portfolio-media`. Use its exact path relative to `public/` as the object key and set its video content type. The bucket allows cross-origin GET and HEAD requests from `https://stevekx.com` for the gallery's video textures. Deploying the site does not upload videos.
+
+If R2 is unavailable, rebuild with `PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN= npm run build:cloudflare` and run `npx wrangler deploy --config wrangler.fallback.jsonc`. This serves the videos from Workers with the byte-range handler in `src/cloudflare/worker.js`. Run the normal production deploy to switch back to R2.
 
 - [Project inventory](docs/project-inventory.md)
 - [Content, voice, and migration notes](docs/content-and-voice.md)
