@@ -1,0 +1,16 @@
+{
+  "name": "steve-portfolio",
+  "main": "./src/cloudflare/worker.js",
+  "compatibility_date": "2026-12-11",
+  "routes": [
+    { "pattern": "stevekx.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist-cloudflare",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*.mp4", "/*.mov", "/*.m4v", "/*.webm", "/*.ogv",
+      "/*.MP4", "/*.MOV", "/*.M4V", "/*.WEBM", "/*.OGV"
+    ]
+  }
+}

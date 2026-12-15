@@ -1,4 +1,4 @@
-import { readdir, rm } from 'node:fs/promises';
+import { readdir, rm, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
 export const portraitArchive = 'models/me.ply';
@@ -46,10 +46,16 @@ export function cloudflareAssets(mediaOrigin) {
                 type: 'asset', fileName: '_headers',
                 source: '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n',
             });
+            const files = (await assetPaths(publicDir)).filter(isVideoFile);
             if (mediaOrigin) {
-                videos = (await assetPaths(publicDir)).filter(isVideoFile);
+                videos = files;
                 this.emitFile({ type: 'asset', fileName: '_redirects', source: mediaRedirects(videos, mediaOrigin) });
             }
+            const sizes = mediaOrigin ? [] : await Promise.all(files.map(async file => [
+                objectPath(file), (await stat(join(publicDir, file))).size,
+            ]));
+            this.emitFile({ type: 'asset', fileName: '.video-sizes.json', source: JSON.stringify(Object.fromEntries(sizes)) });
+            this.emitFile({ type: 'asset', fileName: '.assetsignore', source: '.video-sizes.json\n' });
         },
         async writeBundle({ dir }) {
             // Only remove generated copies. The original files remain available for local builds and R2 uploads.
