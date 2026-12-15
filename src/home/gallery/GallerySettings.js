@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { fileKind, mediaTypes } from './LocalPreview.js';
 import { GalleryBackground } from './GalleryBackground.js';
 import { fitControl, mappingValues, mediaControls, modelControls, offsetControls } from './ProjectMapping.js';
+import { glassControls, saveScanSettings, scanControls, scanDefaults } from './ScanSettings.js';
 
 export { createFileExhibit } from './LocalPreview.js';
 export { createFlyCamera } from './FlyCamera.js';
@@ -60,6 +61,58 @@ function addControls(folder, object, controls, change) {
     const control = folder.add(object, key, ...range).name(label);
     if (change) control.onChange(change);
   }
+}
+
+function startupScanControls(gui, scan, copy, report) {
+  const folder = gui.addFolder('Startup scan');
+  const { settings } = scan;
+  const save = () => {
+    report.textContent = saveScanSettings(settings) ? '' : 'Scan settings will be kept for this visit.';
+  };
+  const preview = {
+    get percent() { return Math.round(scan.progress * 1000) / 10; },
+    set percent(value) { scan.seek(value / 100); },
+    toggle() {
+      if (scan.progress === 1) scan.replay();
+      else scan.playing = !scan.playing;
+    },
+    reset() {
+      Object.assign(settings, scanDefaults);
+      scan.applySettings();
+      for (const control of folder.controllersRecursive()) control.updateDisplay();
+      save();
+      scan.replay();
+    },
+    copy: () => copy(settings, 'Scan settings copied.'),
+  };
+  folder.add(settings, 'enabled').name('Play on startup');
+  folder.add(preview, 'toggle').name('Play / pause scan');
+  folder.add(preview, 'percent', 0, 100, 0.1).name('Progress (%)').listen();
+  const help = document.createElement('p');
+  help.className = 'settings-status';
+  help.textContent = 'Drag Progress to hold a frame. Replay scan starts over.';
+  folder.$children.append(help);
+  const glass = folder.addFolder('Glass blob');
+  glass.add(settings, 'glassEnabled').name('Enable glass');
+  addControls(glass, settings, glassControls);
+  glass.close();
+  folder.addColor(settings, 'color').name('Scan color');
+  addControls(folder, settings, scanControls);
+  folder.add(preview, 'reset').name('Reset scan defaults');
+  folder.add(preview, 'copy').name('Copy scan JSON');
+  folder.onChange(({ object, property }) => {
+    if (object !== settings) return;
+    if (property === 'enabled') {
+      if (settings.enabled) scan.replay();
+      else scan.finish();
+      return;
+    }
+    scan.applySettings();
+    // Show edits immediately, even if startup finished before opening the panel.
+    if (scan.progress === 1 && property !== 'duration') scan.seek(.44);
+  });
+  folder.onFinishChange(({ object }) => { if (object === settings) save(); });
+  folder.close();
 }
 
 function projectLightControls(gui, lighting) {
@@ -231,6 +284,7 @@ export function createGallerySettings(mount, galleryState) {
     previewFile(event.dataTransfer.files[0]);
   }, options);
 
+  startupScanControls(gui, galleryState.scan, copy, report);
   surfaceFolders(gui, floor, gallery);
   projectLightControls(gui, lighting);
   const screen = gui.addFolder('RGB screen');

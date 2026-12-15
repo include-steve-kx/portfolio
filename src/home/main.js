@@ -217,6 +217,7 @@ motionButton.addEventListener('click', () => setMotion(!motion));
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
 projectLink.addEventListener('click', galleryUrl.flush);
+el('replay-scan').addEventListener('click', () => gallery?.replayScan());
 addEventListener('hashchange', useRoute);
 addEventListener('popstate', () => gallery?.selectCamera(requestedCamera()));
 document.addEventListener('visibilitychange', prefetchNearbyProjects);
