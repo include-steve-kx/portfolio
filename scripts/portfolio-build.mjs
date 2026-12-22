@@ -1,7 +1,10 @@
-import { readdir, rm, stat } from 'node:fs/promises';
+import { copyFile, readdir, rm, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const portraitArchive = 'models/me.ply';
+const aerialDemo = 'work-media/lookout-aerial/aerial-view-demo.mp4';
+const aerialDemoFallback = fileURLToPath(new URL('../src/cloudflare/media/aerial-view-demo.mp4', import.meta.url));
 export const isVideoFile = path => /\.(mp4|mov|m4v|webm|ogv)$/i.test(path);
 export const isScript = path => /\.[cm]?js$/i.test(path);
 
@@ -52,7 +55,7 @@ export function cloudflareAssets(mediaOrigin) {
                 this.emitFile({ type: 'asset', fileName: '_redirects', source: mediaRedirects(videos, mediaOrigin) });
             }
             const sizes = mediaOrigin ? [] : await Promise.all(files.map(async file => [
-                objectPath(file), (await stat(join(publicDir, file))).size,
+                objectPath(file), (await stat(file === aerialDemo ? aerialDemoFallback : join(publicDir, file))).size,
             ]));
             this.emitFile({ type: 'asset', fileName: '.video-sizes.json', source: JSON.stringify(Object.fromEntries(sizes)) });
             this.emitFile({ type: 'asset', fileName: '.assetsignore', source: '.video-sizes.json\n' });
@@ -60,6 +63,7 @@ export function cloudflareAssets(mediaOrigin) {
         async writeBundle({ dir }) {
             // Only remove generated copies. The original files remain available for local builds and R2 uploads.
             await Promise.all([portraitArchive, ...videos].map(file => rm(join(dir, file), { force: true })));
+            if (!mediaOrigin) await copyFile(aerialDemoFallback, join(dir, aerialDemo));
         },
     };
 }

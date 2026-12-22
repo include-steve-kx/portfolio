@@ -338,18 +338,17 @@
     },
     {
       "id": "lookout-aerial",
-      "video": "project-previews/lookout-aerial.mp4",
-      "image": "project-previews/lookout-aerial.jpg",
-      "duration": 10.0,
+      "video": "project-previews/lookout-aerial-skyview.mp4",
+      "image": "project-previews/lookout-aerial-skyview.jpg",
+      "duration": 10,
       "width": 1280,
-      "height": 800,
+      "height": 724,
       "fps": 30,
-      "rawFrames": 577,
-      "sourceSpanSeconds": 10.366500854492188,
-      "videoSha256": "47b75032b2b948e3e01f90351eeacf1b8873b48ab2247db8fa9850a6b772d9a2",
-      "posterSha256": "129d56997ffd73b9ebbfc4e58e71aca95775528ba360dac1662241645d848d51",
-      "videoBytes": 1246728,
-      "captureKind": "live-browser-screen-recording",
+      "sourceSpanSeconds": 10,
+      "videoSha256": "a89ea044dfd57b07a2996d891aab444858db715eba802790aa785e37d7560763",
+      "posterSha256": "b2b20cb341fc866e9fd4c780be2dc2cb5a6ea291f824e50e1598de731542be87",
+      "videoBytes": 1607746,
+      "captureKind": "supplied-screen-recording",
       "probe": {
         "programs": [],
         "stream_groups": [],
@@ -357,7 +356,7 @@
           {
             "codec_name": "h264",
             "width": 1280,
-            "height": 800,
+            "height": 724,
             "avg_frame_rate": "30/1",
             "nb_frames": "300"
           }
@@ -368,13 +367,15 @@
       },
       "source": {
         "repository": "lookout-V2",
-        "revision": "9b95d95480cb712a30c58a05d28466b60ff891dc",
-        "versionScope": "current-local-source"
+        "revision": null,
+        "versionScope": "supplied-screen-recording",
+        "fullDemo": "work-media/lookout-aerial/aerial-view-demo.mp4",
+        "suppliedClipNumber": 1
       },
-      "recordedOn": "2026-12-08",
-      "caption": "The current full Aerial application in Skyview, behind the boat. Real chart data is shown with sample vessels, hazards, wind and tide. This is an interface demonstration rather than a recorded voyage.",
+      "recordedOn": null,
+      "caption": "An excerpt from the Aerial demo in Skyview, just behind the boat, approaching a marked channel.",
       "posterTimeSeconds": 1,
-      "assembledOn": "2026-12-08"
+      "assembledOn": "2026-12-22"
     },
     {
       "id": "comicBook",

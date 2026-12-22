@@ -19,12 +19,12 @@
   "blocks": [
     {
       "type": "video",
-      "src": "project-previews/lookout-aerial.mp4",
-      "poster": "project-previews/lookout-aerial.jpg",
-      "width": 1280,
-      "height": 800,
-      "caption": "Skyview follows just behind the boat. I ran the full Aerial view with real chart data and sample boats, hazards, wind and tide.",
-      "label": "LOOKOUT — Aerial view: 10-second screen recording"
+      "src": "work-media/lookout-aerial/aerial-view-demo.mp4",
+      "poster": "project-previews/lookout-aerial-skyview.jpg",
+      "width": 1920,
+      "height": 1086,
+      "caption": "I start just behind the boat, then switch to the chart for a wider view. Back in Skyview, you can see how the docks, channel markers, and bridge clearance read while moving.",
+      "label": "LOOKOUT — Aerial view demonstration"
     },
     {
       "type": "opening",

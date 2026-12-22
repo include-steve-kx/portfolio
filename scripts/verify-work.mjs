@@ -23,7 +23,10 @@ for (const project of stories) {
   assert.deepEqual(article.metadata.map(field => field.term), ['Year', 'Type', 'Role']);
   assert.ok(article.metadata.every(field => field.value));
   assert.equal(recording.type, 'video');
-  assert.equal(recording.src, previews[project.id].video);
+  if (recording.src !== previews[project.id].video) {
+    assert.ok(recording.src.startsWith(`work-media/${project.id}/`) &&
+      manifest.files.some(file => file.path === recording.src), `${project.id}: demo is missing from the media manifest`);
+  }
   assert.equal(recording.poster, previews[project.id].image);
   assert.ok(recording.caption && opening.type === 'opening' && opening.text, `${project.id}: missing written case study`);
   const chapters = body.filter(block => block.type === 'chapter');

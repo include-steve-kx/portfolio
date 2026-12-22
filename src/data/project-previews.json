@@ -72,13 +72,13 @@
     "kind": "live-browser-screen-recording"
   },
   "lookout-aerial": {
-    "video": "project-previews/lookout-aerial.mp4",
-    "image": "project-previews/lookout-aerial.jpg",
+    "video": "project-previews/lookout-aerial-skyview.mp4",
+    "image": "project-previews/lookout-aerial-skyview.jpg",
     "duration": 10.0,
     "width": 1280,
-    "height": 800,
-    "caption": "The current full Aerial application in Skyview, behind the boat. Real chart data is shown with sample vessels, hazards, wind and tide. This is an interface demonstration rather than a recorded voyage.",
-    "kind": "live-browser-screen-recording"
+    "height": 724,
+    "caption": "An excerpt from the Aerial demo in Skyview, just behind the boat, approaching a marked channel.",
+    "kind": "supplied-screen-recording"
   },
   "comicBook": {
     "video": "project-previews/comicBook.mp4",

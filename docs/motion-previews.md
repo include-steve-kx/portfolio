@@ -2,7 +2,7 @@
 
 The layout collection has 20 silent, ten-second video previews. Grid cards play while visible; carousel and sphere play the current card. The pause button stops the previews. Reduced-motion and data-saving preferences start with posters instead, with an explicit play option. Each poster comes from its own recording at one second.
 
-The nine new project pages use the same recordings in native video players, with galleries and selected histories below. The homepage displays the recordings on both the glass and LED arcs. Dora’s Firefly, Interactive Cloth, GLSL Comic Book, and Reer are live exhibits in those two room views.
+The project pages use native video players, with galleries and selected histories below. LOOKOUT’s project page plays the full four-clip demo. The homepage and layout lab use its first ten seconds. Dora’s Firefly, Interactive Cloth, GLSL Comic Book, and Reer are live exhibits in the gallery.
 
 Eleven previews were recorded from local applications on December 8, 2026: the nine new projects, GLSL Comic Book and a recovered Reer homepage study. Fieldframe was recorded on an isolated iPhone simulator using its native demo mode. LOOKOUT runs the complete current Aerial application, using real charts and clearly identified sample vessels, hazards and environment inputs. Cyberia stays in the warehouse with its authored image treatment and third-person camera. Aer0lith uses the original flight version and chase camera 2; Steve explicitly excluded the newer plane-control and motorcycle branches. The December 10 Aer0lith take uses the same flight seed and starts at the same point in the cave. The browser rendered each frame at a fixed simulation interval for smooth 30 fps playback.
 
