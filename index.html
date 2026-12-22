@@ -41,7 +41,14 @@
         <button type="button" id="motion-toggle" aria-pressed="true">Pause motion</button>
         <a id="exit-settings" href="./">Exit settings</a>
       </nav>
-      <nav class="site-links" aria-label="Portfolio navigation">
+      <nav class="site-links gallery-nav" aria-label="Portfolio navigation">
+        <button type="button" class="portfolio-button portfolio-button-secondary" id="gallery-camera"
+          aria-label="Change camera view" aria-keyshortcuts="Space" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 7h5l2-3h6l2 3h5v13H2Z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
         <a class="portfolio-button portfolio-button-secondary" href="./about/index.html">About Me</a>
       </nav>
       <div class="home-controls">
@@ -52,7 +59,7 @@
     </header>
     <main id="gallery-home" class="gallery-home" data-state="loading">
       <div id="venue" class="venue"></div>
-      <p id="gallery-keys" class="visually-hidden">Scroll, swipe, or use the arrow keys to browse. Press Space to switch camera views or Enter to open the current project.</p>
+      <p id="gallery-keys" class="visually-hidden">Scroll, swipe, or use the arrow keys to browse. W moves left and D moves right. Press Space to switch camera views or Enter to open the current project.</p>
       <p id="camera-status" role="status"></p>
       <div class="project-dock">
         <article class="project-intro" id="project-intro" tabindex="-1" aria-labelledby="project-title">

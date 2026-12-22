@@ -34,8 +34,7 @@ body {
 
 #page-about-me-container {
     --drawer-toggle-width: 24px;
-    background-color: var(--portfolio-control-background);
-    background-color: color-mix(in srgb, var(--ground) 80%, transparent);
+    background-color: rgb(16 17 16 / 60%);
     -webkit-backdrop-filter: blur(var(--portfolio-control-blur));
     backdrop-filter: blur(var(--portfolio-control-blur));
 
@@ -63,6 +62,7 @@ body {
     overscroll-behavior: contain;
     scrollbar-color: var(--line) transparent;
     scrollbar-width: thin;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
 }
 
 #page-about-me-drawer-button {
@@ -70,8 +70,9 @@ body {
     padding: 0;
     border: 0;
     border-radius: 0;
-    background-color: var(--portfolio-control-background);
+    background-color: transparent;
     color: var(--portfolio-control-foreground);
+    box-shadow: -1px 0 rgb(255 255 255 / 15%);
     font-size: 12px;
     line-height: 1.4;
     transition: background-color 200ms ease-out, color 200ms ease-out;
@@ -79,7 +80,7 @@ body {
 
 @media (hover: hover) {
     #page-about-me-drawer-button:hover {
-        background-color: var(--portfolio-control-foreground);
+        background-color: var(--portfolio-control-highlight);
         color: var(--ground);
     }
 }
@@ -91,6 +92,10 @@ body {
 
 .page-about-me-title + .page-about-me-description { margin-top: 4px; }
 .page-about-me-description + .page-about-me-description { margin-top: 12px; }
+
+.page-about-me-description {
+    color: var(--ink);
+}
 
 .page-about-me-section {
     margin-bottom: 4px;
@@ -110,5 +115,6 @@ body {
 }
 
 #page-projects-button-container {
+    --portfolio-control-background: rgb(16 17 16 / 50%);
     pointer-events: auto;
 }

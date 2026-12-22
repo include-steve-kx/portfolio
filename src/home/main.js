@@ -13,6 +13,7 @@ const projectLink = el('project-link');
 const position = el('project-position');
 const status = el('gallery-status');
 const cameraStatus = el('camera-status');
+const cameraButton = el('gallery-camera');
 const cameraLabels = new Map([
   ['start', 'Wide view'],
   ['main', 'Front view'],
@@ -115,6 +116,7 @@ function requestedCamera() {
 }
 
 function updateCameraUrl(camera) {
+  cameraButton.title = `Change camera view (Space) · ${cameraLabels.get(camera) ?? camera}`;
   const url = galleryUrl.current;
   if (camera === 'start') url.searchParams.delete('camera');
   else url.searchParams.set('camera', camera);
@@ -165,6 +167,7 @@ function showFallback(error) {
   status.textContent = 'The gallery couldn’t start on this browser. You can open any project below.';
   el('gallery-settings').hidden = el('gallery-diagnostics').hidden = true;
   motionButton.hidden = true;
+  cameraButton.hidden = true;
   tiltButton.hidden = true;
   playButton.hidden = true;
   renderFlatList();
@@ -194,13 +197,21 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault();
   el(home.dataset.state === 'fallback' ? 'flat-title' : 'project-intro').focus();
 });
+const projectSteps = new Map([
+  ['ArrowLeft', -1], ['ArrowUp', -1], ['PageUp', -1], ['w', -1], ['W', -1],
+  ['ArrowRight', 1], ['ArrowDown', 1], ['PageDown', 1], ['d', 1], ['D', 1],
+]);
 addEventListener('keydown', event => {
-  if (!gallery || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-    event.target.closest?.('a, button, input, textarea, select, summary, [contenteditable]')) return;
-  if (['ArrowRight', 'ArrowDown', 'PageDown', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+  if (!gallery || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.closest?.('input, textarea, select, summary, [contenteditable], #gallery-settings')) return;
+  const step = projectSteps.get(event.key);
+  if (step) {
     event.preventDefault();
-    gallery.step(['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key) ? 1 : -1);
-  } else if (event.code === 'Space' || event.key === ' ') {
+    gallery.step(step);
+    return;
+  }
+  if (event.target.closest?.('a, button')) return;
+  if (event.code === 'Space' || event.key === ' ') {
     event.preventDefault();
     if (!event.repeat) gallery.cycleCamera();
   } else if (event.key === 'Enter' && event.target === venue.firstElementChild) projectLink.click();
@@ -214,6 +225,12 @@ function setMotion(enabled) {
 }
 
 motionButton.addEventListener('click', () => setMotion(!motion));
+cameraButton.addEventListener('click', () => gallery?.cycleCamera());
+// After a mouse or touch click, Space and Enter still control the exhibit.
+// Keyboard users keep focus on the button they just operated.
+document.querySelector('.gallery-nav').addEventListener('click', event => {
+  if (event.detail && event.target.closest('button')) venue.firstElementChild?.focus({ preventScroll: true });
+});
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
 projectLink.addEventListener('click', galleryUrl.flush);
@@ -272,6 +289,7 @@ async function boot() {
       debug: debug ? value => { debugOutput.textContent = JSON.stringify(value); } : null,
     });
     home.dataset.state = 'ready';
+    cameraButton.hidden = false;
     tiltButton.hidden = !gallery.needsTiltAction();
     updateCameraUrl(gallery.cameraView);
   } catch (error) {
@@ -291,9 +309,9 @@ async function boot() {
     page: 'gallery',
     title: 'Explore the projects',
     controls: [
-      ['Scroll, swipe, ←/→', 'Switch projects'],
+      ['Scroll/swipe, ←→, W/D', 'Switch projects'],
       ['Click, tap, Enter', 'Open a project'],
-      ['Space', 'Change camera'],
+      ['Space, camera button', 'Change camera'],
     ],
     focusAfter: venue.firstElementChild,
     onDismiss: revealGallery,

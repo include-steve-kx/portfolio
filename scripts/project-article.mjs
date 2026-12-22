@@ -82,7 +82,8 @@ export function renderProjectArticle(article, project, base) {
   const fields = article.metadata.map(({ term, value, html }) =>
     `<div><dt>${html ? term : escapeHtml(term)}</dt><dd>${html ? value : escapeHtml(value)}</dd></div>`).join('');
   const demo = projectDemos.get(id);
-  const liveLink = demo ? `<a class="portfolio-button project-live-link" href="${escapeHtml(demo)}" target="_blank" rel="noopener noreferrer" aria-label="View live (opens in a new tab)">· VIEW LIVE</a>` : '';
+  const liveLabel = '· VIEW LIVE';
+  const liveLink = demo ? `<a class="portfolio-button project-live-link" href="${escapeHtml(demo)}" target="_blank" rel="noopener noreferrer" aria-label="View live (opens in a new tab)">${liveLabel}<span class="project-live-fill" aria-hidden="true">${liveLabel}</span></a>` : '';
   const metadata = `<div class="project-metadata-row"><dl class="project-metadata">${fields}</dl>${liveLink}</div>`;
   const title = `<h1${original ? ' class="temp-title"' : ''}>${escapeHtml(article.title)}</h1>`;
   const intro = original ? title + metadata : `<header class="story-intro">${title}${metadata}</header>`;

@@ -65,6 +65,7 @@ export async function startGallery({ mount, settingsMount, getSelection, initial
   renderer.domElement.tabIndex = 0;
   renderer.domElement.setAttribute('aria-label', 'Interactive project gallery');
   renderer.domElement.setAttribute('aria-describedby', 'gallery-keys');
+  renderer.domElement.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown W D Space Enter');
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);

@@ -1,7 +1,8 @@
 :root {
-    --portfolio-control-background: rgb(16 17 16 / 60%);
+    --portfolio-control-background: rgb(16 17 16 / 36%);
     --portfolio-control-foreground: #fff;
-    --portfolio-control-blur: 8px;
+    --portfolio-control-highlight: rgb(255 255 255 / 74%);
+    --portfolio-control-blur: 12px;
 }
 
 .portfolio-button {
@@ -27,11 +28,19 @@
     transition: color 200ms ease-out, background-color 200ms ease-out;
 }
 
+.portfolio-button:is(.portfolio-button-secondary, [aria-pressed]) {
+    -webkit-backdrop-filter: blur(var(--portfolio-control-blur));
+    backdrop-filter: blur(var(--portfolio-control-blur));
+}
+
+.portfolio-button[aria-pressed="true"] {
+    --button-fill: var(--portfolio-control-highlight);
+}
+
 .portfolio-button:is(.portfolio-button-secondary, [aria-pressed="false"]) {
     --button-fill: var(--portfolio-control-background);
     --button-ink: var(--portfolio-control-foreground);
-    -webkit-backdrop-filter: blur(var(--portfolio-control-blur));
-    backdrop-filter: blur(var(--portfolio-control-blur));
+    text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
 }
 
 .portfolio-outline {
@@ -61,9 +70,10 @@
     }
 
     .portfolio-button:is(.portfolio-button-secondary, [aria-pressed="false"]):hover {
-        --button-fill: #fff;
+        --button-fill: var(--portfolio-control-highlight);
         --button-ink: #333;
         text-decoration: none;
+        text-shadow: none;
     }
 }
 

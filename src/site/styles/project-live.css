@@ -28,7 +28,63 @@
 }
 
 .project-live-link {
+    --live-fill-delay: 360ms;
+    --live-fill-duration: 330ms;
+    --live-pop-delay: calc(var(--live-fill-delay) + var(--live-fill-duration));
+    --button-fill: transparent;
+    --button-ink: #fff;
     flex: none;
+    border: 1px solid currentColor;
+    animation: live-pop 400ms var(--live-pop-delay) cubic-bezier(.16, 1, .3, 1);
+}
+
+/* The label changes color at the advancing edge of the fill. */
+.project-live-fill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: var(--button-dark);
+    pointer-events: none;
+    animation: live-fill var(--live-fill-duration) var(--live-fill-delay) cubic-bezier(.4, 0, .2, 1) backwards;
+}
+
+.project-live-link::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    outline: 1px solid #fff;
+    opacity: 0;
+    pointer-events: none;
+    animation: live-halo 530ms var(--live-pop-delay) ease-out;
+}
+
+@keyframes live-fill {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes live-pop {
+    0%, 100% { transform: scale(1); }
+    33% { transform: scale(1.06); }
+}
+
+@keyframes live-halo {
+    from { outline-offset: 0; opacity: .85; }
+    to { outline-offset: 12px; opacity: 0; }
+}
+
+@media (hover: hover) {
+    .project-live-link:hover { text-decoration: none; }
+    .project-live-link:hover .project-live-fill {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}
+
+@media (min-width: 761px) {
+    .project-live-link { min-width: clamp(156px, 17vw, 240px); }
 }
 
 .project-live-link:focus-visible {
