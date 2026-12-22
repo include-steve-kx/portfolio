@@ -6,6 +6,8 @@ Run `npm ci` and `npm run dev`, then open `/portfolio/` on the printed local ser
 
 W moves left and D moves right. Press Space or use the camera button to cycle through Start, Main, Desk, Low, and Side. The gallery starts at Start unless the URL names a camera, for example `?camera=side`. Add `?guide=1` to the gallery or About URL to replay its guide. Use `&guide=1` if the URL already has a query.
 
+Gallery sound is enabled by default. Browsers may wait for a click, tap, or keypress before playing the room ambience and project sounds. The speaker button also controls the cues for opening a project and returning to the gallery. It remembers your choice in this browser.
+
 The gallery renders at 75% resolution by default. Add `?debug` or `?debug=` to open Gallery settings and change **Venue & render → Resolution**. Use **Project lights** to set side and center intensity, **RGB screen** to tune the original RGB tiles, and **Panes** to adjust refraction, texture, and panel gaps. Drop an image, recording, or self-contained GLB or glTF onto the page to preview it locally. **Restore original exhibit** returns to the project. The mapping and camera folders can copy their values as JSON.
 
 The layout lab at `/portfolio/lab/` compares the same 20 projects on a grid, carousel, and sphere. The nine additions are Vertical Transit, the new buffer.js experiments, Pond, Aer0lith, Fieldframe, Retarget Lab, Cyberia, Escher infinite 2, and LOOKOUT Aerial. Each has a case study with its own recording, screenshots, and diagram.

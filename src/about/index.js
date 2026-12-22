@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { showFirstVisitGuide } from '../site/first-visit-guide.js';
+import { navigateWithCue, playReturnCue } from '../site/navigation-sound.js';
 import SplatViewer from './Splatting.js';
 import Constants from './constants.js';
 import { remapCurveEaseOut2, mix, clamp } from './mathUtils.js';
@@ -7,6 +8,9 @@ import './drawer.js';
 
 const canvas = document.getElementById('gs-canvas');
 const projectsLink = document.getElementById('page-projects-button-container');
+projectsLink.addEventListener('click', event =>
+    navigateWithCue(event, () => playReturnCue(), () => location.assign(projectsLink.href)),
+);
 const camera = new PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 1000);
 
 function showAboutGuide() {

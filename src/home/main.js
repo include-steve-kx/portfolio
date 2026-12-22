@@ -1,8 +1,10 @@
 import { assetUrl, pagePath, siteBase } from '../site/paths.js';
 import { createPortfolioUrlWriter, projectDestination } from '../site/project-navigation.js';
 import { showFirstVisitGuide } from '../site/first-visit-guide.js';
+import { navigateWithCue } from '../site/navigation-sound.js';
 import { categoryNames, detailRoutes } from '../data/projects.js';
 import { galleryProjects, openingProject } from './catalog.js';
+import { createGallerySound } from './gallery-sound.js';
 import { createProjectPagePrefetcher } from './project-page-prefetch.js';
 
 const portfolioBase = siteBase();
@@ -14,6 +16,7 @@ const position = el('project-position');
 const status = el('gallery-status');
 const cameraStatus = el('camera-status');
 const cameraButton = el('gallery-camera');
+const soundButton = el('gallery-sound');
 const cameraLabels = new Map([
   ['start', 'Wide view'],
   ['main', 'Front view'],
@@ -36,6 +39,7 @@ let list = galleryProjects;
 let nearbyProjects = [];
 let current;
 let gallery;
+let sound;
 let motion = true;
 let cameraStatusTimeout;
 
@@ -139,6 +143,7 @@ function layerStatus(layer, error) {
 function showProject(project, slot, visible = []) {
   nearbyProjects = visible;
   if (project !== current) {
+    sound?.projectChanged();
     current = project;
     home.dataset.project = project.id;
     projectLink.textContent = project.title;
@@ -168,6 +173,8 @@ function showFallback(error) {
   el('gallery-settings').hidden = el('gallery-diagnostics').hidden = true;
   motionButton.hidden = true;
   cameraButton.hidden = true;
+  sound?.dispose();
+  sound = null;
   tiltButton.hidden = true;
   playButton.hidden = true;
   renderFlatList();
@@ -233,7 +240,12 @@ document.querySelector('.gallery-nav').addEventListener('click', event => {
 });
 tiltButton.addEventListener('click', () => gallery?.enableTilt());
 playButton.addEventListener('click', () => gallery?.retryPlayback());
-projectLink.addEventListener('click', galleryUrl.flush);
+projectLink.addEventListener('click', event => {
+  galleryUrl.flush();
+  const { href, target } = projectLink;
+  const play = () => sound?.playOpenCue();
+  navigateWithCue(event, play, target === '_blank' ? undefined : () => location.assign(href));
+});
 el('replay-scan').addEventListener('click', () => gallery?.replayScan());
 addEventListener('hashchange', useRoute);
 addEventListener('popstate', () => gallery?.selectCamera(requestedCamera()));
@@ -290,6 +302,7 @@ async function boot() {
     });
     home.dataset.state = 'ready';
     cameraButton.hidden = false;
+    sound = createGallerySound(soundButton);
     tiltButton.hidden = !gallery.needsTiltAction();
     updateCameraUrl(gallery.cameraView);
   } catch (error) {
@@ -298,6 +311,7 @@ async function boot() {
   }
   if (returningToGallery()) {
     gallery.revealRoom(false);
+    sound?.resume();
     return;
   }
   const revealGallery = () => {

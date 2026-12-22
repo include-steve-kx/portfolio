@@ -1,5 +1,6 @@
 import { pagePath } from './paths.js';
 import { detailRoutes } from '../data/projects.js';
+import { isDirectClick, navigateWithCue, playReturnCue } from './navigation-sound.js';
 
 export const projectDemos = new Map([
     ['aer0lith', 'https://aer0lith.stevekx.com/'],
@@ -71,14 +72,23 @@ export function enhanceProjectBackLink(link, base, projectId) {
     };
     link.href = resolve().href;
     link.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!isDirectClick(event)) return;
         const { href, useHistory, previous } = resolve();
         link.href = href;
-        if (useHistory) {
-            event.preventDefault();
+        function follow() {
+            if (!useHistory) {
+                location.assign(href);
+                return;
+            }
             window.navigation.traverseTo(previous.key).finished.catch(error => {
                 if (error.name !== 'AbortError') location.assign(href);
             });
+        }
+        const returningToGallery = !pagePath(new URL(href).pathname.slice(base.pathname.length));
+        if (returningToGallery && navigateWithCue(event, () => playReturnCue(), follow)) return;
+        if (useHistory) {
+            event.preventDefault();
+            follow();
         }
     });
 }

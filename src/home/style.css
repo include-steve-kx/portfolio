@@ -116,6 +116,8 @@ body { display: grid; grid-template-columns: minmax(0, 1fr); }
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+#gallery-sound[aria-pressed="false"] .sound-waves,
+#gallery-sound[aria-pressed="true"] .sound-off { display: none; }
 .site-links :is(a, button) { pointer-events: auto; }
 #debug-links :is(a, button) {
   display: inline-flex;
