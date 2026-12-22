@@ -1,11 +1,11 @@
 import { copyFile, readdir, rm, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describeVideos, encodedObjectKey, isVideoFile, mediaRedirects } from './r2-videos.mjs';
 
 export const portraitArchive = 'models/me.ply';
 const aerialDemo = 'work-media/lookout-aerial/aerial-view-demo.mp4';
 const aerialDemoFallback = fileURLToPath(new URL('../src/cloudflare/media/aerial-view-demo.mp4', import.meta.url));
-export const isVideoFile = path => /\.(mp4|mov|m4v|webm|ogv)$/i.test(path);
 export const isScript = path => /\.[cm]?js$/i.test(path);
 
 export function httpsOrigin(variable) {
@@ -23,15 +23,6 @@ export async function assetPaths(directory) {
     return entries.filter(entry => entry.isFile())
         .map(entry => relative(directory, join(entry.parentPath, entry.name)).split(sep).join('/'))
         .sort();
-}
-
-const objectPath = file => '/' + file.split('/').map(encodeURIComponent).join('/');
-
-export function mediaRedirects(files, origin) {
-    return files.map(file => {
-        const path = objectPath(file);
-        return `${path} ${origin}${path} 307\n`;
-    }).join('');
 }
 
 export function cloudflareAssets(mediaOrigin) {
@@ -52,10 +43,11 @@ export function cloudflareAssets(mediaOrigin) {
             const files = (await assetPaths(publicDir)).filter(isVideoFile);
             if (mediaOrigin) {
                 videos = files;
-                this.emitFile({ type: 'asset', fileName: '_redirects', source: mediaRedirects(videos, mediaOrigin) });
+                const objects = await describeVideos(publicDir, videos);
+                this.emitFile({ type: 'asset', fileName: '_redirects', source: mediaRedirects(objects, mediaOrigin) });
             }
             const sizes = mediaOrigin ? [] : await Promise.all(files.map(async file => [
-                objectPath(file), (await stat(file === aerialDemo ? aerialDemoFallback : join(publicDir, file))).size,
+                '/' + encodedObjectKey(file), (await stat(file === aerialDemo ? aerialDemoFallback : join(publicDir, file))).size,
             ]));
             this.emitFile({ type: 'asset', fileName: '.video-sizes.json', source: JSON.stringify(Object.fromEntries(sizes)) });
             this.emitFile({ type: 'asset', fileName: '.assetsignore', source: '.video-sizes.json\n' });

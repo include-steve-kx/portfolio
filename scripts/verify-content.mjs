@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { allProjects, detailRoutes, hiddenProjects } from '../src/data/projects.js';
-import { assetPaths, httpsOrigin, isScript, isVideoFile, mediaRedirects, portraitArchive } from './portfolio-build.mjs';
+import { assetPaths, httpsOrigin, isScript, portraitArchive } from './portfolio-build.mjs';
+import { describeVideos, isVideoFile, mediaRedirects } from './r2-videos.mjs';
 import { escapeHtml } from './project-article.mjs';
 
 const cloudflare = process.argv.includes('--cloudflare');
@@ -20,7 +21,8 @@ assert.deepEqual(publicFiles.filter(isPageCode), [], 'Website code belongs in th
 
 if (mediaOrigin) {
   const videos = publicFiles.filter(isVideoFile);
-  assert.equal(await read(new URL('_redirects', buildDir)), mediaRedirects(videos, mediaOrigin));
+  const objects = await describeVideos(fileURLToPath(publicDir), videos);
+  assert.equal(await read(new URL('_redirects', buildDir)), mediaRedirects(objects, mediaOrigin));
   for (const video of videos) relocated.add(video);
 }
 

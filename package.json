@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite build",
     "build:cloudflare": "vite build --mode cloudflare",
-    "build:production": "export PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN=https://media.stevekx.com && npm run build:cloudflare && npm run verify:cloudflare",
+    "build:production": "export PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN=https://media.stevekx.com && npm run build:cloudflare && npm run verify:cloudflare && if [ \"$WORKERS_CI\" = 1 ]; then npm run sync:media; fi",
+    "sync:media": "node scripts/sync-r2-media.mjs",
     "preview": "vite preview --port 8081",
     "preview:cloudflare": "vite preview --mode cloudflare --port 8086",
     "dev": "vite --port 8080",
@@ -24,6 +25,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "aws4fetch": "1.0.20",
     "vite": "^8.4.0"
   },
   "type": "module",
