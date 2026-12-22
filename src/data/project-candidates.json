@@ -7,7 +7,7 @@
   },
   {
     "id": "buffer-new",
-    "title": "buffer.js — new experiments",
+    "title": "buffer-OS",
     "description": "A programmable character desktop with creative apps, a virtual disk and recoverable Trash, and switchable HTML/WebGL2 renderers.",
     "group": "Recent projects",
     "url": "https://github.com/include-steve-kx/buffer.js",

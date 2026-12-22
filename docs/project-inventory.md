@@ -11,7 +11,7 @@ Steve subsequently selected Vertical Transit, the new buffer.js experiments, Pon
 | ID | Project | What exists / what to confirm |
 | --- | --- | --- |
 | elevator | Vertical Transit — Elevator Simulator | A six-car, fifteen-floor traffic simulation with live dispatch, passengers, routes, and a wireframe view. |
-| buffer-new | [buffer.js — new experiments](https://github.com/include-steve-kx/buffer.js) | A programmable character desktop with switchable HTML/WebGL2 presentation, a virtual disk and recoverable Trash, Playroom, Photo Booth, software 3D and cellular automata. Refreshed December 8 from experimental branch c4b224b; the original buffer.js page and media remain linked and intact. |
+| buffer-new | [buffer-OS](https://github.com/include-steve-kx/buffer.js) | A programmable character desktop with switchable HTML/WebGL2 presentation, a virtual disk and recoverable Trash, Playroom, Photo Booth, software 3D and cellular automata. Refreshed December 8 from experimental branch c4b224b; the original buffer.js page and media remain linked and intact. |
 | pond | Pond | A living freshwater world with fish, plants, ripples, rain, and device tilt. |
 | aer0lith | [Aer0lith](https://github.com/include-steve-kx/aer0lith) | An endless flight experiment through a procedural alien world; geometry, effects, and audio generated at runtime. |
 | fieldframe | Fieldframe | An iPhone camera that keeps photos and videos together with capture position, bearing, tilt, weather, and time. |

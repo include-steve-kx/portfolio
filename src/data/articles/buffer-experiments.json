@@ -1,6 +1,6 @@
 {
-  "title": "buffer.js — new experiments",
-  "documentTitle": "buffer.js — new experiments — Steve's experiments",
+  "title": "buffer-OS",
+  "documentTitle": "buffer-OS — Steve's experiments",
   "layout": "study",
   "metadata": [
     {
@@ -24,7 +24,7 @@
       "width": 1280,
       "height": 800,
       "caption": "The torus and the terrarium are both running on my little character desktop. I filled the disk with sample files for this run.",
-      "label": "buffer.js — new experiments: 10-second screen recording"
+      "label": "buffer-OS: 10-second screen recording"
     },
     {
       "type": "opening",

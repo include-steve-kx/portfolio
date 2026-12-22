@@ -11,7 +11,7 @@ export const recentProjects = [
   },
   {
     "id": "buffer-experiments",
-    "title": "buffer.js — new experiments",
+    "title": "buffer-OS",
     "category": "computational-art",
     "description": "A character grid that grew into a programmable desktop, with creative apps, a virtual disk, and interchangeable HTML and WebGL2 renderers.",
     "href": "work/buffer-experiments/",
