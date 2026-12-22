@@ -43,11 +43,13 @@ Open [the root-path preview](http://127.0.0.1:8086/). The standard build uses `/
 
 ## Deploy to stevekx.com
 
-Run `npx wrangler deploy` from the repository root. The production configuration in `wrangler.jsonc` builds and verifies `dist-cloudflare/` for `https://stevekx.com`. Workers Static Assets serves the pages and redirects existing video URLs to `https://media.stevekx.com` with HTTP 307. The local preview above still uses the videos in `public/`.
+Push to `main` to publish to [stevekx.com](https://stevekx.com/). Cloudflare Workers Builds runs `npm run build:production` from the repository root with Node 24, then runs `npx wrangler@4.172.1 deploy --config wrangler.jsonc` on the existing `steve-portfolio` Worker. Preview builds are disabled. Follow the **Workers Builds: steve-portfolio** check on GitHub. The `portfolio-revision` meta tag in the published HTML identifies the deployed commit.
 
-Before deploying a new or changed video, upload it to the Standard R2 bucket `steve-portfolio-media`. Use its exact path relative to `public/` as the object key and set its video content type. The bucket allows cross-origin GET and HEAD requests from `https://stevekx.com` for the gallery's video textures. Deploying the site does not upload videos.
+The production build verifies `dist-cloudflare/` and redirects video URLs to `https://media.stevekx.com` with HTTP 307. Run `npm run build:production` to check it locally, or `npx wrangler deploy` for a manual deployment. The local preview above uses the videos in `public/`.
 
-If R2 is unavailable, rebuild with `PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN= npm run build:cloudflare` and run `npx wrangler deploy --config wrangler.fallback.jsonc`. This serves the videos from Workers with the byte-range handler in `src/cloudflare/worker.js`. That build uses a smaller copy of the full Aerial demo to fit Workers' per-file limit. Run the normal production deploy to switch back to R2.
+Before pushing a new or changed video to `main`, upload it to the Standard R2 bucket `steve-portfolio-media`. Use its exact path relative to `public/` as the object key and set its video content type. The bucket allows cross-origin GET and HEAD requests from `https://stevekx.com` for the gallery's video textures.
+
+If R2 is unavailable, rebuild with `PORTFOLIO_SITE_ORIGIN=https://stevekx.com PORTFOLIO_MEDIA_ORIGIN= npm run build:cloudflare` and run `npx wrangler deploy --config wrangler.fallback.jsonc`. This serves the videos from Workers with the byte-range handler in `src/cloudflare/worker.js`. That build uses a smaller copy of the full Aerial demo to fit Workers' per-file limit. The next push to `main` deploys the R2 configuration again.
 
 - [Project inventory](docs/project-inventory.md)
 - [Content, voice, and migration notes](docs/content-and-voice.md)

@@ -11,6 +11,7 @@ import { escapeHtml, renderProjectArticle } from './scripts/project-article.mjs'
 const githubPagesUrl = 'https://include-steve-kx.github.io/portfolio/';
 
 function portfolioHead(cloudflare, siteOrigin) {
+    const revision = cloudflare ? process.env.WORKERS_CI_COMMIT_SHA : undefined;
     let base;
     return {
         name: 'portfolio-head',
@@ -23,10 +24,11 @@ function portfolioHead(cloudflare, siteOrigin) {
                 if (siteOrigin) html = html.replaceAll(githubPagesUrl, new URL(base, siteOrigin).href);
                 else html = html.replace(/^ +<meta (?:property|name)="(?:og:url|og:image[^" ]*|twitter:image)"[^>]*>\n/gm, '');
             }
-            return {
-                html,
-                tags: pageIcons.map(({ file, ...attrs }) => ({ tag: 'link', attrs: { ...attrs, href: base + 'brand/' + file } })),
-            };
+            const tags = pageIcons.map(({ file, ...attrs }) => ({ tag: 'link', attrs: { ...attrs, href: base + 'brand/' + file } }));
+            if (revision && /^[0-9a-f]{40}$/i.test(revision)) {
+                tags.push({ tag: 'meta', attrs: { name: 'portfolio-revision', content: revision } });
+            }
+            return { html, tags };
         },
     };
 }
