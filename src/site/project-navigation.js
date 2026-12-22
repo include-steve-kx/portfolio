@@ -3,7 +3,7 @@ import { detailRoutes } from '../data/projects.js';
 
 export const projectDemos = new Map([
     ['aer0lith', 'https://aer0lith.stevekx.com/'],
-    ['buffer-experiments', 'https://ascii-computer.stevekx.com/'],
+    ['buffer-experiments', 'https://buffer-os.stevekx.com/'],
     ['clothSimulation', 'https://include-steve-kx.github.io/A-hand-cloth-experience/'],
     ['cyberia', 'https://cyberia.stevekx.com/'],
     ['lookout-aerial', 'https://lookoutv2.web.app/'],
